@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نسخ كود تحدي التلاتين</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#e7eefc;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:24px 18px 60px}
+h1{font-size:20px;margin:0 0 8px}
+p{color:#9fb0cc;font-size:15px;line-height:1.7;margin:0 0 18px}
+button{width:100%;border:0;border-radius:16px;padding:20px;font-size:19px;font-weight:700;
+background:#3ddc97;color:#06231a;font-family:inherit}
+button:active{transform:scale(.99)}
+#msg{margin-top:14px;font-size:15px;color:#3ddc97;min-height:22px;text-align:center}
+pre{margin-top:26px;background:#0f1a2e;border:1px solid #1d2c47;border-radius:12px;
+padding:12px;font-size:11px;line-height:1.5;max-height:40vh;overflow:auto;white-space:pre;direction:ltr;text-align:left}
+</style>
+</head>
+<body>
+<h1>انسخ الكود</h1>
+<p>دوس الزرار، وبعدين روح لـ Supabase والصق.</p>
+<button id="c">انسخ الكود</button>
+<div id="msg"></div>
+<pre id="p"></pre>
+<script type="text/plain" id="sql">-- ============================================================
+-- FRIENDS ARENA — محرك «تحدي التلاتين» الحقيقي
+-- ملف واحد، يتلصق مرة واحدة في Supabase SQL Editor.
+-- آمن: بيضيف دالة وجدول جديدين بس. مش بيلمس arena_act ولا أي دالة أو جدول قائم.
+-- آمن للتكرار: كل حاجة IF NOT EXISTS / CREATE OR REPLACE.
+-- في آخر الملف SELECTs بتطبع إن كل حاجة اتركبت.
+-- ============================================================
+
+-- ---------- 1) بنك الأسئلة (الإجابات على السيرفر، مش في الملف) ----------
+create table if not exists public.arena_thirty_q (
+  id        serial primary key,
+  seg       text not null check (seg in ('know','auction','bell','comp')),
+  k         int  not null,              -- ترتيب السؤال داخل الفقرة
+  prompt    text not null,
+  opts      jsonb not null,             -- مصفوفة اختيارات
+  ans       int,                        -- index الإجابة الصح (know/bell/comp)
+  ok_idxs   jsonb,                      -- indexes الإجابات الصح في المزاد
+  active    boolean not null default true
+);
+
+-- الإجابات متتقريش من الكلاينت: RLS مقفول من غير أي policy
+alter table public.arena_thirty_q enable row level security;
+
+create unique index if not exists arena_thirty_q_uk on public.arena_thirty_q (seg, k);
+
+-- ---------- 2) دالة الإصدار (الكلاينت بيسأل بيها قبل ما يستخدم المحرك) ----------
+create or replace function public.arena_thirty_ready()
+returns int
+language sql
+stable
+as $$ select 1 $$;
+
+
+-- السؤال اللي بيتعرض على اللاعبين (من غير الإجابة)
+create or replace function public.arena_thirty_pub(p_seg text, p_k int)
+returns jsonb language sql stable as $$
+  select jsonb_build_object('p', prompt, 'o', opts)
+    from public.arena_thirty_q
+   where seg = p_seg and k = p_k and active
+   order by id limit 1
+$$;
+
+-- ---------- 3) المحرك ----------
+create or replace function public.arena_thirty_act(
+  p_room_id uuid,
+  p_action  text,
+  p_data    jsonb default '{}'::jsonb
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid    uuid := auth.uid();
+  v_room   rooms%rowtype;
+  v_me     players%rowtype;
+  v_p1     players%rowtype;
+  v_p2     players%rowtype;
+  v_st     jsonb;
+  v_seg    text;
+  v_qi     int;
+  v_step   text;
+  v_turn   uuid;
+  v_other  uuid;
+  v_i      int;
+  v_q      arena_thirty_q%rowtype;
+  v_ans    int;
+  v_ok     boolean;
+  v_scores jsonb;
+  v_strikes jsonb;
+  v_pass   jsonb;
+  v_bids   jsonb;
+  v_need   int;
+  v_got    int;
+  v_pick   jsonb;
+  v_end    timestamptz;
+  v_n      int;
+  v_win    uuid;
+  v_res    jsonb;
+  v_round  int;
+begin
+  select * into v_room from rooms where id = p_room_id;
+  if not found then raise exception 'ROOM_NOT_FOUND'; end if;
+  if v_room.game_key <> 'thirty' then raise exception 'WRONG_GAME'; end if;
+
+  select * into v_me from players
+   where room_id = p_room_id and user_id = v_uid and left_at is null;
+  if not found then raise exception 'NOT_IN_ROOM'; end if;
+
+  select * into v_p1 from players where room_id = p_room_id and seat = 1 and left_at is null;
+  select * into v_p2 from players where room_id = p_room_id and seat = 2 and left_at is null;
+  if v_p1.id is null or v_p2.id is null then raise exception 'NOT_ENOUGH_PLAYERS'; end if;
+
+  v_st := coalesce(v_room.state, '{}'::jsonb);
+
+  -- ---------------- start ----------------
+  if p_action = 'start' then
+    if v_room.status not in ('lobby','over') then raise exception 'BAD_STATE'; end if;
+    if v_me.user_id <> v_room.host_id then raise exception 'NOT_HOST'; end if;
+
+    update players set score = 0, revealed_round = 0 where room_id = p_room_id;
+
+    v_st := jsonb_build_object(
+      'seg','know', 'qi',1, 'step','ask', 'turn', v_p1.id,
+      'strikes','{}'::jsonb, 'pass','{}'::jsonb, 'bids','{}'::jsonb,
+      'steal', false, 'qk','', 'res', null, 'scores','{}'::jsonb,
+      'segno', 1
+    );
+    v_st := jsonb_set(v_st, '{q}', coalesce(public.arena_thirty_pub('know', 1), 'null'::jsonb));
+    update rooms set status='play', round=1, state=v_st, updated_at=now() where id=p_room_id;
+    return v_st;
+  end if;
+
+  if v_room.status <> 'play' then raise exception 'BAD_STATE'; end if;
+
+  v_seg    := v_st->>'seg';
+  v_qi     := coalesce((v_st->>'qi')::int, 1);
+  v_step   := v_st->>'step';
+  v_turn   := (v_st->>'turn')::uuid;
+  v_scores := coalesce(v_st->'scores','{}'::jsonb);
+  v_strikes:= coalesce(v_st->'strikes','{}'::jsonb);
+  v_pass   := coalesce(v_st->'pass','{}'::jsonb);
+  v_bids   := coalesce(v_st->'bids','{}'::jsonb);
+  v_end    := (v_st->>'end')::timestamptz;
+
+  if p_action = 'timeout' then p_action := '_timeout'; end if;
+
+  -- مهلة انتهت؟ (بازر/مزاد/تعويض)
+  if v_end is not null and now() > v_end and v_step in ('answer','bid','comp') and p_action not in ('next','start') then
+    p_action := '_timeout';
+  end if;
+
+  -- ---------------- next ----------------
+  if p_action = 'next' then
+    if v_me.user_id <> v_room.host_id and v_step <> 'reveal' then raise exception 'NOT_HOST'; end if;
+    if v_seg = 'know' and v_qi >= 3 then
+      v_st := jsonb_build_object('seg','auction','qi',1,'step','bid','bids','{}'::jsonb,
+        'strikes','{}'::jsonb,'pass','{}'::jsonb,'steal',false,'res',null,'segno',2,'scores',v_scores);
+    elsif v_seg = 'auction' and v_qi >= 2 then
+      v_st := jsonb_build_object('seg','bell','qi',1,'step','ask','strikes','{}'::jsonb,
+        'pass','{}'::jsonb,'steal',false,'res',null,'segno',3,'scores',v_scores);
+    elsif v_seg = 'bell' and v_qi >= 5 then
+      v_st := jsonb_build_object('seg','comp','qi',1,'step','comp','end', to_jsonb(now() + interval '45 seconds'),
+        'turn', case when coalesce((v_scores->>v_p1.id::text)::int,0) <= coalesce((v_scores->>v_p2.id::text)::int,0) then v_p1.id else v_p2.id end,
+        'strikes','{}'::jsonb,'pass','{}'::jsonb,'steal',false,'res',null,'segno',4,'scores',v_scores);
+    elsif v_seg = 'comp' then
+      return public.arena_thirty_finish(p_room_id, v_p1.id, v_p2.id, v_scores);
+    else
+      v_st := jsonb_set(jsonb_set(v_st, '{qi}', to_jsonb(v_qi + 1)), '{step}',
+                case when v_seg='bell' then to_jsonb('ask'::text) else to_jsonb('ask'::text) end);
+      v_st := jsonb_set(v_st, '{res}', 'null'::jsonb);
+      v_st := jsonb_set(v_st, '{strikes}', '{}'::jsonb);
+      v_st := jsonb_set(v_st, '{pass}', '{}'::jsonb);
+      v_st := jsonb_set(v_st, '{steal}', 'false'::jsonb);
+      if v_seg = 'auction' then
+        v_st := jsonb_set(v_st, '{step}', to_jsonb('bid'::text));
+        v_st := jsonb_set(v_st, '{bids}', '{}'::jsonb);
+      end if;
+      if v_seg = 'know' then
+        v_st := jsonb_set(v_st, '{turn}', to_jsonb(
+          (case when ((v_qi + 1) % 2) = 1 then v_p1.id else v_p2.id end)::text));
+        v_st := jsonb_set(v_st, '{found}', '[]'::jsonb);
+        v_st := jsonb_set(v_st, '{last}', 'null'::jsonb);
+      end if;
+      if v_seg = 'auction' then
+        v_st := jsonb_set(v_st, '{pick}', '[]'::jsonb);
+        v_st := jsonb_set(v_st, '{last}', 'null'::jsonb);
+      end if;
+    end if;
+    v_st := jsonb_set(v_st, '{q}', coalesce(public.arena_thirty_pub(v_st->>'seg', (v_st->>'qi')::int), 'null'::jsonb));
+    update rooms set state = v_st, round = coalesce((v_st->>'segno')::int,1), updated_at = now() where id = p_room_id;
+    return v_st;
+  end if;
+
+  -- ================= ماذا تعرف؟ (بورد اختيارات فيه صح ومصايد) =================
+  if v_seg = 'know' then
+    if v_step = 'reveal' then raise exception 'BAD_STATE'; end if;
+    v_other := case when v_turn = v_p1.id then v_p2.id else v_p1.id end;
+
+    select * into v_q from arena_thirty_q where seg='know' and k=v_qi and active order by id limit 1;
+    if v_q.id is null then raise exception 'NO_QUESTION'; end if;
+
+    if p_action = 'pass' then
+      if v_turn <> v_me.id then raise exception 'NOT_YOUR_TURN'; end if;
+      if coalesce((v_strikes->>v_turn::text)::int,0) < 2 then raise exception 'PASS_LOCKED'; end if;
+      if coalesce((v_pass->>v_turn::text)::boolean,false) then raise exception 'PASS_USED'; end if;
+      v_pass := jsonb_set(v_pass, array[v_turn::text], 'true'::jsonb);
+      v_st := jsonb_set(jsonb_set(v_st,'{pass}',v_pass),'{turn}', to_jsonb(v_other::text));
+      v_st := jsonb_set(v_st,'{steal}','true'::jsonb);
+      update rooms set state=v_st, updated_at=now() where id=p_room_id;
+      return v_st;
+    end if;
+
+    if p_action not in ('answer','_timeout') then raise exception 'BAD_ACTION'; end if;
+    if v_turn <> v_me.id then raise exception 'NOT_YOUR_TURN'; end if;
+
+    v_i := case when p_action = '_timeout' then -1 else coalesce((p_data->>'i')::int, -1) end;
+    v_ok := (v_i >= 0) and (v_q.ok_idxs ? v_i::text) and not (coalesce(v_st->'found','[]'::jsonb) ? v_i::text);
+
+    if v_ok then
+      v_n := case when coalesce((v_st->>'steal')::boolean,false) then 2 else 1 end;
+      v_scores := jsonb_set(v_scores, array[v_turn::text], to_jsonb(coalesce((v_scores->>v_turn::text)::int,0) + v_n));
+      v_st := jsonb_set(v_st, '{found}', coalesce(v_st->'found','[]'::jsonb) || to_jsonb(v_i::text));
+      v_st := jsonb_set(v_st, '{scores}', v_scores);
+      v_st := jsonb_set(v_st, '{last}', jsonb_build_object('ok',true,'by',v_turn,'i',v_i,'pts',v_n));
+      update players set score = coalesce((v_scores->>v_turn::text)::int,0) where id = v_turn;
+
+      if jsonb_array_length(coalesce(v_st->'found','[]'::jsonb)) >= jsonb_array_length(v_q.ok_idxs) then
+        v_st := jsonb_set(jsonb_set(v_st,'{step}',to_jsonb('reveal'::text)),'{res}',
+          jsonb_build_object('ok',true,'by',v_turn,'ans',v_q.ok_idxs,'done',true));
+      else
+        v_st := jsonb_set(v_st,'{turn}', to_jsonb(v_other::text));
+        v_st := jsonb_set(v_st,'{steal}','false'::jsonb);
+      end if;
+      update rooms set state=v_st, updated_at=now() where id=p_room_id;
+      return v_st;
+    end if;
+
+    v_n := coalesce((v_strikes->>v_turn::text)::int,0) + 1;
+    v_strikes := jsonb_set(v_strikes, array[v_turn::text], to_jsonb(v_n));
+    v_st := jsonb_set(v_st,'{strikes}',v_strikes);
+    v_st := jsonb_set(v_st,'{last}', jsonb_build_object('ok',false,'by',v_turn,'i',v_i,'strikes',v_n));
+
+    if v_n >= 3 then
+      v_scores := jsonb_set(v_scores, array[v_other::text], to_jsonb(coalesce((v_scores->>v_other::text)::int,0) + 2));
+      update players set score = coalesce((v_scores->>v_other::text)::int,0) where id = v_other;
+      v_st := jsonb_set(jsonb_set(jsonb_set(v_st,'{scores}',v_scores),'{step}',to_jsonb('reveal'::text)),'{res}',
+        jsonb_build_object('ok',false,'by',v_turn,'ans',v_q.ok_idxs,'out',true,'pts',2,'to',v_other));
+    else
+      v_st := jsonb_set(v_st,'{turn}', to_jsonb(v_other::text));
+      v_st := jsonb_set(v_st,'{steal}','false'::jsonb);
+    end if;
+    update rooms set state=v_st, updated_at=now() where id=p_room_id;
+    return v_st;
+  end if;
+
+  -- ================= المزاد =================
+  if v_seg = 'auction' then
+    if p_action = 'bid' then
+      if v_step <> 'bid' then raise exception 'BAD_STATE'; end if;
+      v_i := coalesce((p_data->>'i')::int, 0);
+      if v_i < 1 or v_i > 5 then raise exception 'BAD_BID'; end if;
+      if v_bids ? v_me.id::text then raise exception 'ALREADY_BID'; end if;
+      v_bids := jsonb_set(v_bids, array[v_me.id::text], to_jsonb(v_i));
+      v_st := jsonb_set(v_st,'{bids}',v_bids);
+      if (select count(*) from jsonb_object_keys(v_bids)) >= 2 then
+        -- أعلى مزايد (لو تعادل: اللي زايد الأول)
+        declare b1 int := coalesce((v_bids->>v_p1.id::text)::int,0);
+                b2 int := coalesce((v_bids->>v_p2.id::text)::int,0);
+        begin
+          if b2 > b1 then v_turn := v_p2.id; v_need := b2; else v_turn := v_p1.id; v_need := b1; end if;
+          v_st := jsonb_set(jsonb_set(jsonb_set(v_st,'{step}',to_jsonb('answer'::text)),'{turn}',to_jsonb(v_turn::text)),
+                     '{need}', to_jsonb(v_need));
+          v_st := jsonb_set(v_st,'{got}','0'::jsonb);
+          v_st := jsonb_set(v_st,'{end}', to_jsonb(now() + interval '45 seconds'));
+          v_st := jsonb_set(v_st,'{pick}','[]'::jsonb);
+        end;
+      end if;
+      update rooms set state=v_st, updated_at=now() where id=p_room_id;
+      return v_st;
+    end if;
+
+    if p_action not in ('answer','_timeout') then raise exception 'BAD_ACTION'; end if;
+    if v_step <> 'answer' then raise exception 'BAD_STATE'; end if;
+    if v_turn <> v_me.id then raise exception 'NOT_YOUR_TURN'; end if;
+
+    select * into v_q from arena_thirty_q where seg='auction' and k=v_qi and active order by id limit 1;
+    if v_q.id is null then raise exception 'NO_QUESTION'; end if;
+    v_need := coalesce((v_st->>'need')::int,1);
+    v_got  := coalesce((v_st->>'got')::int,0);
+
+    v_ok := false;
+    if p_action = 'answer' then
+      v_i := coalesce((p_data->>'i')::int,-1);
+      v_ok := (v_q.ok_idxs ? v_i::text) and not (coalesce(v_st->'pick','[]'::jsonb) ? v_i::text);
+    end if;
+
+    if v_ok then
+      v_got := v_got + 1;
+      v_pick := coalesce(v_st->'pick','[]'::jsonb) || to_jsonb(v_i::text);
+      v_st := jsonb_set(jsonb_set(v_st,'{got}',to_jsonb(v_got)),'{pick}',v_pick);
+      if v_got >= v_need then
+        v_scores := jsonb_set(v_scores, array[v_turn::text], to_jsonb(coalesce((v_scores->>v_turn::text)::int,0) + v_need));
+        v_res := jsonb_build_object('ok',true,'by',v_turn,'need',v_need,'got',v_got,'pts',v_need);
+        v_st := jsonb_set(jsonb_set(jsonb_set(v_st,'{scores}',v_scores),'{step}',to_jsonb('reveal'::text)),'{res}',v_res);
+        update players set score = coalesce((v_scores->>v_turn::text)::int,0) where id = v_turn;
+      end if;
+    else
+      -- فشل: نقطة للخصم، ونقطة سالبة للمزايد
+      v_other := case when v_turn = v_p1.id then v_p2.id else v_p1.id end;
+      v_scores := jsonb_set(v_scores, array[v_other::text], to_jsonb(coalesce((v_scores->>v_other::text)::int,0) + 1));
+      v_scores := jsonb_set(v_scores, array[v_turn::text],  to_jsonb(greatest(0, coalesce((v_scores->>v_turn::text)::int,0) - 1)));
+      v_res := jsonb_build_object('ok',false,'by',v_turn,'need',v_need,'got',v_got,'pts',-1);
+      v_st := jsonb_set(jsonb_set(jsonb_set(v_st,'{scores}',v_scores),'{step}',to_jsonb('reveal'::text)),'{res}',v_res);
+      update players set score = coalesce((v_scores->>v_turn::text)::int,0) where id in (v_turn, v_other);
+    end if;
+    update rooms set state=v_st, updated_at=now() where id=p_room_id;
+    return v_st;
+  end if;
+
+  -- ================= الجرس (والتعادل) =================
+  if v_seg in ('bell','tiebreak') then
+    if p_action = 'buzz' then
+      if v_step <> 'ask' then raise exception 'BAD_STATE'; end if;
+      v_st := jsonb_set(jsonb_set(jsonb_set(v_st,'{step}',to_jsonb('answer'::text)),'{turn}',to_jsonb(v_me.id::text)),
+                 '{buzz}','true'::jsonb);
+      v_st := jsonb_set(v_st,'{end}', to_jsonb(now() + interval '20 seconds'));
+      update rooms set state=v_st, updated_at=now() where id=p_room_id;
+      return v_st;
+    end if;
+
+    if p_action not in ('answer','_timeout') then raise exception 'BAD_ACTION'; end if;
+    if v_step <> 'answer' then raise exception 'BAD_STATE'; end if;
+    if v_turn <> v_me.id then raise exception 'NOT_YOUR_TURN'; end if;
+
+    select * into v_q from arena_thirty_q where seg='bell' and k=v_qi and active order by id limit 1;
+    if v_q.id is null then raise exception 'NO_QUESTION'; end if;
+
+    v_ok := false;
+    if p_action = 'answer' then
+      v_i := coalesce((p_data->>'i')::int,-1);
+      v_ok := (v_i = v_q.ans);
+    end if;
+
+    v_other := case when v_turn = v_p1.id then v_p2.id else v_p1.id end;
+
+    if v_ok then
+      v_scores := jsonb_set(v_scores, array[v_turn::text], to_jsonb(coalesce((v_scores->>v_turn::text)::int,0) + 1));
+      v_res := jsonb_build_object('ok',true,'by',v_turn,'i',v_i,'ans',v_q.ans,'pts',1);
+      v_st := jsonb_set(jsonb_set(jsonb_set(v_st,'{scores}',v_scores),'{step}',to_jsonb('reveal'::text)),'{res}',v_res);
+      update players set score = coalesce((v_scores->>v_turn::text)::int,0) where id = v_turn;
+    else
+      if coalesce((v_st->>'steal')::boolean,false) then
+        v_res := jsonb_build_object('ok',false,'by',v_turn,'i',v_i,'ans',v_q.ans,'pts',0);
+        v_st := jsonb_set(jsonb_set(v_st,'{step}',to_jsonb('reveal'::text)),'{res}',v_res);
+      else
+        -- السؤال يروح للخصم
+        v_st := jsonb_set(jsonb_set(jsonb_set(v_st,'{turn}',to_jsonb(v_other::text)),'{steal}','true'::jsonb),'{step}',to_jsonb('answer'::text));
+        v_st := jsonb_set(v_st,'{end}', to_jsonb(now() + interval '20 seconds'));
+        v_st := jsonb_set(v_st,'{res}', jsonb_build_object('ok',false,'by',v_turn,'i',v_i,'ans',v_q.ans,'steal_to',v_other));
+      end if;
+    end if;
+    update rooms set state=v_st, updated_at=now() where id=p_room_id;
+    return v_st;
+  end if;
+
+  -- ================= التعويض =================
+  if v_seg = 'comp' then
+    if p_action = 'next' then raise exception 'BAD_ACTION'; end if;
+    if p_action not in ('answer','_timeout') then raise exception 'BAD_ACTION'; end if;
+    if v_turn <> v_me.id then raise exception 'NOT_YOUR_TURN'; end if;
+
+    select * into v_q from arena_thirty_q where seg='comp' and k=v_qi and active order by id limit 1;
+    if v_q.id is null then
+      return public.arena_thirty_finish(p_room_id, v_p1.id, v_p2.id, v_scores);
+    end if;
+
+    v_ok := false;
+    if p_action = 'answer' then
+      v_i := coalesce((p_data->>'i')::int,-1);
+      v_ok := (v_i = v_q.ans);
+    end if;
+
+    if v_ok then
+      v_scores := jsonb_set(v_scores, array[v_turn::text], to_jsonb(coalesce((v_scores->>v_turn::text)::int,0) + 2));
+      update players set score = coalesce((v_scores->>v_turn::text)::int,0) where id = v_turn;
+      v_st := jsonb_set(jsonb_set(jsonb_set(v_st,'{scores}',v_scores),'{qi}',to_jsonb(v_qi+1)),
+                 '{res}', jsonb_build_object('ok',true,'by',v_turn,'i',v_i,'ans',v_q.ans,'pts',2));
+      if v_qi >= 5 then
+        return public.arena_thirty_finish(p_room_id, v_p1.id, v_p2.id, v_scores);
+      end if;
+      v_st := jsonb_set(v_st, '{q}', coalesce(public.arena_thirty_pub('comp', v_qi + 1), 'null'::jsonb));
+    else
+      v_st := jsonb_set(v_st,'{res}', jsonb_build_object('ok',false,'by',v_turn,'i',v_i,'ans',v_q.ans,'pts',0,'end',true));
+      update rooms set state=v_st, updated_at=now() where id=p_room_id;
+      return public.arena_thirty_finish(p_room_id, v_p1.id, v_p2.id, v_scores);
+    end if;
+    update rooms set state=v_st, updated_at=now() where id=p_room_id;
+    return v_st;
+  end if;
+
+  raise exception 'BAD_ACTION';
+end $$;
+
+-- ---------- 4) نهاية المباراة ----------
+create or replace function public.arena_thirty_finish(
+  p_room_id uuid, p_p1 uuid, p_p2 uuid, p_scores jsonb
+) returns jsonb
+language plpgsql security definer set search_path = public
+as $$
+declare
+  s1 int := coalesce((p_scores->>p_p1::text)::int,0);
+  s2 int := coalesce((p_scores->>p_p2::text)::int,0);
+  v_st jsonb;
+begin
+  if s1 = s2 then
+    -- تعادل: سؤال جرس فاصل، اللي يجاوبه صح ياخد نقطة تكسر التعادل
+    select state into v_st from rooms where id = p_room_id;
+    v_st := jsonb_set(jsonb_set(jsonb_set(v_st,'{seg}',to_jsonb('tiebreak'::text)),'{step}',to_jsonb('ask'::text)),
+              '{scores}', p_scores);
+    v_st := jsonb_set(v_st,'{res}','null'::jsonb);
+    v_st := jsonb_set(v_st,'{steal}','false'::jsonb);
+    update rooms set state = v_st, updated_at = now() where id = p_room_id;
+    return v_st;
+  end if;
+  update rooms set status = 'over', updated_at = now(),
+    state = jsonb_set(jsonb_set(state,'{scores}',p_scores),'{win}',
+      to_jsonb(case when s1 > s2 then p_p1::text else p_p2::text end))
+   where id = p_room_id;
+  select state into v_st from rooms where id = p_room_id;
+  return v_st;
+end $$;
+
+-- ---------- 5) الأسئلة ----------
+insert into public.arena_thirty_q (seg,k,prompt,opts,ans,ok_idxs) values
+('know',1,'أي دول استضافت كأس العالم؟','["البرازيل","قطر","مصر","جنوب أفريقيا","روسيا","الدنمارك"]',null,'["0","1","3","4"]'),
+('know',2,'أي لاعبين معروفين بمركز المهاجم؟','["رونالدو البرازيلي","كانتي","مبابي","بوسكيتس","هالاند","مالديني"]',null,'["0","2","4"]'),
+('know',3,'أي أندية إنجليزية؟','["ليفربول","ريال مدريد","تشيلسي","بايرن ميونخ","أرسنال","يوفنتوس"]',null,'["0","2","4"]'),
+('know',4,'أي بطولات بتتلعب بين منتخبات؟','["كأس العالم","دوري أبطال أوروبا","كأس أمم أفريقيا","الدوري الإنجليزي","يورو","كأس العالم للأندية"]',null,'["0","2","4"]'),
+('know',5,'أي منتخبات أفريقية؟','["مصر","البرازيل","المغرب","الأرجنتين","نيجيريا","أوروجواي"]',null,'["0","2","4"]'),
+('auction',1,'أندية فازت بدوري أبطال أوروبا','["ريال مدريد","ميلان","ليفربول","بايرن ميونخ","أياكس","توتنهام"]',null,'["0","1","2","3","4"]'),
+('auction',2,'لاعبين فازوا بالكرة الذهبية','["ميسي","رونالدو","زيدان","رونالدينيو","كاكا","بيكيه"]',null,'["0","1","2","3","4"]'),
+('auction',3,'منتخبات فازت بكأس العالم','["البرازيل","ألمانيا","إيطاليا","الأرجنتين","فرنسا","هولندا"]',null,'["0","1","2","3","4"]'),
+('bell',1,'مين أكتر لاعب سجل أهداف في تاريخ كأس العالم؟','["بيليه","كلوزه","رونالدو","ميسي"]',1,null),
+('bell',2,'أي نادي بيلعب على ملعب «أنفيلد»؟','["مانشستر يونايتد","ليفربول","إيفرتون","تشيلسي"]',1,null),
+('bell',3,'كام لاعب في الفريق الواحد على الملعب؟','["١٠","١١","١٢","٩"]',1,null),
+('bell',4,'أي بلد استضاف كأس العالم ٢٠٢٢؟','["روسيا","قطر","البرازيل","جنوب أفريقيا"]',1,null),
+('bell',5,'مين المدرب اللي كسب الدوري الإنجليزي مع ليستر سيتي؟','["كلوب","رانييري","مورينيو","جوارديولا"]',1,null),
+('bell',6,'أي منتخب كسب يورو ٢٠٢٠؟','["إنجلترا","إيطاليا","إسبانيا","فرنسا"]',1,null),
+('bell',7,'أي نادي معروف بـ«الملكي»؟','["برشلونة","ريال مدريد","أتلتيكو","إشبيلية"]',1,null),
+('bell',8,'مين أكتر لاعب مشاركة في مباريات الدوري الإنجليزي؟','["جيجز","لامبارد","روني","شيرر"]',0,null),
+('comp',1,'أي منتخب كسب كأس أمم أفريقيا ٢٠٢١ (لعبت ٢٠٢٢)؟','["مصر","السنغال","الجزائر","المغرب"]',1,null),
+('comp',2,'مين حارس مصر في نهائي كأس أفريقيا ٢٠٢١؟','["الشناوي","أبوجبل","عواد","صبحي"]',0,null),
+('comp',3,'أي نادي مصري كسب دوري أبطال أفريقيا ٢٠٢٠ و٢٠٢١؟','["الزمالك","الأهلي","الإسماعيلي","المصري"]',1,null),
+('comp',4,'كام فريق بيصعد من الدوري الإنجليزي كل موسم؟','["٢","٣","٤","٥"]',1,null),
+('comp',5,'أي منتخب عربي وصل لنصف نهائي كأس العالم ٢٠٢٢؟','["المغرب","تونس","السعودية","قطر"]',0,null)
+on conflict (seg, k) do update set
+  prompt = excluded.prompt, opts = excluded.opts, ans = excluded.ans, ok_idxs = excluded.ok_idxs;
+
+-- ---------- 6) التحقق ----------
+select 'arena_thirty_ready' as item, (to_regprocedure('public.arena_thirty_ready()') is not null) as ok
+union all
+select 'arena_thirty_act', (to_regprocedure('public.arena_thirty_act(uuid,text,jsonb)') is not null)
+union all
+select 'arena_thirty_finish', (to_regprocedure('public.arena_thirty_finish(uuid,uuid,uuid,jsonb)') is not null)
+union all
+select 'answers locked (rls)', (select relrowsecurity from pg_class where oid='public.arena_thirty_q'::regclass)
+union all
+select 'questions >= 18', ((select count(*) from public.arena_thirty_q) >= 18)
+union all
+select 'questions count = ' || (select count(*)::text from public.arena_thirty_q), true;
+</script>
+<script>
+var t=document.getElementById('sql').textContent.trim();
+document.getElementById('p').textContent=t.slice(0,400)+'\n\n...';
+document.getElementById('c').addEventListener('click',async function(){
+  var m=document.getElementById('msg');
+  try{
+    await navigator.clipboard.writeText(t);
+    m.textContent='اتنسخ ✓ روح الصقه في Supabase';
+  }catch(e){
+    var ta=document.createElement('textarea');
+    ta.value=t;ta.style.position='fixed';ta.style.top='0';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.focus();ta.select();
+    var ok=false;try{ok=document.execCommand('copy');}catch(_){}
+    document.body.removeChild(ta);
+    m.textContent=ok?'اتنسخ ✓ روح الصقه في Supabase':'مقدرتش أنسخ، علّم على الكود تحت وانسخه';
+  }
+});
+</script>
+</body>
+</html>
