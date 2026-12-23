@@ -1644,10 +1644,23 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
              ["secs", "وقت السؤال", ["15", "20", "30", "45"]],
              ["bonus", "بونص السرعة", ["1", "0"]],
              ["cards", "كروت لكل لاعب", ["0", "2", "3", "4"]],
-             ["reveal", "كشف الإجابات", ["1", "0"]]],
-    whoami: [["clock", "وقت كل لاعب", ["180", "300", "420"]]],
-    domino: [["tgt", "هدف الماتش", ["51", "101"]]]
+             ["reveal", "كشف الإجابات", ["1", "0"]],
+             ["bot", "مستوى البوت", ["1", "2", "3"]]],
+    whoami: [["clock", "وقت كل لاعب", ["180", "300", "420"]],
+             ["bot", "مستوى البوت", ["1", "2", "3"]]],
+    domino: [["tgt", "هدف الماتش", ["51", "101"]],
+             ["bot", "مستوى البوت", ["1", "2", "3"]]]
   };
+  var BOTL = { "1": "سهل", "2": "متوسط", "3": "صاروخ" };
+  function chipLabel(k, o) {
+    if (k === "bot") return BOTL[o] || o;
+    return o === "1" ? "شغال" : (o === "0" ? "مقفول" : o);
+  }
+  function curVal(cur, k) {
+    var v = cur ? cur[k] : undefined;
+    if (v === undefined || v === null || v === "") return k === "bot" ? "2" : "";
+    return String(v);
+  }
   function setPanel() {
     var r = room(); if (!r || !host()) return;
     var def = SETDEF[r.game_key];
@@ -1671,9 +1684,9 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
           var k = f[0], label = f[1], opts = f[2];
           return '<div style="margin-bottom:14px"><div style="font-size:14px;opacity:.8;margin-bottom:6px">' + esc(label) + "</div>" +
             '<div class="tc-cards">' + opts.map(function (o) {
-              var on = String(cur[k] === undefined ? "" : cur[k]) === o;
+              var on = curVal(cur, k) === o;
               return '<button class="tc-card' + (on ? " on" : "") + '" data-g="fset" data-k="' + k + '" data-v="' + o + '">' +
-                (o === "1" ? "شغال" : o === "0" ? "مقفول" : o) + "</button>";
+                chipLabel(k, o) + "</button>";
             }).join("") + "</div></div>";
         }).join("") + "</div>";
       document.getElementById("faSetX").onclick = function () { box.remove(); };
@@ -1739,9 +1752,9 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
             var k = f[0], label = f[1], opts = f[2];
             return '<div style="margin-top:10px"><div style="font-size:13px;opacity:.75;margin-bottom:6px">' + esc(label) + "</div>" +
               '<div class="tc-cards">' + opts.map(function (o) {
-                var on = String(cur[k]) === o;
+                var on = curVal(cur, k) === o;
                 return '<button class="tc-card' + (on ? " on" : "") + '" data-g="pset" data-gk="' + g + '" data-k="' + k + '" data-v="' + o + '">' +
-                  (o === "1" ? "شغال" : o === "0" ? "مقفول" : o) + "</button>";
+                  chipLabel(k, o) + "</button>";
               }).join("") + "</div></div>";
           }).join("") + "</div>";
       }).join("") + "</div>";
