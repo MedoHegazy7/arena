@@ -1650,14 +1650,14 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
              ["bot", "مستوى البوت", ["1", "2", "3"]]],
     imposter: [["cat", "الكاتيجوري", ["food","drink","animal","place","cloth","brand","game","film","player","job","appl","sport","rand"]],
                ["tier", "الصعوبة", ["1", "2", "3"]],
-               ["secs", "الوقت", ["60", "90", "120", "180"]]],
+               ["secs", "الوقت", ["300", "600", "900", "1200", "1500"]]],
     domino: [["tgt", "هدف الماتش", ["51", "101"]],
              ["bot", "مستوى البوت", ["1", "2", "3"]]]
   };
   var BOTL = { "1": "سهل", "2": "متوسط", "3": "صاروخ" };
   var CATL = {"food":"أكل","drink":"مشروبات","animal":"حيوانات","place":"أماكن","cloth":"هدوم","brand":"براندات","game":"ألعاب","film":"أفلام","player":"لاعبين","job":"وظايف","appl":"أجهزة","sport":"رياضات"};
   var TIERL = {"1":"سهل","2":"متوسط","3":"صعب"};
-  var SECL = { "60": "60 ثانية", "90": "90 ثانية", "120": "120 ثانية", "180": "180 ثانية" };
+  var SECL = { "300": "٥ دقائق", "600": "١٠ دقائق", "900": "١٥ دقيقة", "1200": "٢٠ دقيقة", "1500": "٢٥ دقيقة", "60": "60 ثانية", "90": "90 ثانية", "120": "120 ثانية", "180": "180 ثانية" };
   function chipLabel(k, o) {
     if (k === "bot") return BOTL[o] || o;
     if (k === "cat") return CATL[o] || (o === "rand" ? "عشوائي" : o);
@@ -1665,9 +1665,13 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
     if (k === "secs") return SECL[o] || o;
     return o === "1" ? "شغال" : (o === "0" ? "مقفول" : o);
   }
-  function curVal(cur, k) {
+  function curVal(cur, k, gk) {
     var v = cur ? cur[k] : undefined;
-    if (v === undefined || v === null || v === "") return k === "bot" ? "2" : "";
+    if (v === undefined || v === null || v === "") {
+      if (k === "bot") return "2";
+      if (k === "secs" && gk === "imposter") return "300";
+      return "";
+    }
     return String(v);
   }
   function setPanel() {
@@ -1693,7 +1697,7 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
           var k = f[0], label = f[1], opts = f[2];
           return '<div style="margin-bottom:14px"><div style="font-size:14px;opacity:.8;margin-bottom:6px">' + esc(label) + "</div>" +
             '<div class="tc-cards">' + opts.map(function (o) {
-              var on = curVal(cur, k) === o;
+              var on = curVal(cur, k, r.game_key) === o;
               return '<button class="tc-card' + (on ? " on" : "") + '" data-g="fset" data-k="' + k + '" data-v="' + o + '">' +
                 chipLabel(k, o) + "</button>";
             }).join("") + "</div></div>";
@@ -1761,7 +1765,7 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
             var k = f[0], label = f[1], opts = f[2];
             return '<div style="margin-top:10px"><div style="font-size:13px;opacity:.75;margin-bottom:6px">' + esc(label) + "</div>" +
               '<div class="tc-cards">' + opts.map(function (o) {
-                var on = curVal(cur, k) === o;
+                var on = curVal(cur, k, g) === o;
                 return '<button class="tc-card' + (on ? " on" : "") + '" data-g="pset" data-gk="' + g + '" data-k="' + k + '" data-v="' + o + '">' +
                   chipLabel(k, o) + "</button>";
               }).join("") + "</div></div>";
