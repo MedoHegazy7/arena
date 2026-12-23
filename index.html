@@ -1226,6 +1226,19 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
     for (var i = 0; i < ps.length; i++) if (ps[i].id === id) return ps[i].name;
     return "—";
   }
+  function inputVal() {
+    var ids = ["gc-in-g", "gc-in-q"];
+    for (var i = 0; i < ids.length; i++) {
+      var e = document.getElementById(ids[i]);
+      if (e && e.value && e.value.trim()) return e.value.trim();
+    }
+    var el = document.querySelectorAll(".gv-in, .gc-in");
+    for (var j = 0; j < el.length; j++) {
+      if (el[j].offsetParent !== null && el[j].value && el[j].value.trim()) return el[j].value.trim();
+    }
+    return "";
+  }
+
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
@@ -1257,7 +1270,7 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
 
   function act(a, d) {
     var r = room(); if (!r) return Promise.resolve(null);
-    return call("arena_guess_act", { p_room_id: r.id, p_action: a, p_data: d || {} });
+    return call("arena_guess_act", { r: r.id, a: a, d: d || {} });
   }
   var domTgt = {};
   function setTarget(n) {
@@ -1775,10 +1788,7 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
     if (a === "ready") { act("ready", {}); return; }
     if (a === "ask") {
       var q = el.getAttribute("data-q");
-      if (q === "@in") {
-        var inp = document.getElementById("gc-in-q");
-        q = inp && inp.value ? inp.value : "";
-      }
+      if (q === "@in") q = inputVal();
       if (q) act("ask", { q: q });
       return;
     }
@@ -1786,12 +1796,28 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
     if (a === "red") { act("red", {}); return; }
     if (a === "blue") { act("blue", {}); return; }
     if (a === "guess") {
-      var g = document.getElementById("gc-in-g");
-      var nm = g && g.value ? g.value : "";
+      var nm = inputVal();
       if (nm) act("guess", { nm: nm });
       return;
     }
   }, true);
+
+  function answeredStrip(st) {
+    var ps = (A().players || []).filter(function (p) { return !p.left_at; });
+    var ans = (st && (st.ans || (st.res && st.res.ans))) || {};
+    if (!ps.length) return "";
+    var rows = ps.map(function (p) {
+      var v = ans[p.id];
+      var tag = v === true || v === 1 ? "صح" : (v === false || v === 0 ? "غلط" : "لسه");
+      var col = v === true || v === 1 ? "#37d39b" : (v === false || v === 0 ? "#ef4444" : "#9fb3c8");
+      return '<span style="display:inline-flex;align-items:center;gap:6px;margin:4px 6px 0 0;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:13px">' +
+        esc(p.name) + '<b style="color:' + col + '">' + tag + "</b></span>";
+    }).join("");
+    var n = 0;
+    for (var k in ans) if (ans[k] !== null && ans[k] !== undefined) n++;
+    return '<div style="margin-top:10px"><div style="font-size:12px;opacity:.7;margin-bottom:2px">جاوبوا ' +
+      n + " من " + ps.length + "</div>" + rows + "</div>";
+  }
 
   /* ---------- guess UI ---------- */
   var PRESET = ["أوروبي؟", "أفريقي؟", "عربي؟", "أمريكي جنوبي؟", "آسيوي؟",
@@ -1888,7 +1914,7 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
         foot: ""
       };
     }
-    return { tag: tag, body: clocks + cardBox(st) + '<div class="gv-card"><p class="gv-q">' + esc(nameOf(st.b)) + " بيسأل… جاوب من تليفونك انت.</p></div>" + cards(st, true) + log, foot: '<p class="gv-wait">استنى السؤال.</p>' };
+    return { tag: tag, body: clocks + cardBox(st) + '<div class="gv-card"><p class="gv-q">' + esc(nameOf(st.b)) + " بيسأل… جاوب من تليفونك انت.</p></div>" + answeredStrip(st) + cards(st, true) + log, foot: '<p class="gv-wait">استنى السؤال.</p>' };
   };
   setInterval(function () {
     var r = room();
@@ -2516,6 +2542,33 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
 
 
 
+
+
+  /* ---------- مافيا: المضيف الجديد بعد خروج المضيف ---------- */
+  setInterval(function () {
+    var r = room(), s2 = st();
+    var el = document.getElementById("faNight");
+    var need = r && r.game_key === "mafia" && r.status === "play" && isHost();
+    var hasBtn = document.querySelector('[data-g="advance"]');
+    if (!need || hasBtn) { if (el) el.remove(); return; }
+    if (el) return;
+    var d = document.createElement("div");
+    d.id = "faNight";
+    d.style.cssText = "position:fixed;left:12px;right:12px;bottom:14px;z-index:2147483000;background:linear-gradient(160deg,#12324a,#0b1f2e);border:1px solid rgba(240,180,41,.5);border-radius:16px;padding:12px;text-align:center;color:#e8eef7";
+    d.innerHTML = '<div style="font-size:13px;margin-bottom:8px">انت المضيف دلوقتي</div>' +
+      '<button id="faNightGo" style="width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-size:15px;font-weight:800;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a">يلا نصحّي</button>';
+    document.body.appendChild(d);
+    var b = document.getElementById("faNightGo");
+    if (b) b.onclick = function () {
+      b.disabled = true;
+      var t = token();
+      fetch("https://wpxoblesxjfbwlcwkmiy.supabase.co/rest/v1/rpc/arena_act", {
+        method: "POST",
+        headers: { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_room_id: r.id, p_action: "advance", p_data: {} })
+      }).then(function () { d.remove(); }).catch(function () { b.disabled = false; });
+    };
+  }, 1200);
 
   /* ---------- role card: do not show an empty card while the role loads ---------- */
   var roleTries = 0;
