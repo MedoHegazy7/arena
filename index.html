@@ -1648,12 +1648,21 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
              ["bot", "مستوى البوت", ["1", "2", "3"]]],
     whoami: [["clock", "وقت كل لاعب", ["180", "300", "420"]],
              ["bot", "مستوى البوت", ["1", "2", "3"]]],
+    imposter: [["cat", "الكاتيجوري", ["food","drink","animal","place","cloth","brand","game","film","player","job","appl","sport","rand"]],
+               ["tier", "الصعوبة", ["1", "2", "3"]],
+               ["secs", "الوقت", ["60", "90", "120", "180"]]],
     domino: [["tgt", "هدف الماتش", ["51", "101"]],
              ["bot", "مستوى البوت", ["1", "2", "3"]]]
   };
   var BOTL = { "1": "سهل", "2": "متوسط", "3": "صاروخ" };
+  var CATL = {"food":"أكل","drink":"مشروبات","animal":"حيوانات","place":"أماكن","cloth":"هدوم","brand":"براندات","game":"ألعاب","film":"أفلام","player":"لاعبين","job":"وظايف","appl":"أجهزة","sport":"رياضات"};
+  var TIERL = {"1":"سهل","2":"متوسط","3":"صعب"};
+  var SECL = { "60": "60 ثانية", "90": "90 ثانية", "120": "120 ثانية", "180": "180 ثانية" };
   function chipLabel(k, o) {
     if (k === "bot") return BOTL[o] || o;
+    if (k === "cat") return CATL[o] || (o === "rand" ? "عشوائي" : o);
+    if (k === "tier") return TIERL[o] || o;
+    if (k === "secs") return SECL[o] || o;
     return o === "1" ? "شغال" : (o === "0" ? "مقفول" : o);
   }
   function curVal(cur, k) {
