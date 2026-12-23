@@ -405,7 +405,7 @@ button.dom-t.picked{outline:2px solid var(--mint);outline-offset:2px}
             <button class="rv-share" id="rvShare">\u{1F517} \u0634\u0627\u0631\u0643 \u0627\u0644\u0644\u064A\u0646\u0643</button>
           </div>
         </div>
-        <p class="rv-sub" id="rvLobbyHint">\u0645\u062D\u062A\u0627\u062C\u064A\u0646 \u0644\u0627\u0639\u0628\u064A\u0646 \u0623\u0643\u062A\u0631 \u0639\u0634\u0627\u0646 \u0646\u0628\u062F\u0623 \u0639\u0634\u0627\u0646 \u0646\u0628\u062F\u0623 \u2014 \u0627\u0628\u0639\u062A \u0627\u0644\u0643\u0648\u062F \u0644\u0623\u0635\u062D\u0627\u0628\u0643.</p>
+        <p class="rv-sub" id="rvLobbyHint">\u0645\u062D\u062A\u0627\u062C\u064A\u0646 \u0644\u0627\u0639\u0628\u064A\u0646 \u0623\u0643\u062A\u0631 \u0639\u0634\u0627\u0646 \u0646\u0628\u062F\u0623 \u2014 \u0627\u0628\u0639\u062A \u0627\u0644\u0643\u0648\u062F \u0644\u0623\u0635\u062D\u0627\u0628\u0643.</p>
         <ul class="rv-players" id="rvPlayers"></ul>
         <button class="rv-rename" id="rvRename">\u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u0627\u0633\u0645</button>
         <button class="primary full" id="rvStart">\u064A\u0644\u0627 \u0646\u0628\u062F\u0623</button>
@@ -1291,16 +1291,16 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
       if (v) { domTgt[r.id] = Number(v) || 51; paintBar(true); }
     });
   }
+  var TGT_T = 0;
   function getTarget() {
     var r = room(); if (!r) return 51;
-    if (!domTgt[r.id]) {
-      domTgt[r.id] = 51;
+    var now = Date.now();
+    if (!domTgt[r.id] || now - TGT_T > 4000) {
+      TGT_T = now;
+      if (!domTgt[r.id]) domTgt[r.id] = 51;
       call("arena_set_get", { r: r.id }).then(function (o) {
-        if (o && o.tgt) { domTgt[r.id] = Number(o.tgt) || 51; paintBar(true); }
-      });
-      call("arena_dom_t", { r: r.id, n: 0 }).then(function (v) {
-        if (v && !(domTgt[r.id] > 0)) domTgt[r.id] = Number(v) || 51;
-        paintBar(true);
+        var v = o && o.tgt ? Number(o.tgt) : 0;
+        if (v && v !== domTgt[r.id]) { domTgt[r.id] = v; paintBar(true); }
       });
     }
     return domTgt[r.id];
@@ -1311,10 +1311,12 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
     var rnd = Number(r.round || 0);
     if (!o || rnd < Number(o.round || 0)) o = { round: 0, sc: {} };
     var st = r.state || {};
-    if (st.res && Number(st.res.pts) > 0 && rnd > Number(o.round || 0)) {
+    var sig = st.res ? (String(st.res.n) + "|" + String(st.res.pts) + "|" + String(rnd)) : "";
+    if (st.res && Number(st.res.pts) > 0 && sig && sig !== o.sig) {
       var nm = st.res.n, pts = Number(st.res.pts);
       o.sc[nm] = (o.sc[nm] || 0) + pts;
       o.round = rnd;
+      o.sig = sig;
       try { localStorage.setItem(key, JSON.stringify(o)); } catch (e) {}
     }
     return o.sc;
@@ -1378,7 +1380,7 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
       window.__cupSent = window.__cupSent || {};
       if (!window.__cupSent[r.id]) {
         window.__cupSent[r.id] = 1;
-        call("arena_cup_add", { r: r.id });
+        call("arena_cup_add", { r: r.id }).then(function () { cupBox(); });
       }
     }
     return over + '<div class="dom-bar"><span>الماتش: ' + line + "</span>" + pick + "</div>";
@@ -2571,6 +2573,24 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
 
 
 
+
+
+  /* ---------- when the round clock runs out the host reveals ---------- */
+  var revealDone = {};
+  setInterval(function () {
+    var r = room();
+    if (!r || r.status !== "play" || !isHost()) return;
+    var end = r.state && r.state.end;
+    if (!end) return;
+    var left = new Date(end).getTime() - Date.now();
+    if (left > 1500) return;
+    var key = r.id + ":" + r.round;
+    if (revealDone[key]) return;
+    var b = document.querySelector('[data-g="reveal"]');
+    if (!b) return;
+    revealDone[key] = 1;
+    b.click();
+  }, 1000);
 
   /* ---------- مافيا: المضيف الجديد بعد خروج المضيف ---------- */
   setInterval(function () {
