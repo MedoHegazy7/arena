@@ -1250,7 +1250,16 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
       method: "POST",
       headers: { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json" },
       body: JSON.stringify(body || {})
-    }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    }).then(function (r) {
+      if (r.ok) return r.json();
+      return r.text().then(function (b) {
+        window.__faErr = window.__faErr || [];
+        window.__faErr.push(fn + " " + r.status + " " + String(b).slice(0, 120));
+        var t = document.getElementById("toast");
+        if (t) { t.textContent = "مشكلة في الحفظ (" + r.status + ")"; t.classList.add("show"); setTimeout(function () { t.classList.remove("show"); }, 2600); }
+        return null;
+      });
+    }).catch(function (e) { window.__faErr = window.__faErr || []; window.__faErr.push(fn + " net " + e); return null; });
   }
   function probe(fn, flag) {
     var t = token(); if (!t) return;
@@ -1275,16 +1284,23 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
   var domTgt = {};
   function setTarget(n) {
     var r = room(); if (!r) return;
+    domTgt[r.id] = Number(n) || 51;
+    paintBar(true);
+    call("arena_set_put", { r: r.id, d: { tgt: String(n) } });
     call("arena_dom_t", { r: r.id, n: n }).then(function (v) {
-      domTgt[r.id] = Number(v) || 51; paintBar(true);
+      if (v) { domTgt[r.id] = Number(v) || 51; paintBar(true); }
     });
   }
   function getTarget() {
     var r = room(); if (!r) return 51;
     if (!domTgt[r.id]) {
       domTgt[r.id] = 51;
+      call("arena_set_get", { r: r.id }).then(function (o) {
+        if (o && o.tgt) { domTgt[r.id] = Number(o.tgt) || 51; paintBar(true); }
+      });
       call("arena_dom_t", { r: r.id, n: 0 }).then(function (v) {
-        domTgt[r.id] = Number(v) || 51; paintBar(true);
+        if (v && !(domTgt[r.id] > 0)) domTgt[r.id] = Number(v) || 51;
+        paintBar(true);
       });
     }
     return domTgt[r.id];
@@ -1636,6 +1652,8 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
     if (!def) return;
     call("arena_set_get", { r: r.id }).then(function (cur) {
       cur = cur || {};
+      var loc = (window.__faSet && window.__faSet[r.id]) || {};
+      for (var lk in loc) cur[lk] = loc[lk];
       var box = document.getElementById("faSet");
       if (!box) {
         box = document.createElement("div");
@@ -1777,10 +1795,20 @@ ${E}`}var N=class extends Error{constructor({message:e,code:r,cause:n,name:s}){v
     }
     if (a === "fset") {
       var r0 = room(); if (!r0) return;
-      var d0 = {}; d0[el.getAttribute("data-k")] = el.getAttribute("data-v");
-      call("arena_set_put", { r: r0.id, d: d0 }).then(function () {
-        var b = document.getElementById("faSet"); if (b) b.remove();
-        setPanel();
+      var k0 = el.getAttribute("data-k"), v0 = el.getAttribute("data-v");
+      var d0 = {}; d0[k0] = v0;
+      window.__faSet = window.__faSet || {};
+      window.__faSet[r0.id] = window.__faSet[r0.id] || {};
+      window.__faSet[r0.id][k0] = v0;
+      var box0 = document.getElementById("faSet");
+      if (box0) {
+        var chips = box0.querySelectorAll('[data-g="fset"][data-k="' + k0 + '"]');
+        for (var ci = 0; ci < chips.length; ci++) {
+          chips[ci].classList.toggle("on", chips[ci].getAttribute("data-v") === v0);
+        }
+      }
+      call("arena_set_put", { r: r0.id, d: d0 }).then(function (ok) {
+        if (k0 === "tgt") { try { setTarget(Number(v0)); } catch (e) {} }
       });
       return;
     }
