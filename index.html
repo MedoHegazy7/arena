@@ -4241,11 +4241,41 @@ le.domino=(t,e)=>{let r=e.brd||[],n=e.op||[],s=g.card&&g.card.tiles||[],a=e.t,i=
       nmEl.parentNode.insertBefore(sp, nmEl);
     });
   }
-  function pickPhoto() {
+  function pickPhoto() { openPhotoSheet(); }
+  function openPhotoSheet() {
     var r = room(); var id = meId();
     if (!r || !id) return;
+    var old = document.getElementById("faPhotoSheet");
+    if (old) old.remove();
+    var cur = PHOTOS[id] || "";
+    var A2 = (window.Arena && window.Arena.state) || {};
+    var myName = (A2.me && A2.me.name) || "";
+    var box = document.createElement("div");
+    box.id = "faPhotoSheet";
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483001;background:rgba(4,8,16,.94);display:flex;align-items:center;justify-content:center;padding:20px;color:#e8eef7";
+    box.innerHTML =
+      '<div style="width:100%;max-width:340px;background:#0f1a2b;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px;text-align:center">' +
+      '<div style="font-size:19px;font-weight:900;margin-bottom:6px">صورة البروفايل</div>' +
+      '<p style="font-size:12.5px;opacity:.75;margin:0 0 14px">هتظهر جنب اسمك في قايمة «مين دخل». اختيارية تماماً.</p>' +
+      '<div id="faPhotoPrev" style="width:120px;height:120px;margin:0 auto 14px;border-radius:50%;overflow:hidden;border:2px solid rgba(124,240,197,.5);display:flex;align-items:center;justify-content:center;background:rgba(124,240,197,.12);font-size:46px;font-weight:900">' +
+        (cur ? '<img src="' + cur + '" style="width:100%;height:100%;object-fit:cover">' : esc(String(myName).trim().charAt(0) || "؟")) +
+      '</div>' +
+      '<button id="faPhotoPick" style="width:100%;border:none;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:800;background:#f0b429;color:#1b1200;margin-bottom:8px">اختار صورة من الفون</button>' +
+      '<button id="faPhotoClear" style="width:100%;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:14px;padding:12px;font:inherit;font-size:15px;margin-bottom:8px">امسح الصورة</button>' +
+      '<button id="faPhotoDone" style="width:100%;border:1px solid rgba(124,240,197,.5);background:rgba(124,240,197,.16);color:#eafff6;border-radius:14px;padding:12px;font:inherit;font-size:15px;font-weight:800">تمام</button>' +
+      '</div>';
+    document.body.appendChild(box);
+    var prev = document.getElementById("faPhotoPrev");
     var inp = document.createElement("input");
-    inp.type = "file"; inp.accept = "image/*";
+    inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none";
+    box.appendChild(inp);
+    document.getElementById("faPhotoPick").onclick = function () { inp.click(); };
+    document.getElementById("faPhotoDone").onclick = function () { box.remove(); };
+    document.getElementById("faPhotoClear").onclick = function () {
+      delete PHOTOS[id];
+      var d = {}; d[photoKey(id)] = "";
+      mtPut(d); prev.textContent = "؟";
+    };
     inp.onchange = function () {
       var f = inp.files && inp.files[0]; if (!f) return;
       var fr = new FileReader();
@@ -4261,13 +4291,13 @@ le.domino=(t,e)=>{let r=e.brd||[],n=e.op||[],s=g.card&&g.card.tiles||[],a=e.t,i=
           PHOTOS[id] = url;
           var d = {}; d[photoKey(id)] = url;
           mtPut(d);
+          prev.innerHTML = '<img src="' + url + '" style="width:100%;height:100%;object-fit:cover">';
           paintPhotos();
         };
         img.src = fr.result;
       };
       fr.readAsDataURL(f);
     };
-    inp.click();
   }
   function photoButton() {
     var r = room();
@@ -4295,38 +4325,62 @@ le.domino=(t,e)=>{let r=e.brd||[],n=e.op||[],s=g.card&&g.card.tiles||[],a=e.t,i=
       '<div id="faPeople2List" style="font-size:15px">بيتحمّل…</div>';
     document.body.appendChild(box);
     document.getElementById("faPeople2X").onclick = function () { box.remove(); };
-    api("players?select=*&order=created_at.desc&limit=300").then(function (rows) {
+    Promise.all([
+      api("players?select=*&limit=400"),
+      api("rooms?select=id,status&limit=200")
+    ]).then(function (res) {
+      var rows = res[0] || [], rooms = res[1] || [];
+      var live = {};
+      rooms.forEach(function (r) { if (r && r.id && r.status !== "ended" && r.status !== "over") live[r.id] = 1; });
       var listEl = document.getElementById("faPeople2List");
       if (!listEl) return;
-      if (!rows || !rows.length) { listEl.innerHTML = '<p style="opacity:.7">لسه محدش دخل.</p>'; return; }
+      if (!rows.length) { listEl.innerHTML = '<p style="opacity:.7">لسه محدش دخل.</p>'; return; }
       var seen = {}, out = [];
       rows.forEach(function (p) {
-        var uid = p.user_id || p.name_key || p.id;
-        if (seen[uid]) return;
+        var uid = p.user_id || p.name_key || p.name || p.id;
+        if (!uid || seen[uid]) return;
         seen[uid] = 1;
         out.push(p);
       });
+      var roomIds = [], rs = {};
+      out.forEach(function (p) { if (p.room_id && !rs[p.room_id]) { rs[p.room_id] = 1; roomIds.push(p.room_id); } });
+      roomIds = roomIds.slice(0, 12);
+      var draw = function () {
       listEl.innerHTML = out.map(function (p) {
         var id = p.player_id || p.id;
-        var when = p.created_at ? new Date(p.created_at).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
-        return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)">' +
-          avatarHtml(id, p.name, 40) +
-          '<div style="flex:1"><div style="font-weight:800">' + esc(p.name || "بدون اسم") + '</div>' +
+        var raw = p.joined_at || p.created_at || "";
+        var when = "";
+        try { if (raw) when = new Date(raw).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) {}
+        var now = live[p.room_id] ? '<span style="font-size:11px;font-weight:800;color:#7cf0c5;background:rgba(124,240,197,.14);border:1px solid rgba(124,240,197,.35);border-radius:999px;padding:2px 8px;margin-inline-start:6px">في غرفة دلوقتي</span>' : "";
+        return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08)">' +
+          avatarHtml(id, p.name, 42) +
+          '<div style="flex:1"><div style="font-weight:800">' + esc(p.name || "بدون اسم") + now + '</div>' +
           '<div style="font-size:11px;opacity:.65">' + esc(when) + '</div></div></div>';
       }).join("");
+      };
+      if (!roomIds.length) { draw(); return; }
+      Promise.all(roomIds.map(function (rid) {
+        return api("rpc/arena_set_get", { method: "POST", body: JSON.stringify({ r: rid }) }).catch(function () { return null; });
+      })).then(function (sets) {
+        sets.forEach(function (o) {
+          if (!o) return;
+          for (var k in o) if (k.indexOf("ph_") === 0 && o[k]) PHOTOS[k.slice(3)] = o[k];
+        });
+        if (document.getElementById("faPeople2List")) draw();
+      }).catch(function () { if (document.getElementById("faPeople2List")) draw(); });
     });
   }
   function peopleButton() {
-    var cup = document.getElementById("faCup");
-    if (!cup) return;
     if (document.getElementById("faPeople2Btn")) return;
+    var host = document.getElementById("homeNote") || document.getElementById("games");
+    if (!host || !host.parentNode) return;
     var b = document.createElement("button");
     b.id = "faPeople2Btn";
-    b.textContent = "مين دخل";
-    b.style.cssText = "border:1px solid rgba(240,180,41,.6);background:transparent;color:#f6e6c4;border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;margin-inline-start:6px";
+    b.type = "button";
+    b.textContent = "\u0645\u064A\u0646 \u062F\u062E\u0644 \u{1F465}";
+    b.style.cssText = "display:block;width:100%;margin:12px 0;border:1px solid rgba(240,180,41,.6);background:rgba(240,180,41,.12);color:#f6e6c4;border-radius:14px;padding:13px;font:inherit;font-size:16px;font-weight:800";
     b.onclick = peopleList;
-    var head = cup.firstChild && cup.firstChild.querySelector ? cup.firstChild : cup;
-    (head.querySelector ? head : cup).appendChild(b);
+    host.parentNode.insertBefore(b, host);
   }
 
   setInterval(function () { try { paint(); } catch (e) {} try { domRule(); } catch (e) {} try { autoPass(); } catch (e) {} try { scoreFix(); } catch (e) {} try { matchTick(); } catch (e) {} try { targetPicker(); } catch (e) {} try { photoButton(); } catch (e) {} try { loadPhotos(room()); } catch (e) {} try { paintPhotos(); } catch (e) {} try { peopleButton(); } catch (e) {} }, 400);
