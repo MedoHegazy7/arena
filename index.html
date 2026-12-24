@@ -4077,7 +4077,118 @@ le.domino=(t,e)=>{let r=e.brd||[],n=e.op||[],s=g.card&&g.card.tiles||[],a=e.t,i=
     }
   }
 
-  setInterval(function () { try { paint(); } catch (e) {} try { domRule(); } catch (e) {} try { autoPass(); } catch (e) {} try { scoreFix(); } catch (e) {}  }, 400);
+  /* ===== ماتش متعدد الجولات: هدف 51/101، مجاميع تراكمية، نهاية جولة ≠ نهاية ماتش ===== */
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  var MT = { tot: null, mrd: 0, tgt: 0, room: "" };
+  function mtTok() { try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && o.access_token; } catch (e) { return null; } }
+  function mtLoad(r) {
+    if (MT.room === r.id) return;
+    MT.room = r.id; MT.tot = null; MT.mrd = 0; MT.tgt = 0;
+    fetch(SUPA + "/rest/v1/rpc/arena_set_get", { method: "POST", headers: { apikey: ANON, Authorization: "Bearer " + (mtTok() || ""), "Content-Type": "application/json" }, body: JSON.stringify({ r: r.id }) })
+      .then(function (x) { return x.json(); }).then(function (o) {
+        o = o || {};
+        try { MT.tot = o.tot ? JSON.parse(o.tot) : {}; } catch (e) { MT.tot = {}; }
+        MT.mrd = Number(o.mrd || 0); MT.tgt = Number(o.tgt || 0);
+      }).catch(function () { MT.tot = {}; });
+  }
+  function mtPut(d) {
+    var t = mtTok(); if (!t) return;
+    fetch(SUPA + "/rest/v1/rpc/arena_set_put", { method: "POST", headers: { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify({ r: room().id, d: d }) }).catch(function () {});
+  }
+  function mtHost() { var A = (window.Arena && window.Arena.state) || {}; var r = A.room || {}; return !!(r.host_id && A.me && r.host_id === A.me.userId); }
+  function mtPlayers() { var A = (window.Arena && window.Arena.state) || {}; return (A.players || []).filter(function (p) { return !p.left_at; }); }
+  function mtTarget() { var r = room(), st = (r && r.state) || {}; return Number(st.tgt || MT.tgt || 51); }
+
+  function matchTick() {
+    var r = room();
+    if (!r || r.game_key !== "domino") { var old0 = document.getElementById("faMatch"); if (old0) old0.remove(); return; }
+    mtLoad(r);
+    var st = r.state || {}, res = st.res, tgt = mtTarget();
+    if (MT.tot === null) return;
+
+    if (r.status === "over" && res && res.n && mtHost() && Number(MT.mrd) < Number(r.round || 0)) {
+      var pl = mtPlayers(), who = null;
+      for (var i = 0; i < pl.length; i++) if (pl[i].name === res.n) who = pl[i].playerId || pl[i].id;
+      if (who) {
+        var tot = MT.tot || {};
+        tot[who] = (Number(tot[who]) || 0) + (Number(res.pts) || 0);
+        MT.tot = tot; MT.mrd = Number(r.round || 0);
+        mtPut({ tot: JSON.stringify(tot), mrd: String(MT.mrd) });
+      }
+    }
+
+    var box = document.getElementById("faMatch");
+    if (r.status !== "over" || !res || !res.n) { if (box) box.remove(); return; }
+    var pl2 = mtPlayers(), rows = [], maxT = 0, winner = null;
+    for (var j = 0; j < pl2.length; j++) {
+      var id = pl2[j].playerId || pl2[j].id, v = Number((MT.tot || {})[id]) || 0;
+      rows.push({ nm: pl2[j].name, pts: v });
+      if (v > maxT) { maxT = v; winner = pl2[j].name; }
+    }
+    rows.sort(function (a, b) { return b.pts - a.pts; });
+    var done = maxT >= tgt;
+    var html = '<div class="fa-mt-h">' + (done ? "نهاية الماتش — " + esc(winner) : "نهاية الجولة " + (r.round || 1)) + '</div>' +
+      '<p class="fa-mt-sub">' + (done ? "وصل " + maxT + " من " + tgt + " نقطة" : "نقطة الجولة: " + (Number(res.pts) || 0) + " · الهدف " + tgt) + '</p>' +
+      '<div class="fa-mt-rows">' + rows.map(function (x, k) {
+        return '<div class="fa-mt-row"><span>' + (k + 1) + ". " + esc(x.nm) + '</span><b>' + x.pts + '</b></div>';
+      }).join("") + '</div>' +
+      (mtHost() ? '<button class="fa-mt-btn" data-mt="' + (done ? "new" : "next") + '">' + (done ? "لعبة جديدة" : "الجولة اللي بعدها") + '</button>'
+                : '<p class="fa-mt-sub">المضيف بيبدأ اللي بعده…</p>');
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "faMatch"; box.className = "fa-match";
+      var body = document.getElementById("gvBody");
+      if (body) body.appendChild(box);
+    }
+    if (box.getAttribute("data-html") !== html) { box.innerHTML = html; box.setAttribute("data-html", html); }
+    var b = box.querySelector("[data-mt]");
+    if (b) b.onclick = function () {
+      var t = mtTok(); if (!t) return;
+      if (this.getAttribute("data-mt") === "new") { MT.tot = {}; MT.mrd = 0; mtPut({ tot: "{}", mrd: "0" }); }
+      fetch(SUPA + "/rest/v1/rpc/arena_act", { method: "POST", headers: { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify({ p_room_id: r.id, p_action: "next", p_data: {} }) }).catch(function () {});
+    };
+  }
+
+  function targetPicker() {
+    var r = room();
+    var el = document.getElementById("faTgtPick");
+    if (!r || r.game_key !== "domino" || r.status !== "lobby" || !mtHost()) { if (el) el.remove(); return; }
+    var tgt = mtTarget();
+    var html = '<span style="font-size:13px;opacity:.8">هدف الماتش</span>' +
+      '<button data-tgt="51" class="' + (tgt === 51 ? "on" : "") + '">٥١</button>' +
+      '<button data-tgt="101" class="' + (tgt === 101 ? "on" : "") + '">١٠١</button>';
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "faTgtPick";
+      var start = document.getElementById("rvStart");
+      if (start && start.parentNode) start.parentNode.insertBefore(el, start); else return;
+    }
+    if (el.getAttribute("data-html") !== html) { el.innerHTML = html; el.setAttribute("data-html", html); }
+    var bs = el.querySelectorAll("[data-tgt]");
+    for (var i = 0; i < bs.length; i++) bs[i].onclick = function () {
+      var n = Number(this.getAttribute("data-tgt")) || 51;
+      MT.tgt = n; mtPut({ tgt: String(n) });
+    };
+  }
+
+  (function mtCss() {
+    var st = document.createElement("style");
+    st.textContent = [
+      "#faTgtPick{display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0 4px;flex-wrap:wrap}",
+      "#faTgtPick button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit;border-radius:12px;padding:10px 18px;font:inherit;font-size:16px;font-weight:800}",
+      "#faTgtPick button.on{border-color:#f0b429;background:rgba(240,180,41,.25)}",
+      ".fa-match{margin:12px 0;padding:12px 14px;border-radius:16px;background:rgba(240,180,41,.10);border:1px solid rgba(240,180,41,.35)}",
+      ".fa-mt-h{font-weight:900;font-size:17px;color:#ffd479;margin-bottom:6px}",
+      ".fa-mt-sub{margin:0 0 8px;font-size:13px;opacity:.8}",
+      ".fa-mt-row{display:flex;justify-content:space-between;font-size:15px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)}",
+      ".fa-mt-row b{color:#7cf0c5}",
+      ".fa-mt-btn{width:100%;margin-top:10px;border:1px solid rgba(124,240,197,.55);background:rgba(124,240,197,.16);color:#eafff6;border-radius:14px;padding:14px;font:inherit;font-size:17px;font-weight:800}",
+      "body:has(#faMatch) #gvFoot{display:none!important}"
+    ].join("");
+    document.head.appendChild(st);
+  })();
+
+  setInterval(function () { try { paint(); } catch (e) {} try { domRule(); } catch (e) {} try { autoPass(); } catch (e) {} try { scoreFix(); } catch (e) {} try { matchTick(); } catch (e) {} try { targetPicker(); } catch (e) {} }, 400);
   document.addEventListener("DOMContentLoaded", paint);
   window.FAIMG = { paint: paint, manifest: function () { return MAN; }, load: load };
 })();
