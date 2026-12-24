@@ -3779,7 +3779,7 @@ button.dom-t.picked{outline:2px solid var(--mint);outline-offset:2px}
       /* الشريط الأخضر الفاضي: #faSnake بيفضل فاضي فوق الطاولة */
       ".dom-board:empty{display:none!important}",
       "#faSnake:empty{display:none!important}",
-      "body:has(#faSnake:not(:empty)) .dom-board:not(#faSnake){display:none!important}"
+      "body:has(#faSnake:not(:empty)) .dom-board:not(#faSnake):not(#faLoop){display:none!important}",
     ].join("");
     document.head.appendChild(st);
   })();
@@ -3829,7 +3829,82 @@ button.dom-t.picked{outline:2px solid var(--mint);outline-offset:2px}
     }).catch(function () {});
   }
 
-  setInterval(function () { try { paint(); } catch (e) {} try { domRule(); } catch (e) {} try { autoPass(); } catch (e) {} }, 400);
+  /* نقط إقفال الجولة: السيرفر بيرجّع نقط إيد الفايز بس (res.pts)، والصح = مجموع إيدين الباقيين.
+     الطقم 28 حجر ومجموع نقطهم 168 → مجموع الباقيين = 168 − نقط الطاولة − المخزن − نقط الفايز.
+     كله بيانات علنية (brd / bny / res.pts) فكل الأجهزة تحسب نفس الرقم. */
+  var FIXED = {}, CHIP = {};
+  function scoreFix() {
+    var r = room();
+    if (!r || r.game_key !== "domino") return;
+    var st = r.state || {}, res = st.res;
+    var key = r.id + ":" + (r.round || 0);
+    if (r.status !== "over" || !res || !res.n || res.pts == null) return;
+    if (!FIXED[key]) {
+      FIXED[key] = 1;
+      var board = 0;
+      (st.brd || []).forEach(function (t) {
+        if (!t) return;
+        if (Object.prototype.toString.call(t) === "[object Array]") board += (Number(t[0]) || 0) + (Number(t[1]) || 0);
+        else board += (Number(t[0] != null ? t[0] : t.a) || 0) + (Number(t[1] != null ? t[1] : t.b) || 0);
+      });
+      var stock = Number(st.bny || 0), winPts = Number(res.pts) || 0;
+      var fixed = 168 - board - stock - winPts;
+      /* المعادلة صح بس لما المخزن يبقى فاضي (كل الـ28 حجر بين الطاولة والإيدين).
+         لو الجولة قفلت بإن واحد فضّى إيده والمخزن لسه فيه حجار، نقط المخزن مش معروفة → نسيب رقم السيرفر. */
+      var ok = (stock === 0 && fixed >= 0 && fixed <= 168 && fixed !== winPts);
+      window.__faScoreLog = (window.__faScoreLog || []).concat([{ key: key, board: board, stock: stock, winPts: winPts, fixed: fixed, applied: ok }]);
+      if (!ok) return;                       /* حماية: رقم مش منطقي → نسيب اللي جه من السيرفر */
+      var delta = fixed - winPts;
+      res.pts = fixed;                       /* الشاشة بتقرا من هنا */
+      CHIP[key] = { name: res.n, delta: delta, from: winPts, to: fixed };
+      /* لو الجولة اتسجلت في نتيجة الماتش المحلية بالرقم القديم، نصلّحها مرة واحدة */
+      try {
+        var sk = "fa.dom." + r.id, o = JSON.parse(localStorage.getItem(sk) || "null");
+        var oldSig = res.n + "|" + winPts + "|" + (r.round || 0);
+        if (o && o.sc && o.sig === oldSig && typeof o.sc[res.n] === "number") {
+          o.sc[res.n] += delta;
+          o.sig = res.n + "|" + fixed + "|" + (r.round || 0);
+          localStorage.setItem(sk, JSON.stringify(o));
+        }
+      } catch (e) {}
+    }
+    /* شيبس النتيجة بتاخد نقط الماتش من السيرفر — نظبط رقم الفايز في العرض */
+    var c = CHIP[key];
+    if (c && c.delta) {
+      /* عنوان النتيجة "+N نقطة" اتكتب قبل التصحيح — نعيد كتابته */
+      var want0 = "+" + c.from + " نقطة", want1 = "+" + c.to + " نقطة";
+      var all = document.querySelectorAll("#gvBody *");
+      for (var j = 0; j < all.length; j++) {
+        if (all[j].children.length === 0 && (all[j].textContent || "").trim() === want0) all[j].textContent = want1;
+      }
+      var chips = document.querySelectorAll("#gvBody .gv-chip");
+      for (var i = 0; i < chips.length; i++) {
+        var nm = chips[i].querySelector(".gv-nm"), sc = chips[i].querySelector(".gv-sc");
+        if (nm && sc && nm.textContent.trim() === c.name) {
+          var want = String((Number(sc.textContent) || 0) + c.delta);
+          if (sc.textContent !== want && sc.getAttribute("data-fa-fixed") !== "1") {
+            sc.textContent = want; sc.setAttribute("data-fa-fixed", "1");
+          }
+        }
+      }
+    }
+  }
+
+  /* الدبل على الطاولة يتحط بالعرض (crosswise) زي الدومينو الحقيقي.
+     markDoubles القديمة بتقرا نص الحجر، والنص بيتمسح بعد ما الحجر يتحول نقط — فبنقرا data-fa-v. */
+  function markDbl() {
+    var r = room();
+    if (!r || r.game_key !== "domino") return;
+    var ts = document.querySelectorAll(".dom-board .dom-t, #faSnake .dom-t");
+    for (var i = 0; i < ts.length; i++) {
+      var t = ts[i], v = t.getAttribute("data-fa-v");
+      if (!v || v.length !== 2) continue;
+      var isD = (v.charAt(0) === v.charAt(1));
+      if (isD !== t.classList.contains("dbl")) t.classList.toggle("dbl", isD);
+    }
+  }
+
+  setInterval(function () { try { paint(); } catch (e) {} try { domRule(); } catch (e) {} try { autoPass(); } catch (e) {} try { scoreFix(); } catch (e) {}  }, 400);
   document.addEventListener("DOMContentLoaded", paint);
   window.FAIMG = { paint: paint, manifest: function () { return MAN; }, load: load };
 })();
