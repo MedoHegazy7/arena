@@ -1,0 +1,1616 @@
+{
+ "دروجبا": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/drwgba.webp",
+  "file": "Didier_Drogba_(2019)_(cropped2).jpg"
+ },
+ "إيتو": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/eytw.webp",
+  "file": "Sammuel_Eto'o_Fils_02.jpg"
+ },
+ "رونالدو": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/rwnaldw.webp",
+  "file": "12.12.2025_–_Cerimônia_de_lançamento_do_SBT_News_-_54980664160_(cropped2).jpg"
+ },
+ "هالاند": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/haland.webp",
+  "file": "Erling_Braut_Haaland_Norway.jpg"
+ },
+ "ليفاندوفسكي": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/lyfandwfsky.webp",
+  "file": "Robert_Lewandowski_NYCFC_v_Chicago_25_July_2026-383.jpg"
+ },
+ "ميسي": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/mysy.webp",
+  "file": "Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg"
+ },
+ "ماني": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/many.webp",
+  "file": "Sadio_Mane_France_v_Senegal_16_June_2026-450.jpg"
+ },
+ "نيمار": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/nymar.webp",
+  "file": "Neymar_Junior_Brazil_V_Morocco_13_June_2026-40.jpg"
+ },
+ "حكيمي": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/hkymy.webp",
+  "file": "Achraf_Hakimi_Morocco_v_Norway_7_June_2026-32.jpg"
+ },
+ "شيكابالا": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/shykabala.webp",
+  "file": "Shikabala_(2021).jpg"
+ },
+ "بوفون": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/bwfwn.webp",
+  "file": "Norway_Italy_-_June_2025_A_44_(Gianluigi_Buffon).jpg"
+ },
+ "مصطفى محمد": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/mstfa-mhmd.webp",
+  "file": "Mostafa_Mohamed.jpg"
+ },
+ "ياسر إبراهيم": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/yasr-ebrahym.webp",
+  "file": "Yasser_Ibrahim_Argentina_v_Egypt_7_July_2026-098.jpg"
+ },
+ "صلاح": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/slah.webp",
+  "file": "Mohamed_Salah_Argentina_v_Egypt_7_July_2026-163_(cropped).jpg"
+ },
+ "مبابي": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/mbaby.webp",
+  "file": "Kylian_Mbappe_France_v_Senegal_16_June_2026-391_(cropped).jpg"
+ },
+ "كاسياس": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/kasyas.webp",
+  "file": "Iker-Casillas-SportsTrade-2021-cropped.jpg"
+ },
+ "أحمد فتحي": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/ahmd-fthy.webp",
+  "file": "Ahmed_Fathy_Canada_v_Qatar_18_June_2026-078_(cropped).jpg"
+ },
+ "رونالدينيو": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/rwnaldynyw.webp",
+  "file": "2019_-_Press_conferences_-_Day_1_ENX_6950_(49019873887)_(cropped).jpg"
+ },
+ "لاوتارو": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/lawtarw.webp",
+  "file": "Lautaro_Martinez_Argentina_v_Spain_19_July_2026-049_(cropped).jpg"
+ },
+ "مرموش": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/mrmwsh.webp",
+  "file": "Omar_Marmoush_Argentina_v_Egypt_7_July_2026-018.jpg"
+ },
+ "نوير": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/nwyr.webp",
+  "file": "Manuel_Neuer_Ecuador_v_Germany_25_June_2026-148.jpg"
+ },
+ "إبراهيموفيتش": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/ebrahymwfytsh.webp",
+  "file": "Zlatan_Ibrahimović_nyc.jpg"
+ },
+ "فينيسيوس": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/fynysyws.webp",
+  "file": "Vinícius_Júnior_Brazil_V_Morocco_13_June_2026-207_(cropped).jpg"
+ },
+ "عصام الحضري": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/asam-alhdry.webp",
+  "file": "Essam_El-Hadary.jpg"
+ },
+ "دي بروين": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/dy-brwyn.webp",
+  "file": "Kevin_De_Bruyne_USMNT_v_Belgium_Mar_28_2026-64_(cropped).jpg"
+ },
+ "أليسون": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/alyswn.webp",
+  "file": "Alisson_Becker_Brazil_V_Morocco_13_June_2026-117_(cropped).jpg"
+ },
+ "رامي ربيعة": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/ramy-rbyaa.webp",
+  "file": "Ramy_Rabia_Argentina_v_Egypt_7_July_2026-223.jpg"
+ },
+ "حسين الشحات": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/hsyn-alshhat.webp",
+  "file": "El_Shahat.jpg"
+ },
+ "محمود كهربا": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/mhmwd-khrba.webp",
+  "file": "Mahmoud_Kahraba_2018.jpg"
+ },
+ "كورتوا": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/kwrtwa.webp",
+  "file": "Thibaut_Courtois_Belgium_v_USA_6_July_2026-076_(cropped).jpg"
+ },
+ "الشناوي": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/alshnawy.webp",
+  "file": "Mohamed_El_Shenawy_Argentina_v_Egypt_7_July_2026-015.jpg"
+ },
+ "تريزيجيه": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/tryzygyh.webp",
+  "file": "Trezeguet_Argentina_v_Egypt_7_July_2026-008.jpg"
+ },
+ "كيليان": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/kylyan.webp",
+  "file": "Kiliann_Sildillia.JPG"
+ },
+ "هنري": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/hnry.webp",
+  "file": "Thierry_Henry_(51649035951)_(cropped).jpg"
+ },
+ "إبراهيم عادل": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/ebrahym-aadl.webp",
+  "file": "Ibrahim_Adel_Argentina_v_Egypt_7_July_2026-019.jpg"
+ },
+ "بوسكيتس": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/bwskyts.webp",
+  "file": "Sergio_Busquets_NYCFC_Miami_24_Sep_2025-020_(cropped).jpg"
+ },
+ "إنييستا": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/enyysta.webp",
+  "file": "Andrés_Iniesta_Argentina_v_Spain_19_July_2026-034_(cropped).jpg"
+ },
+ "جواو فيليكس": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/gwaw-fylyks.webp",
+  "file": "Joao_Felix_Croatia_v_Portugal_2_July_2026-007.jpg"
+ },
+ "مارتينيلي": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/martynyly.webp",
+  "file": "Gabriel_Martinelli_Brazil_V_Morocco_13_June_2026-144.jpg"
+ },
+ "ماتيو بوليتانو": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/matyw-bwlytanw.webp",
+  "file": "Politano_con_uno_striscione_per_Spinazzola.jpg"
+ },
+ "فيل فودين": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/fyl-fwdyn.webp",
+  "file": "2023-10-04_Fußball,_Männer,_UEFA_Champions_League,_RB_Leipzig_-_Manchester_City_FC_1DX_2613,_Phil_Foden.jpg"
+ },
+ "رودري": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/rwdry.webp",
+  "file": "Rodri_Argentina_v_Spain_19_July_2026-187_(cropped).jpg"
+ },
+ "برناردو سيلفا": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/brnardw-sylfa.webp",
+  "file": "Bernardo_Silva_Croatia_v_Portugal_2_July_2026-238.jpg"
+ },
+ "سيرهو جيراسي": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/syrhw-gyrasy.webp",
+  "file": "Serhou_Guirassy_2024_(cropped).jpg"
+ },
+ "أوليفر كان": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/awlyfr-kan.webp",
+  "file": "2022-07-30_Fußball,_Männer,_DFL-Supercup,_RB_Leipzig_-_FC_Bayern_München_1DX_3179_by_Stepro.jpg"
+ },
+ "ماركو رويس": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/markw-rwys.webp",
+  "file": "2023-08-12_TSV_Schott_Mainz_gegen_Borussia_Dortmund_(DFB-Pokal_2023-24)_by_Sandro_Halank–126.jpg"
+ },
+ "يوليان براندت": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/ywlyan-brandt.webp",
+  "file": "2019-06-11_Fußball,_Männer,_Länderspiel,_Deutschland-Estland_StP_2066_LR10_by_Stepro.jpg"
+ },
+ "ريان جيجز": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/ryan-gygz.webp",
+  "file": "Ryan_Giggs_in_2008.jpg"
+ },
+ "بوكايو ساكا": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/bwkayw-saka.webp",
+  "file": "Bukayo_Saka_England_v_Ghana_23_June_2026-057_(cropped).jpg"
+ },
+ "دييجو فورلان": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/dyygw-fwrlan.webp",
+  "file": "U10_Diego_Forlán_7524.jpg"
+ },
+ "توماس مولر": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/twmas-mwlr.webp",
+  "file": "FC_Red_Bull_Salzburg_gegen_Bayern_München_(2025-01-06_Testspiel)_19.jpg"
+ },
+ "كباب": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/kbab.webp",
+  "file": "Kabab1.jpg"
+ },
+ "بيدري": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/bydry.webp",
+  "file": "Pedri_France_v_Spain_7.24.26-245.jpg"
+ },
+ "شاورما": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/shawrma.webp",
+  "file": "شاورما_إماراتية.png"
+ },
+ "كيليان مبابي": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/kylyan-mbaby.webp",
+  "file": "Kylian_Mbappe_France_v_Senegal_16_June_2026-391_(cropped).jpg"
+ },
+ "أرز أبيض": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/arz-abyd.webp",
+  "file": "Half_a_cup_of_rice._Brown_rice_is_the_best_choice.JPG"
+ },
+ "فطير مشلتت": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/ftyr-mshltt.webp",
+  "file": "Fatir_023,_Lion_Village.JPG"
+ },
+ "محشي كرنب": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/mhshy-krnb.webp",
+  "file": "Mahshi_2.jpg"
+ },
+ "طعمية": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/tamya.webp",
+  "file": "Falafels_2.jpg"
+ },
+ "لوكاس بودولسكي": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/lwkas-bwdwlsky.webp",
+  "file": "Lukas_Podolski_2023.jpg"
+ },
+ "عثمان ديمبيلي": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/athman-dymbyly.webp",
+  "file": "Ousmane_Dembele_France_v_Senegal_16_June_2026-341_(cropped).jpg"
+ },
+ "بسبوسة": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/bsbwsa.webp",
+  "file": "Basboosa.jpg"
+ },
+ "نودلز": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/nwdlz.webp",
+  "file": "Noodles_2.png"
+ },
+ "إمام عاشور": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/emam-aashwr.webp",
+  "file": "Emam_Ashour_Argentina_v_Egypt_7_July_2026-099.jpg"
+ },
+ "شعرية": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/sharya.webp",
+  "file": "Noodles_2.png"
+ },
+ "مهلبية": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/mhlbya.webp",
+  "file": "Turkish_muhallebi.jpg"
+ },
+ "توست": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/twst.webp",
+  "file": "Toast-3.jpg"
+ },
+ "ممبار": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/mmbar.webp",
+  "file": "Egyptian_Mumbaar.jpg"
+ },
+ "شوربة عدس": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/shwrba-ads.webp",
+  "file": "Linsensuppe_mit_Tomaten_und_Kokosmilch_2.jpg"
+ },
+ "كرواسون": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/krwaswn.webp",
+  "file": "Croissants_au_beurre_(18953292873).jpg"
+ },
+ "لياو": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/lyaw.webp",
+  "file": "Rafael_Leao_Croatia_v_Portugal_2_July_2026-187_(cropped).jpg"
+ },
+ "فطيرة": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/ftyra.webp",
+  "file": "Pumpkin_Pie.jpg"
+ },
+ "سمبوسة": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/smbwsa.webp",
+  "file": "Samosachutney.jpg"
+ },
+ "بامية": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/bamya.webp",
+  "file": "Hong_Kong_Okra_Aug_25_2012.JPG"
+ },
+ "ملوخية": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/mlwkhya.webp",
+  "file": "\"Arya\"_molokhia_Corchorus_olitorius_Pilangsari_2019_1.jpg"
+ },
+ "فشار": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/fshar.webp",
+  "file": "Popcorn_-_Studio_-_2011.jpg"
+ },
+ "بيتزا": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/bytza.webp",
+  "file": "Pizza_with_pineapple.jpg"
+ },
+ "طحينة": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/thyna.webp",
+  "file": "Tahina.JPG"
+ },
+ "فابينيو": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/fabynyw.webp",
+  "file": "Fabinho_Brazil_V_Morocco_13_June_2026-70.jpg"
+ },
+ "لقمة القاضي": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/lqma-alqady.webp",
+  "file": "Lokma_Galata_Bridge.JPG"
+ },
+ "مروان عطية": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/mrwan-atya.webp",
+  "file": "Marwan_Attia_Argentina_v_Egypt_7_July_2026-247.jpg"
+ },
+ "لامين يامال": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/lamyn-yamal.webp",
+  "file": "Lamine_Yamal_France_v_Spain_7.24.26-142.jpg"
+ },
+ "رز بخاري": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/rz-bkhary.webp",
+  "file": "Polu.jpg"
+ },
+ "داروين نونيز": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/darwyn-nwnyz.webp",
+  "file": "Darwin_Núñez_(cropped).jpg"
+ },
+ "كاسيميرو": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/kasymyrw.webp",
+  "file": "Casemiro_Brazil_V_Morocco_13_June_2026-76_(cropped).jpg"
+ },
+ "رامن": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/ramn.webp",
+  "file": "Kitakata_ramen_by_macyu_in_Yamagata.jpg"
+ },
+ "فلافل": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/flafl.webp",
+  "file": "Falafels_2.jpg"
+ },
+ "دونات": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/dwnat.webp",
+  "file": "Glazed-Donut.jpg"
+ },
+ "ميروسلاف كلوزه": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/myrwslaf-klwzh.webp",
+  "file": "2016209185719_2016-07-27_Champions_for_Charity_-_Sven_-_1D_X_-_0149_-_DV3P4742_mod.jpg"
+ },
+ "مخلل": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/mkhll.webp",
+  "file": "Mixed_Pickles_(9370-72).jpg"
+ },
+ "روبرتو كارلوس": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/rwbrtw-karlws.webp",
+  "file": "LS3_1288_(53332367864)_(cropped).jpg"
+ },
+ "تييري هنري": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/tyyry-hnry.webp",
+  "file": "Thierry_Henry_(51649035951)_(cropped).jpg"
+ },
+ "مهندس": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/mhnds.webp",
+  "file": "CBQreview.jpeg"
+ },
+ "بطاطا": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/btata.webp",
+  "file": "Various_types_of_potatoes_for_sale.jpg"
+ },
+ "كبدة": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/kbda.webp",
+  "file": "Alexandria_delight_Liver_sandwiches.jpg"
+ },
+ "هاري كين": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/hary-kyn.webp",
+  "file": "Harry_Kane_England_v_Ghana_23_June_2026-219_(cropped).jpg"
+ },
+ "سباك": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/sbak.webp",
+  "file": "Plumber_at_work_(retouched).jpg"
+ },
+ "كفتة": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/kfta.webp",
+  "file": "Sultanahmet_Köftesi.jpg"
+ },
+ "ريزوتو": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/ryzwtw.webp",
+  "file": "Risotto_Weihnachten_2020_13.jpg"
+ },
+ "مسقعة": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/msqaa.webp",
+  "file": "MussakasMeMelitsanesKePatates01.JPG"
+ },
+ "وافل": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/wafl.webp",
+  "file": "Gaufre_molle.jpg"
+ },
+ "بول سكولز": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/bwl-skwlz.webp",
+  "file": "P_Scholes.jpg"
+ },
+ "فسيخ": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/fsykh.webp",
+  "file": "Fesikh-Desouk.JPG"
+ },
+ "بابلو أيمار": {
+  "category": "لاعبين",
+  "cat_id": "player",
+  "path": "players/bablw-aymar.webp",
+  "file": "Pablo_Aimar_Argentina_v_Egypt_7_July_2026-080.jpg"
+ },
+ "حواوشي": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/hwawshy.webp",
+  "file": "Egyptian_meatloaf.jpg"
+ },
+ "فول مدمس": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/fwl-mdms.webp",
+  "file": "Foul_Mdammis,_Tunisie.jpg"
+ },
+ "سجق": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/sgq.webp",
+  "file": "Sucuk-1.jpg"
+ },
+ "رز بلبن": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/rz-blbn.webp",
+  "file": "Kheer_with_condensed_milk..JPG"
+ },
+ "فلاح": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/flah.webp",
+  "file": "Ueberladewagen.jpg"
+ },
+ "عجة": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/aga.webp",
+  "file": "FoodOmelete.jpg"
+ },
+ "باذنجان مقلي": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/bazngan-mqly.webp",
+  "file": "Berenjenas_con_Miel.jpg"
+ },
+ "كشري": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/kshry.webp",
+  "file": "Egyptian_food_Koshary.jpg"
+ },
+ "زلابية": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/zlabya.webp",
+  "file": "2nd_Ayurveda_World_Summit,_Palace_grounds,_Bangalore_(2025)_87.jpg"
+ },
+ "سردين": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/srdyn.webp",
+  "file": "Sardine_à_scabetche_algérien_..jpg"
+ },
+ "عيش بلدي": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/aysh-bldy.webp",
+  "file": "Bread_mohanad.JPG"
+ },
+ "ورق عنب": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/wrq-anb.webp",
+  "file": "Sarma.jpg"
+ },
+ "مربى": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/mrba.webp",
+  "file": "Shaftali_murebbesi_hazir_e-citizen.jpg"
+ },
+ "بيض مسلوق": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/byd-mslwq.webp",
+  "file": "Vajíčka_na_tvrdo.jpg"
+ },
+ "بلح البحر": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/blh-albhr.webp",
+  "file": "CornishMussels.JPG"
+ },
+ "كابوريا": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/kabwrya.webp",
+  "file": "Cancer_pagurus.jpg"
+ },
+ "عيش فينو": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/aysh-fynw.webp",
+  "file": "Down_Town_Cairo_snack.jpg"
+ },
+ "بابا غنوج": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/baba-ghnwg.webp",
+  "file": "Noura_Restaurant_(3385996373).jpg"
+ },
+ "شكشوكة": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/shkshwka.webp",
+  "file": "Shakshuka1.jpg"
+ },
+ "شوكولاتة": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/shwkwlata.webp",
+  "file": "Chocolate.jpg"
+ },
+ "كوارع": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/kwara.webp",
+  "file": "كوارع.jpg"
+ },
+ "رسام": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/rsam.webp",
+  "file": "Painters_Xingping_town_20090502_6089.jpg"
+ },
+ "فلفل محشي": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/flfl-mhshy.webp",
+  "file": "فلفل_محشي.JPG"
+ },
+ "سوشي": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/swshy.webp",
+  "file": "Various_sushi,_beautiful_October_night_at_midnight.jpg"
+ },
+ "متبل": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/mtbl.webp",
+  "file": "Noura_Restaurant_(3385996373).jpg"
+ },
+ "كسكس": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/ksks.webp",
+  "file": "Moroccan_cuscus,_from_Casablanca,_September_2018.jpg"
+ },
+ "شيش طاووق": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/shysh-tawwq.webp",
+  "file": "Turkish_tavuk_shish.jpg"
+ },
+ "براوني": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/brawny.webp",
+  "file": "Chocolate_brownies_without_table.jpg"
+ },
+ "كافيار": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/kafyar.webp",
+  "file": "Seven_types_of_caviar.jpg"
+ },
+ "كبدة إسكندراني": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/kbda-eskndrany.webp",
+  "file": "Alexandria_delight_Liver_sandwiches.jpg"
+ },
+ "فتة": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/fta.webp",
+  "file": "Hummus_Fatteh_with_lamb_Meat_and_Spiced_Chickpeas.jpg"
+ },
+ "فريك": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/fryk.webp",
+  "file": "Freekeh_with_roasted_vegetables.jpg"
+ },
+ "شيبسي": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/shybsy.webp",
+  "file": "Potato-Chips.jpg"
+ },
+ "بيض بالبسطرمة": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/byd-balbstrma.webp",
+  "file": "Turkish_pastirma.jpg"
+ },
+ "مضيف طيران": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/mdyf-tyran.webp",
+  "file": "Garuda_Indonesia_Flight_Attendants_Serving_Refreshment.jpg"
+ },
+ "صيدلي": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/sydly.webp",
+  "file": "ApotekerHjorten.jpg"
+ },
+ "حمص بالطحينة": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/hms-balthyna.webp",
+  "file": "Hummus_from_The_Nile.jpg"
+ },
+ "مونتير": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/mwntyr.webp",
+  "file": "Max_Mittelbach_digital_editing_suite.jpg"
+ },
+ "مزارع": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/mzara.webp",
+  "file": "Ueberladewagen.jpg"
+ },
+ "ستيك": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/styk.webp",
+  "file": "Beef_round_top_round_steak,_cooked.jpg"
+ },
+ "كانيلوني": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/kanylwny.webp",
+  "file": "Cannelloni2.png"
+ },
+ "معلق رياضي": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/malq-ryady.webp",
+  "file": "Michael_Kay,_Paul_O'Neill,_Ken_Singleton_in_broadcast_booth.jpg"
+ },
+ "مكرونة بشاميل": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/mkrwna-bshamyl.webp",
+  "file": "Pastitsio.jpg"
+ },
+ "محشي فلفل": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/mhshy-flfl.webp",
+  "file": "Mahshi_2.jpg"
+ },
+ "خباز": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/khbaz.webp",
+  "file": "USS_John_C._Stennis_baker.jpg"
+ },
+ "نجار": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/ngar.webp",
+  "file": "Walraversijde38.jpg"
+ },
+ "شرطي": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/shrty.webp",
+  "file": "HH_Polizeihauptmeister_MZ.jpg"
+ },
+ "قلقاس": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/qlqas.webp",
+  "file": "TaroAKL.jpg"
+ },
+ "طبيب أسنان": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/tbyb-asnan.webp",
+  "file": "US_Navy_030124-N-1328C-510_Navy_dentist_treats_patients_aboard_ship.jpg"
+ },
+ "صحفي": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/shfy.webp",
+  "file": "Landes_wla_bfkuu_denkmayr_0192_(35381936821).jpg"
+ },
+ "جلاش": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/glash.webp",
+  "file": "جُلاش_باللحمة_المفرومة.jpg"
+ },
+ "عامل نظافة": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/aaml-nzafa.webp",
+  "file": "Atlanta_parking_garage_settled_particulates.jpg"
+ },
+ "تمساح": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/tmsah.webp",
+  "file": "Crocodile_Crocodylus-porosus_amk.jpg"
+ },
+ "سلطة بطاطس": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/slta-btats.webp",
+  "file": "Kartoffelsalat.jpg"
+ },
+ "مصور": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/mswr.webp",
+  "file": "US_Navy_040615-N-6817C-030_A_camera_crew_sets_up_for_scenes_to_be_taped_on_the_flight_deck_for_the_upcoming_motion_picture_Stealth.jpg"
+ },
+ "لازانيا": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/lazanya.webp",
+  "file": "Lasagne_-_stonesoup.jpg"
+ },
+ "نحات": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/nhat.webp",
+  "file": "-40.000_Venusanhänger_Aurignacien_anagoria.JPG"
+ },
+ "آيس كريم": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/aays-krym.webp",
+  "file": "Ice_Cream_dessert_02.jpg"
+ },
+ "عسل": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/asl.webp",
+  "file": "Runny_hunny.jpg"
+ },
+ "كورن فليكس": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/kwrn-flyks.webp",
+  "file": "Cornflakes_in_bowl.jpg"
+ },
+ "لب سوري": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/lb-swry.webp",
+  "file": "Sunflower_Seeds_Kaldari.jpg"
+ },
+ "فني مختبر": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/fny-mkhtbr.webp",
+  "file": "Laboratory_technician_inoculates_eggs_in_the_process_of_producing_rabies_vaccine_-_Iran.jpg"
+ },
+ "مهندس مدني": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/mhnds-mdny.webp",
+  "file": "CBQreview.jpeg"
+ },
+ "محشي باذنجان": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/mhshy-bazngan.webp",
+  "file": "Mahshi_2.jpg"
+ },
+ "هوت دوج": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/hwt-dwg.webp",
+  "file": "Hotdog_-_Evan_Swigart.jpg"
+ },
+ "طيار": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/tyar.webp",
+  "file": "Amelia_Earhart_-_GPN-2002-000211_(restored).jpg"
+ },
+ "أسد": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/asd.webp",
+  "file": "020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg"
+ },
+ "مذيع تلفزيون": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/mzya-tlfzywn.webp",
+  "file": "Juanbecerraanchorman.jpg"
+ },
+ "ذئب": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/zeb.webp",
+  "file": "European_grey_wolf_in_Prague_zoo.jpg"
+ },
+ "بان كيك": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/ban-kyk.webp",
+  "file": "Pancake-3529653_1280.jpg"
+ },
+ "ملحن": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/mlhn.webp",
+  "file": "Beethoven.jpg"
+ },
+ "زيتون": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/zytwn.webp",
+  "file": "Olive-tree-fruit-august-0.jpg"
+ },
+ "دلفين": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/dlfyn.webp",
+  "file": "Tursiops_truncatus_01.jpg"
+ },
+ "تاجر": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/tagr.webp",
+  "file": "Ballard_Farmers'_Market_-_vegetables.jpg"
+ },
+ "ممرض": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/mmrd.webp",
+  "file": "Nurse_checks_blood_pressure.jpg"
+ },
+ "طبيب عيون": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/tbyb-aywn.webp",
+  "file": "Geraet_beim_Optiker.jpg"
+ },
+ "جزار": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/gzar.webp",
+  "file": "Wiki_Loves_Mett_P1020898.JPG"
+ },
+ "قطايف": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/qtayf.webp",
+  "file": "Kataef_12.jpg"
+ },
+ "فني أشعة": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/fny-ashaa.webp",
+  "file": "USMC-120301-M-CH233-012.jpg"
+ },
+ "راعي": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/raay.webp",
+  "file": "Rumunia_5806.jpg"
+ },
+ "مهندس برمجيات": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/mhnds-brmgyat.webp",
+  "file": "US_Navy_040819-N-0000X-001_Naval_reservists,_scientists_and_engineers_work_in_the_Integrated_Command_Environment_(ICE)_Human_Performance_laboratory_located_at_NSWC_Dahlgren,_Va.jpg"
+ },
+ "عسكري": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/askry.webp",
+  "file": "Saudi_Ranks.JPG"
+ },
+ "سمك بلطي": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/smk-blty.webp",
+  "file": "Oreochromis_mossambicus.jpg"
+ },
+ "لاعب": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/laab.webp",
+  "file": "Water_Balloon_Game_01.JPG"
+ },
+ "تشيز كيك": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/tshyz-kyk.webp",
+  "file": "Japanese_cheesecake_with_raspberry_jam.jpg"
+ },
+ "حمار": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/hmar.webp",
+  "file": "Donkey_in_Wadi_Rum.jpg"
+ },
+ "بطاطس مقلية": {
+  "category": "أكل",
+  "cat_id": "food",
+  "path": "food/btats-mqlya.webp",
+  "file": "Fries_2.jpg"
+ },
+ "نمر": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/nmr.webp",
+  "file": "African_leopard,_Panthera_pardus_pardus,_near_Lake_Panic,_Kruger_National_Park,_South_Africa_(19448654130).jpg"
+ },
+ "قرد": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/qrd.webp",
+  "file": "Simiiformes.png"
+ },
+ "سماك": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/smak.webp",
+  "file": "Ichthyosis_2.jpg"
+ },
+ "أمين مكتبة": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/amyn-mktba.webp",
+  "file": "Reimer_Librarian.jpg"
+ },
+ "كهربائي": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/khrbaey.webp",
+  "file": "TVA_Linemen.jpg"
+ },
+ "لاما": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/lama.webp",
+  "file": "Lama_glama_01_by_Line1.jpg"
+ },
+ "مذيع": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/mzya.webp",
+  "file": "Juanbecerraanchorman.jpg"
+ },
+ "مدير": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/mdyr.webp",
+  "file": "A_high_school_principal_shows_off_a_newly-built_classroom_at_Hayesville_High_School_in_North_Carolina.jpg"
+ },
+ "تريكو": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/trykw.webp",
+  "file": "Turriaco_0467.jpg"
+ },
+ "مبرمج": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/mbrmg.webp",
+  "file": "Programmer_writing_code_with_Unit_Tests.jpg"
+ },
+ "أرنب": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/arnb.webp",
+  "file": "Sylvilagus_floridanus.jpg"
+ },
+ "نملة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/nmla.webp",
+  "file": "Monomorium_pharaonis.jpg"
+ },
+ "بقرة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/bqra.webp",
+  "file": "CH_cow_2_cropped.jpg"
+ },
+ "خروف": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/khrwf.webp",
+  "file": "Flock_of_sheep.jpg"
+ },
+ "عجل": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/agl.webp",
+  "file": "New_Forest_calf.jpg"
+ },
+ "بومة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/bwma.webp",
+  "file": "Little_Owl_with_Detailed_Plumage_and_Intense_Gaze.jpg"
+ },
+ "كناري": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/knary.webp",
+  "file": "Serinus_canaria_-Parque_Rural_del_Nublo,_Gran_Canaria,_Spain_-male-8a.jpg"
+ },
+ "حمامة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/hmama.webp",
+  "file": "2019-03-17_Columba_oenas,_Jesmond_Dene_8.jpg"
+ },
+ "قطة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/qta.webp",
+  "file": "Collage_of_Six_Cats-02.jpg"
+ },
+ "أسد البحر": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/asd-albhr.webp",
+  "file": "Neophoca_cinerea.JPG"
+ },
+ "كوالا": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/kwala.webp",
+  "file": "Koala_climbing_tree.jpg"
+ },
+ "مهندس زراعي": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/mhnds-zraay.webp",
+  "file": "Dampfturbine_Montage01.jpg"
+ },
+ "ثعبان": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/thaban.webp",
+  "file": "Snakes_Diversity.jpg"
+ },
+ "غزال": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/ghzal.webp",
+  "file": "Thomsons-gazelle.jpg"
+ },
+ "كلب": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/klb.webp",
+  "file": "Coat_types_3.jpg"
+ },
+ "عقرب": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/aqrb.webp",
+  "file": "Asian_forest_scorpion_in_Khao_Yai_National_Park.JPG"
+ },
+ "قط": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/qt.webp",
+  "file": "Collage_of_Six_Cats-02.jpg"
+ },
+ "ديك": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/dyk.webp",
+  "file": "Gall-dindi.jpg"
+ },
+ "مهندس مياه": {
+  "category": "وظايف",
+  "cat_id": "job",
+  "path": "jobs/mhnds-myah.webp",
+  "file": "Dampfturbine_Montage01.jpg"
+ },
+ "فراشة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/frasha.webp",
+  "file": "Butter_fly_in_Itami_greenhouse_3.jpg"
+ },
+ "ضفدع أخضر": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/dfda-akhdr.webp",
+  "file": "Green_Frog_Rana_clamitans_Facing_Left_3008px.jpg"
+ },
+ "فأر منزل": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/far-mnzl.webp",
+  "file": "Мышь_2.jpg"
+ },
+ "عصفور": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/asfwr.webp",
+  "file": "Passeriformes-01v01.jpg"
+ },
+ "ضفدع": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/dfda.webp",
+  "file": "Australia_green_tree_frog_(Litoria_caerulea)_crop.jpg"
+ },
+ "ثعلب": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/thalb.webp",
+  "file": "Vulpes_vulpes_pups.jpg"
+ },
+ "تمساح أمريكي": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/tmsah-amryky.webp",
+  "file": "Crocodylus_acutus_mexico_02-edit1.jpg"
+ },
+ "خنفساء": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/khnfsa.webp",
+  "file": "Coleoptera_collage.png"
+ },
+ "زرافة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/zrafa.webp",
+  "file": "Giraffe_standing.jpg"
+ },
+ "ماعز": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/maaz.webp",
+  "file": "Billy_goat.jpg"
+ },
+ "دب": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/db.webp",
+  "file": "Grizzly_-_panoramio_(1).jpg"
+ },
+ "فأر": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/far.webp",
+  "file": "Мышь_2.jpg"
+ },
+ "بطة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/bta.webp",
+  "file": "Bucephala-albeola-010.jpg"
+ },
+ "حمار وحشي": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/hmar-whshy.webp",
+  "file": "Plains_Zebra_Equus_quagga.jpg"
+ },
+ "حوت": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/hwt.webp",
+  "file": "Eubalaena_glacialis_with_calf.jpg"
+ },
+ "سلحفاة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/slhfaa.webp",
+  "file": "Turtle_diversity.jpg"
+ },
+ "يعسوب": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/yaswb.webp",
+  "file": "Sympetrum_flaveolum_-_side_(aka).jpg"
+ },
+ "نسر": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/nsr.webp",
+  "file": "Hooded_vulture_(Necrosyrtes_monachus_pileatus).jpg"
+ },
+ "صرصار": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/srsar.webp",
+  "file": "Cockroach_May_2007-1.jpg"
+ },
+ "جمل": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/gml.webp",
+  "file": "07._Camel_Profile,_near_Silverton,_NSW,_07.07.2007.jpg"
+ },
+ "عجل البحر": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/agl-albhr.webp",
+  "file": "Neophoca_cinerea.JPG"
+ },
+ "حلزون": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/hlzwn.webp",
+  "file": "Helix_pomatia_(Dourbes).jpg"
+ },
+ "غوريلا": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/ghwryla.webp",
+  "file": "Mountain_gorilla_(Gorilla_beringei_beringei)_female_eating_root.jpg"
+ },
+ "بقرة حلوب": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/bqra-hlwb.webp",
+  "file": "Cow_female_black_white.jpg"
+ },
+ "نعامة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/naama.webp",
+  "file": "Struthio_Diversity.jpg"
+ },
+ "نجمة البحر": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/ngma-albhr.webp",
+  "file": "Royal_starfish_(Astropecten_articulatus)_on_the_beach.jpg"
+ },
+ "إوزة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/ewza.webp",
+  "file": "Anser_anser_1_(Piotr_Kuczynski)_(cropped).jpg"
+ },
+ "نحلة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/nhla.webp",
+  "file": "Xylocopa_January_2008-3.jpg"
+ },
+ "عنكبوت": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/ankbwt.webp",
+  "file": "Spiders_Diversity.jpg"
+ },
+ "سلحفاة برية": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/slhfaa-brya.webp",
+  "file": "Galapagos_Tortoise_(5213306875).jpg"
+ },
+ "فقمة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/fqma.webp",
+  "file": "Common_Seal_Phoca_vitulina.jpg"
+ },
+ "سمكة تونة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/smka-twna.webp",
+  "file": "Yellowfin_tuna_nurp.jpg"
+ },
+ "قط سيامي": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/qt-syamy.webp",
+  "file": "Young_Siamese_Seal_Point.jpg"
+ },
+ "جرادة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/grada.webp",
+  "file": "Locusta-migratoria-wanderheuschrecke.jpg"
+ },
+ "ابن آوى": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/abn-aawa.webp",
+  "file": "Flickr_-_Rainbirder_-_Golden_Jackal_(1).jpg"
+ },
+ "نحلة طنانة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/nhla-tnana.webp",
+  "file": "Bumblebee_October_2007-3a.jpg"
+ },
+ "حصان عربي": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/hsan-arby.webp",
+  "file": "Halterstandingshotarabianone.jpg"
+ },
+ "صقر حر": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/sqr-hr.webp",
+  "file": "Сокол_балобан_на_обучении_(Falco_cherrug).jpg"
+ },
+ "دودة": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/dwda.webp",
+  "file": "Annélidés_marins.jpg"
+ },
+ "خروف أسود": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/khrwf-aswd.webp",
+  "file": "Black_sheep-1.jpg"
+ },
+ "ببغاء أفريقي": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/bbgha-afryqy.webp",
+  "file": "Psittacus_erithacus_timneh-parrot_on_cage.jpg"
+ },
+ "كنغر": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/knghr.webp",
+  "file": "Kangaroo_and_joey03.jpg"
+ },
+ "سلحفاة بحرية": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/slhfaa-bhrya.webp",
+  "file": "Hawaii_turtle_2.JPG"
+ },
+ "حصان البحر": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/hsan-albhr.webp",
+  "file": "Seahorse.jpg"
+ },
+ "قط بلدي": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/qt-bldy.webp",
+  "file": "Collage_of_Six_Cats-02.jpg"
+ },
+ "ماعز جبلي": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/maaz-gbly.webp",
+  "file": "Mountain_Goat,_Enchantments_Basin.jpg"
+ },
+ "نحلة عسل": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/nhla-asl.webp",
+  "file": "Bee_on_Geraldton_Wax_Flower.JPG"
+ },
+ "بومة بيضاء": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/bwma-byda.webp",
+  "file": "'Tutoke'_-_geograph.org.uk_-_2532332.jpg"
+ },
+ "فأر حقل": {
+  "category": "حيوانات",
+  "cat_id": "animal",
+  "path": "animals/far-hql.webp",
+  "file": "Мышь_2.jpg"
+ }
+}
