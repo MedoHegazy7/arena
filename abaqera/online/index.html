@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>العباقرة — ساحة الأصحاب</title>
+<style>
+:root{--bg:#0b1220;--panel:#121e31;--panel2:#18263b;--line:#273850;--text:#f4f7fb;--muted:#9aabc0;--mint:#7cf0c5;--blue:#82a9ff;--gold:#f0b429;--green:#37d39b;--red:#ff6b6b}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(ellipse at 85% 0%,#1a3150 0,transparent 38%),var(--bg);color:var(--text);
+  font-family:Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:12px 12px 26px;line-height:1.5}
+.wrap{max-width:520px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.brand{display:flex;align-items:center;gap:9px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(150deg,#f0b429,#b4760a);display:grid;place-items:center;font-size:20px}
+.brand b{font-size:19px;letter-spacing:.2px}
+.brand span{display:block;font-size:11px;color:var(--muted);margin-top:-3px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.card.soft{background:var(--panel2)}
+h2{font-size:16px;margin:0 0 10px}
+p.note{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+input{width:100%;background:#0d1727;border:1px solid var(--line);border-radius:12px;color:var(--text);
+  font:inherit;font-size:15px;padding:12px 13px;margin-bottom:9px;outline:none}
+input:focus{border-color:var(--gold)}
+button{font:inherit;cursor:pointer;border:0;border-radius:13px}
+.btn{display:block;width:100%;padding:14px;font-size:16px;font-weight:800;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a}
+.btn.gold{background:linear-gradient(135deg,#f0b429,#b4760a);color:#231500}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:700}
+.btn:disabled{opacity:.5}
+.board{display:flex;gap:8px;margin-bottom:10px}
+.team{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:9px 11px}
+.team.on{border-color:var(--gold);background:rgba(240,180,41,.1)}
+.team .nm{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.team .pt{font-size:24px;font-weight:900;line-height:1.1;margin-top:2px}
+.team .pt small{font-size:11px;color:var(--muted);font-weight:700}
+.stage{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.stage .tag{background:rgba(240,180,41,.14);border:1px solid rgba(240,180,41,.45);color:var(--gold);
+  font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:999px}
+.stage .cnt{font-size:12px;color:var(--muted)}
+.q{font-size:18px;font-weight:800;line-height:1.65;margin:6px 0 4px}
+.who{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.who b{color:var(--mint)}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:#0f1b2c;border:1px solid var(--line);
+  color:var(--text);padding:12px 13px;border-radius:13px;margin-bottom:8px;font-size:15px;font-weight:700}
+.opt:active{transform:scale(.995)}
+.opt b{width:24px;height:24px;flex:0 0 24px;border-radius:8px;background:#1c2c44;display:grid;place-items:center;font-size:12.5px;color:var(--blue)}
+.opt.ok{border-color:var(--green);background:rgba(55,211,155,.14)}
+.opt.no{border-color:var(--red);background:rgba(255,107,107,.12)}
+.opt:disabled{cursor:default}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.joker{background:linear-gradient(135deg,#7b2ff7,#c026d3);color:#fff;font-weight:800;padding:11px;font-size:13.5px;border-radius:12px}
+.joker.on{outline:2px solid var(--gold)}
+.joker:disabled{opacity:.4}
+.fb{font-size:14px;font-weight:800;margin:8px 0 10px}
+.fb.ok{color:var(--green)}.fb.no{color:var(--red)}
+.timer{font-size:13px;font-weight:800;color:var(--gold);background:rgba(240,180,41,.12);border:1px solid rgba(240,180,41,.4);
+  border-radius:10px;padding:5px 10px}
+.bar{height:6px;border-radius:99px;background:#0d1727;overflow:hidden;margin:6px 0 10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f0b429,#37d39b);width:0;transition:width .3s linear}
+/* wheel */
+.wheelbox{position:relative;width:230px;height:230px;margin:6px auto 14px}
+.wheel{position:absolute;inset:0;border-radius:50%;border:6px solid #2a3c57;transition:transform 3.6s cubic-bezier(.17,.67,.12,1);
+  background:conic-gradient(from -45deg,#f0b429 0 90deg,#2f7de1 90deg 180deg,#37d39b 180deg 270deg,#c026d3 270deg 360deg)}
+.wheel span{position:absolute;font-size:19px;font-weight:900;color:#0b1220}
+.pin{position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;
+  border-right:11px solid transparent;border-top:20px solid var(--gold);filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));z-index:3}
+.hub{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border-radius:50%;
+  background:var(--panel);border:3px solid var(--gold);display:grid;place-items:center;font-size:13px;font-weight:900;color:var(--gold);z-index:2}
+.wres{text-align:center;font-size:15px;font-weight:800;margin-bottom:10px;min-height:22px}
+.wres b{color:var(--gold);font-size:22px}
+.seglist{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.seglist span{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 9px}
+.seglist span.on{color:#04231a;background:var(--mint);border-color:var(--mint);font-weight:800}
+.big{font-size:26px;font-weight:900;text-align:center;margin:10px 0}
+.hist{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
+.jk{font-size:9.5px;font-weight:800;color:var(--gold);border:1px solid rgba(240,180,41,.55);border-radius:6px;padding:0 4px;line-height:1.45;letter-spacing:0}
+.hidden{display:none!important}
+footer{text-align:center;font-size:11px;color:#63758c;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="logo">🧠</div><div><b>العباقرة</b><span>ساحة الأصحاب</span></div></div>
+    <button class="btn ghost" id="restart" style="width:auto;padding:8px 13px;font-size:13px" onclick="location.reload()">من الأول</button>
+  </div>
+
+  <div id="setup">
+    <div class="card">
+      <h2>مين الفريقين؟</h2>
+      <p class="note">تليفون واحد: فريقين على نفس الشاشة. أو أونلاين: انت على تليفون والخصم على تليفونه بكود.</p>
+      <input id="t1" maxlength="18" placeholder="اسم فريقك">
+      <input id="t2" maxlength="18" placeholder="اسم الفريق التاني (لو على تليفون واحد)">
+      <button class="btn" onclick="startGame()">يلا نبدأ (تليفون واحد)</button>
+      <div style="height:8px"></div>
+      <button class="btn ghost" id="onbtn" onclick="startOnline()">أونلاين: تليفونين بكود</button>
+      <div id="onlinebox" class="hidden" style="margin-top:12px;border-top:1px dashed var(--line);padding-top:12px">
+        <div class="who" style="font-size:15px;color:var(--text)">الكود: <b id="ocode" style="color:var(--gold);font-size:22px;letter-spacing:3px">-----</b></div>
+        <div class="who" id="olink" style="font-size:12px;word-break:break-all"></div>
+        <div class="who" id="ostate">مستنيين اللاعب يدخل…</div>
+        <button class="btn" id="obegin" disabled onclick="beginOnline()">يلا نبدأ</button>
+      </div>
+    </div>
+    <div class="card soft">
+      <h2>نظام النقط</h2>
+      <div class="hist"><span>العلم / المعرفة / الفنون</span><b>10 نقط للسؤال</b></div>
+      <div class="hist"><span>تحت الضغط</span><b>5 لكل إجابة + 10 بونص لو 8 أو أكتر</b></div>
+      <div class="hist"><span>ضربات الترجيح</span><b>5 لكل إجابة</b></div>
+      <div class="hist"><span>عجلة الحظ</span><b>حسب اللي العجلة تقف عليه</b></div>
+      <div class="hist"><span>الجوكر</span><b>+10 مرة واحدة لكل فريق</b></div>
+    </div>
+  </div>
+
+  <div id="game" class="hidden">
+    <div class="board">
+      <div class="team" id="tm0"><div class="nm"><span id="nm0">فريق أ</span><span id="jk0" class="jk">جوكر</span></div><div class="pt"><span id="pt0">0</span> <small>نقطة</small></div></div>
+      <div class="team" id="tm1"><div class="nm"><span id="nm1">فريق ب</span><span id="jk1" class="jk">جوكر</span></div><div class="pt"><span id="pt1">0</span> <small>نقطة</small></div></div>
+    </div>
+    <div class="seglist" id="seglist"></div>
+    <div class="card" id="stage">
+      <div class="stage"><span class="tag" id="tag">—</span><span class="cnt" id="cnt"></span></div>
+      <div id="body"></div>
+    </div>
+  </div>
+
+  <div id="end" class="hidden"></div>
+  <footer>العباقرة · نسخة الساحة · الفقرات على ترتيب البرنامج</footer>
+</div>
+
+<script src="../../supabase.js"></script>
+<script>
+/* ================== إعدادات النقط — كل الأرقام هنا ================== */
+var CFG = {
+  ptsMain: 10,        // العلم / المعرفة / الفنون
+  ptsPressure: 5,     // تحت الضغط لكل إجابة صح
+  pressureBonus: 10,  // بونص تحت الضغط
+  pressureBonusAt: 8, // لو جاوب 8 أو أكتر من 10
+  ptsPenalty: 5,      // ضربات الترجيح
+  joker: 10,          // كارت الجوكر
+  pressureSecs: 45,
+  pressureCount: 10,
+  mainCount: 5,       // عدد أسئلة كل فقرة من التلاتة
+  penaltyRounds: 3,   // 3 ضربات لكل فريق
+  wheelCount: 2,      // سؤالين لكل فريق بعد لف العجلة
+  wheelValues: [10, 20, 30, 40],
+  teamA: "فريق أ",     // الاسم الافتراضي لو الخانة فاضية
+  teamB: "فريق ب"
+};
+
+/* ================== بنك الأسئلة ================== */
+/* [السؤال, أ, ب, ج, د, رقم الصح] */
+var BANK = {
+science:[
+["ما الغاز الذي تمتصه النباتات في عملية البناء الضوئي؟","ثاني أكسيد الكربون","الأكسجين","النيتروجين","الهيدروجين",0],
+["ما العنصر الكيميائي الذي رمزه Fe؟","الحديد","الفلور","الفوسفور","الفضة",0],
+["كم عدد عظام جسم الإنسان البالغ؟","206","201","212","300",0],
+["ما أكبر كوكب في المجموعة الشمسية؟","المشتري","زحل","نبتون","الأرض",0],
+["أي كوكب يُعرف بالكوكب الأحمر؟","المريخ","الزهرة","عطارد","المشتري",0],
+["ما وحدة قياس شدة التيار الكهربائي؟","الأمبير","الفولت","الأوم","الواط",0],
+["ما أسرع حيوان بري؟","الفهد","الأسد","الحصان","الغزال",0],
+["أي عضو يفرز الأنسولين؟","البنكرياس","الكبد","الكلية","الطحال",0],
+["ما الغاز الأكثر وفرة في الغلاف الجوي للأرض؟","النيتروجين","الأكسجين","ثاني أكسيد الكربون","الأرجون",0],
+["ما أكبر عضو داخلي في جسم الإنسان؟","الكبد","القلب","الرئة","المعدة",0],
+["ما المعدن الذي يمنح العظام صلابتها؟","الكالسيوم","الحديد","الصوديوم","البوتاسيوم",0],
+["كم عدد غرف القلب البشري؟","4","2","3","5",0],
+["ما العلم الذي يدرس الزلازل؟","علم الزلازل","علم الفلك","علم الأرصاد","علم النبات",0],
+["ما الكوكب الأقرب إلى الشمس؟","عطارد","الزهرة","الأرض","المريخ",0],
+["ما وحدة قياس القوة؟","النيوتن","الجول","الواط","الباسكال",0],
+["ما العملية التي يتحول فيها الماء إلى بخار؟","التبخر","التكاثف","التجمد","الترسيب",0],
+["أي فيتامين يصنعه الجسم بمساعدة أشعة الشمس؟","فيتامين د","فيتامين سي","فيتامين أ","فيتامين ب12",0],
+["ما العنصر الأكثر وفرة في القشرة الأرضية؟","الأكسجين","السيليكون","الحديد","الألومنيوم",0],
+["كم كروموسومًا في الخلية البشرية الطبيعية؟","46","23","48","44",0],
+["من وضع قوانين الحركة الثلاثة؟","إسحاق نيوتن","ألبرت أينشتاين","جاليليو","أرخميدس",0],
+["ما المعدن السائل في درجة حرارة الغرفة؟","الزئبق","الرصاص","الحديد","الألومنيوم",0],
+["ما أكبر صحراء حارة في العالم؟","الصحراء الكبرى","الربع الخالي","صحراء جوبي","كالاهاري",0],
+["ما أكبر حيوان على وجه الأرض؟","الحوت الأزرق","الفيل الأفريقي","الزرافة","القرش الأبيض",0],
+["ما أعلى جبل في العالم؟","إيفرست","كليمنجارو","مونت بلانك","الألب",0],
+["ما الغاز المستخدم في نفخ البالونات ليطفو؟","الهيليوم","الأكسجين","النيتروجين","ثاني أكسيد الكربون",0],
+["ما المرض الناتج عن نقص الحديد في الدم؟","الأنيميا","السكري","الكساح","الضغط",0],
+["كم تبلغ سرعة الضوء تقريبًا؟","300 ألف كم في الثانية","30 ألف كم في الثانية","3 ملايين كم في الثانية","300 كم في الثانية",0],
+["ما المادة التي تتكون من ذرتي هيدروجين وذرة أكسجين؟","الماء","ملح الطعام","ثاني أكسيد الكربون","الأمونيا",0],
+["أي عضو ينقي الدم من الفضلات؟","الكلية","الكبد","الرئة","المعدة",0],
+["ما الجزء الذي يمتص الماء من التربة في النبات؟","الجذر","الساق","الورقة","الزهرة",0],
+["أي كوكب يشتهر بحلقاته الواضحة؟","زحل","عطارد","المريخ","الزهرة",0],
+["ما الجهاز الذي يقيس درجة الحرارة؟","الترمومتر","الباروميتر","الأمبيرمتر","السيزموغراف",0],
+["ما أكبر كوكب صخري في المجموعة الشمسية؟","الأرض","عطارد","المريخ","الزهرة",0],
+["أي الحيوانات التالية من الثدييات؟","الدلفين","التمساح","السلحفاة","الضفدع",0],
+["ما الصيغة الكيميائية لملح الطعام؟","NaCl","KCl","CaCO3","H2O",0],
+["ما العلم الذي يدرس النجوم والكواكب؟","علم الفلك","علم الأحياء","علم النفس","علم الاجتماع",0],
+["كم عدد أسنان الشخص البالغ؟","32","28","30","36",0],
+["ما الغاز الذي نستنشقه للتنفس؟","الأكسجين","النيتروجين","الهيدروجين","الميثان",0],
+["أي كوكب يُعرف بتوأم الأرض لتشابه حجمه؟","الزهرة","المريخ","عطارد","نبتون",0],
+["ما وحدة قياس الطاقة في الأغذية؟","السعر الحراري","النيوتن","اللتر","الأمبير",0]
+],
+knowledge:[
+["ما عاصمة مصر؟","القاهرة","الإسكندرية","الجيزة","أسوان",0],
+["كم عدد محافظات مصر؟","27","25","29","22",0],
+["ما أطول نهر في العالم؟","النيل","الأمازون","المسيسيبي","الدانوب",0],
+["ما السد الذي بُني جنوب مصر على النيل؟","السد العالي","سد أسوان القديم","سد مروي","سد النهضة",0],
+["في أي محافظة تقع أهرامات الجيزة؟","الجيزة","القاهرة","الفيوم","بني سويف",0],
+["من أول رئيس لجمهورية مصر؟","محمد نجيب","جمال عبد الناصر","أنور السادات","حسني مبارك",0],
+["ما القناة التي تربط البحر الأحمر بالبحر المتوسط؟","قناة السويس","قناة بنما","قناة كيل","قناة كورنث",0],
+["في أي عام افتُتحت قناة السويس؟","1869","1859","1900","1956",0],
+["ما البحر الذي تطل عليه مدينة الإسكندرية؟","البحر المتوسط","البحر الأحمر","البحر الأسود","بحر قزوين",0],
+["من مؤسس الدولة الأيوبية في مصر؟","صلاح الدين الأيوبي","قطز","الظاهر بيبرس","المعز لدين الله",0],
+["من أول حكام مصر من أسرة محمد علي؟","محمد علي باشا","الخديوي إسماعيل","الملك فاروق","سعيد باشا",0],
+["أين يقع تمثال أبو الهول؟","الجيزة","الأقصر","أسوان","سقارة",0],
+["أي هرم هو الأكبر في الجيزة؟","هرم خوفو","هرم خفرع","هرم منقرع","هرم سقارة",0],
+["من اكتشف مقبرة توت عنخ آمون؟","هوارد كارتر","شامبليون","مارييت","بيتري",0],
+["ما العملة الرسمية في مصر؟","الجنيه المصري","الريال","الدرهم","الدينار",0],
+["في أي قارة تقع مصر؟","أفريقيا","آسيا","أوروبا","أستراليا",0],
+["ما أكبر دولة عربية من حيث المساحة؟","الجزائر","السعودية","السودان","ليبيا",0],
+["ما عاصمة السعودية؟","الرياض","جدة","مكة","الدمام",0],
+["ما عاصمة الإمارات؟","أبوظبي","دبي","الشارقة","عجمان",0],
+["ما عاصمة المغرب؟","الرباط","الدار البيضاء","مراكش","فاس",0],
+["ما عاصمة الأردن؟","عمّان","إربد","الزرقاء","العقبة",0],
+["ما أطول نهر في أوروبا؟","الفولجا","الدانوب","الراين","السين",0],
+["ما أكبر محيط في العالم؟","المحيط الهادي","الأطلسي","الهندي","المتجمد الشمالي",0],
+["ما أصغر دولة في العالم؟","الفاتيكان","موناكو","مالطا","سان مارينو",0],
+["أي دولة تُعرف ببلاد الشمس المشرقة؟","اليابان","الصين","كوريا","تايلاند",0],
+["ما عاصمة اليابان؟","طوكيو","أوساكا","كيوتو","ناجويا",0],
+["من قاد رحلة اكتشاف أمريكا عام 1492؟","كريستوفر كولومبوس","ماجلان","فاسكو دا جاما","ماركو بولو",0],
+["في أي عام انتهت الحرب العالمية الثانية؟","1945","1939","1918","1950",0],
+["من أول إنسان مشى على سطح القمر؟","نيل أرمسترونج","باز ألدرين","يوري جاجارين","جون جلين",0],
+["ما الجدار الذي سقط عام 1989؟","جدار برلين","سور الصين","جدار هادريان","جدار بابل",0],
+["كم عدد لاعبي فريق كرة القدم داخل الملعب؟","11","10","12","9",0],
+["كل كم سنة تُقام كأس العالم لكرة القدم؟","4","2","3","5",0],
+["من فاز بكأس العالم 2022؟","الأرجنتين","فرنسا","البرازيل","كرواتيا",0],
+["ما النادي الأكثر تتويجًا بدوري أبطال أفريقيا؟","الأهلي","الزمالك","الترجي","الوداد",0],
+["كم دقيقة مدة مباراة كرة القدم؟","90","80","100","120",0],
+["ما أكبر دولة في العالم من حيث المساحة؟","روسيا","كندا","الصين","أمريكا",0],
+["ما أطول سور في العالم؟","سور الصين العظيم","سور برلين","سور هادريان","سور بابل",0],
+["في أي مدينة يقع البرج المائل الشهير؟","بيزا","روما","باريس","أثينا",0],
+["ما عاصمة فرنسا؟","باريس","ليون","مارسيليا","نيس",0],
+["في أي دولة تقع مدينة البتراء؟","الأردن","سوريا","لبنان","العراق",0],
+["ما أكبر جزيرة في العالم؟","جرينلاند","مدغشقر","بورنيو","أستراليا",0],
+["من مؤسس علم الاجتماع؟","ابن خلدون","ابن سينا","الفارابي","ابن رشد",0],
+["من صاحب كتاب «القانون في الطب»؟","ابن سينا","ابن النفيس","الرازي","ابن رشد",0],
+["من يُعد مؤسس علم الجبر؟","الخوارزمي","ابن الهيثم","البيروني","الكندي",0],
+["من أول خليفة في الإسلام؟","أبو بكر الصديق","عمر بن الخطاب","عثمان بن عفان","علي بن أبي طالب",0],
+["ما القبلة الأولى للمسلمين؟","المسجد الأقصى","المسجد الحرام","المسجد النبوي","مسجد قباء",0],
+["كم عدد أركان الإسلام؟","5","4","6","3",0],
+["في أي عام قامت ثورة 25 يناير في مصر؟","2011","2005","2013","2010",0],
+["ما أول جامعة مصرية حديثة؟","جامعة القاهرة","جامعة الإسكندرية","جامعة عين شمس","جامعة الأزهر",0],
+["ما المدينة المصرية المشهورة بصناعة الأثاث؟","دمياط","طنطا","المنصورة","أسيوط",0]
+],
+arts:[
+["من المطربة الملقبة بكوكب الشرق؟","أم كلثوم","فايزة أحمد","نجاة","وردة الجزائرية",0],
+["من المطرب الملقب بالعندليب الأسمر؟","عبد الحليم حافظ","فريد الأطرش","محمد فوزي","كارم محمود",0],
+["من الموسيقار الملقب بموسيقار الأجيال؟","محمد عبد الوهاب","رياض السنباطي","بليغ حمدي","كمال الطويل",0],
+["من لحّن النشيد الوطني «بلادي بلادي»؟","سيد درويش","محمد عبد الوهاب","رياض السنباطي","زكريا أحمد",0],
+["من مؤلف رواية «الثلاثية»؟","نجيب محفوظ","توفيق الحكيم","يوسف إدريس","إحسان عبد القدوس",0],
+["من أول أديب عربي يفوز بنوبل في الأدب؟","نجيب محفوظ","طه حسين","توفيق الحكيم","جبران خليل جبران",0],
+["من مؤلف كتاب «الأيام»؟","طه حسين","العقاد","المازني","حافظ إبراهيم",0],
+["من الملقب بأمير الشعراء؟","أحمد شوقي","حافظ إبراهيم","المتنبي","البحتري",0],
+["من الملقب بشاعر النيل؟","حافظ إبراهيم","أحمد شوقي","إبراهيم ناجي","علي محمود طه",0],
+["من الفنانة الملقبة بسيدة الشاشة العربية؟","فاتن حمامة","شادية","سعاد حسني","ماجدة",0],
+["من الفنان الملقب بالزعيم؟","عادل إمام","نور الشريف","أحمد زكي","محمود عبد العزيز",0],
+["من بطل مسلسل «رأفت الهجان»؟","محمود عبد العزيز","يحيى الفخراني","نور الشريف","أحمد زكي",0],
+["من مخرج فيلم «الأرض»؟","يوسف شاهين","صلاح أبو سيف","داود عبد السيد","محمد خان",0],
+["من بطل فيلم «العار»؟","نور الشريف","أحمد زكي","محمود عبد العزيز","عادل إمام",0],
+["من رسم لوحة الموناليزا؟","ليوناردو دافنشي","مايكل أنجلو","رافائيل","فان جوخ",0],
+["من رسم لوحة «ليلة النجوم»؟","فان جوخ","بيكاسو","مونيه","رينوار",0],
+["من نحت تمثال داوود؟","مايكل أنجلو","دافنشي","رودان","فيدياس",0],
+["من مؤلف مسرحية «روميو وجولييت»؟","شكسبير","موليير","تشيخوف","برنارد شو",0],
+["من مؤلف رواية «دون كيخوته»؟","ثيربانتس","ماركيز","دوستويفسكي","تولستوي",0],
+["من مؤلف رواية «الجريمة والعقاب»؟","دوستويفسكي","تولستوي","تشيخوف","جوجول",0],
+["من مؤلف رواية «مئة عام من العزلة»؟","غابرييل غارسيا ماركيز","بورخيس","نيرودا","كورتاثار",0],
+["من غنّى أغنية «الأطلال»؟","أم كلثوم","وردة الجزائرية","نجاة","فايزة أحمد",0],
+["من مؤلف رواية «موسم الهجرة إلى الشمال»؟","الطيب صالح","نجيب محفوظ","أحلام مستغانمي","حنا مينه",0],
+["من مؤلف رواية «ذاكرة الجسد»؟","أحلام مستغانمي","غادة السمان","الطيب صالح","رضوى عاشور",0],
+["من مؤلف رواية «عزازيل»؟","يوسف زيدان","علاء الأسواني","أحمد مراد","بهاء طاهر",0],
+["من مؤلف رواية «عمارة يعقوبيان»؟","علاء الأسواني","يوسف زيدان","أحمد مراد","نجيب محفوظ",0],
+["من الشاعر صاحب «على قدر أهل العزم تأتي العزائم»؟","المتنبي","أبو نواس","البحتري","جرير",0],
+["من نقل «كليلة ودمنة» إلى العربية؟","ابن المقفع","الجاحظ","ابن قتيبة","الأصمعي",0],
+["من مؤلف كتاب «البخلاء»؟","الجاحظ","ابن المقفع","التوحيدي","ابن حزم",0],
+["من مؤلف «رسالة الغفران»؟","أبو العلاء المعري","المتنبي","ابن عربي","الجاحظ",0],
+["من مبتكر شخصية ميكي ماوس؟","والت ديزني","ستان لي","هيرجيه","تشارلز شولتز",0],
+["من بطل فيلم «الرسالة» في دور حمزة؟","عبد الله غيث","عمر الشريف","أحمد مرعي","محمود المليجي",0],
+["من أدى شخصية «سي السيد» في ثلاثية نجيب محفوظ؟","يحيى شاهين","رشدي أباظة","فريد شوقي","عمر الشريف",0],
+["ما اسم أول فيلم مصري ناطق؟","أولاد الذوات","ليلى","بابا أمين","العزيمة",0],
+["من صاحب أغنية «تملي معاك»؟","عمرو دياب","محمد منير","هاني شاكر","تامر حسني",0],
+["من المطرب الملقب بالكينج؟","محمد منير","عمرو دياب","هاني شاكر","مدحت صالح",0],
+["من بطل فيلم «إشاعة حب»؟","عمر الشريف","رشدي أباظة","صلاح ذو الفقار","أحمد رمزي",0],
+["أين تقع دار الأوبرا المصرية؟","الجزيرة","وسط البلد","المعادي","مدينة نصر",0],
+["من مؤلف رواية «الحرافيش»؟","نجيب محفوظ","يوسف إدريس","توفيق الحكيم","إحسان عبد القدوس",0],
+["من مؤلف مسرحية «أهل الكهف»؟","توفيق الحكيم","يوسف إدريس","صلاح عبد الصبور","ألفريد فرج",0],
+["من مخرج فيلم «الكرنك»؟","علي بدرخان","يوسف شاهين","شادي عبد السلام","محمد خان",0],
+["من مخرج فيلم «الرسالة»؟","مصطفى العقاد","يوسف شاهين","صلاح أبو سيف","حسين كمال",0],
+["من الفنانة الملقبة بنجمة الجماهير؟","نادية الجندي","نبيلة عبيد","سعاد حسني","شادية",0],
+["من بطل فيلم «المصير»؟","نور الشريف","أحمد زكي","محمود عبد العزيز","يحيى الفخراني",0],
+["من مؤلف «مقدمة» الشهيرة في التاريخ؟","ابن خلدون","ابن بطوطة","المسعودي","الطبري",0]
+]
+};
+
+/* ================== أدوات ================== */
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var LETTERS=["أ","ب","ج","د"];
+
+/* ================== حالة اللعبة ================== */
+var SEGS=[
+  {k:"speed",   t:"سؤال السرعة"},
+  {k:"science", t:"العلم",        cat:"science"},
+  {k:"knowledge",t:"المعرفة",     cat:"knowledge"},
+  {k:"arts",    t:"الفنون",       cat:"arts"},
+  {k:"pressure",t:"تحت الضغط"},
+  {k:"penalty", t:"ضربات الترجيح"},
+  {k:"wheel",   t:"عجلة الحظ"}
+];
+var G=null, timerId=null;
+
+function pool(cat){
+  var a=[];
+  if(cat){BANK[cat].forEach(function(q){a.push(q)});}
+  else{for(var k in BANK){BANK[k].forEach(function(q){a.push(q)})}}
+  return shuffle(a);
+}
+function draw(cat){
+  var p = cat ? G.pools[cat] : G.pools.mix;
+  if(!p.length){ G.pools.mix = pool(null); p = cat ? G.pools[cat] : G.pools.mix; }
+  var q=p.pop();
+  return {q:q[0], o:[q[1],q[2],q[3],q[4]], c:q[5]};
+}
+/* خلط الاختيارات مع الحفاظ على الإجابة الصح */
+function prep(q){
+  var idx=[0,1,2,3]; shuffle(idx);
+  var o=[], c=-1;
+  idx.forEach(function(src,i){ o.push(q.o[src]); if(src===q.c) c=i; });
+  return {q:q.q, o:o, c:c};
+}
+
+function initSetup(){
+  $("t1").value=CFG.teamA; $("t2").value=CFG.teamB;
+  $("nm0").textContent=CFG.teamA; $("nm1").textContent=CFG.teamB;
+}
+if(document.readyState!=="loading"){ initSetup(); } else { document.addEventListener("DOMContentLoaded",initSetup); }
+
+function startGame(){
+  var n1=($("t1").value||"").trim()||CFG.teamA;
+  var n2=($("t2").value||"").trim()||CFG.teamB;
+  G={names:[n1,n2], pts:[0,0], joker:[true,true], starter:0, seg:0, i:0, turn:0,
+     pools:{science:pool("science"),knowledge:pool("knowledge"),arts:pool("arts"),mix:pool(null)},
+     hist:[], run:null, wheelTeam:0, wheelVal:0, wheelLeft:0};
+  $("setup").classList.add("hidden");
+  $("end").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  $("nm0").textContent=n1; $("nm1").textContent=n2;
+  paint();
+  askSpeed();
+}
+
+function paint(){
+  $("pt0").textContent=G.pts[0]; $("pt1").textContent=G.pts[1];
+  $("jk0").textContent=G.joker[0]?"جوكر":"·"; $("jk1").textContent=G.joker[1]?"جوكر":"·";
+  var list="";
+  SEGS.forEach(function(s,i){ list+='<span class="'+(i===G.seg?"on":"")+'">'+s.t+'</span>'; });
+  $("seglist").innerHTML=list;
+}
+function tag(txt,cnt){ $("tag").textContent=txt; $("cnt").textContent=cnt||""; }
+function body(html){ $("body").innerHTML=html; }
+function turnMark(t){
+  $("tm0").classList.toggle("on", t===0);
+  $("tm1").classList.toggle("on", t===1);
+}
+function add(team,n){
+  G.pts[team]+=n;
+  if(n>0) G.hist.push({t:SEGS[G.seg].t, team:team, n:n});
+  paint();
+}
+
+/* ================== 0) سؤال السرعة ================== */
+function askSpeed(){
+  G.seg=0; paint();
+  var q=prep(draw(null));
+  tag("سؤال السرعة","مين يبدأ؟");
+  turnMark(-1);
+  body('<div class="q">'+esc(q.q)+'</div>'+
+    '<div class="who">أول فريق يدوس «أنا أسرع» بياخد السؤال. صح = يبدأ الفقرات، غلط = التاني يبدأ.</div>'+
+    '<div class="row"><button class="btn gold" data-buzz="0" onclick="speedBuzz(0)">'+esc(G.names[0])+' أسرع</button>'+
+    '<button class="btn gold" data-buzz="1" onclick="speedBuzz(1)">'+esc(G.names[1])+' أسرع</button></div>');
+  CUR.actor=null; CUR.buzz=true; CUR.answered=false; CUR.shownAt=Date.now();
+  netView({view:"q",q:{t:q.q,o:q.o},val:0,actor:null,buzz:true,tag:"سؤال السرعة",cnt:"مين يبدأ؟",joker:false});
+  if(NET.on){ var pb=document.querySelector('[data-buzz="1"]'); if(pb){ pb.disabled=true; pb.textContent=esc(G.names[1])+' على تليفونه'; } }
+  G.speedQ=q;
+}
+function speedBuzz(team){
+  CUR.buzz=false;
+  turnMark(team);
+  askQuestion(G.speedQ,{team:team, value:0, joker:false, tag:"سؤال السرعة", who:"السؤال لـ "+G.names[team]},
+    function(ok){
+      G.starter = ok ? team : 1-team;
+      feedback(ok, ok ? (G.names[team]+" جاوب صح وهتبدأ") : (G.names[team]+" غلط، "+G.names[1-team]+" هتبدأ"),
+        function(){ G.seg=1; G.i=0; nextStep(); });
+    });
+}
+
+/* ================== محرك الأسئلة ================== */
+function askQuestion(q,meta,cb){
+  var jokerOn=false;
+  CUR.qid++; CUR.answered=false; CUR.actor=meta.team; CUR.buzz=false;
+  function render(){
+    CUR.shownAt=Date.now();
+    var jkBtn="";
+    if(meta.joker){
+      var can=G.joker[meta.team];
+      jkBtn='<div style="margin:0 0 10px"><button class="joker'+(jokerOn?" on":"")+'" '+(can?"":"disabled")+
+        ' onclick="void 0" id="jkbtn">'+(can?(jokerOn?"الجوكر شغال +"+CFG.joker:"★ استخدم الجوكر +"+CFG.joker):"الجوكر استُخدم")+'</button></div>';
+    }
+    var opts="";
+    q.o.forEach(function(o,i){
+      opts+='<button class="opt" data-i="'+i+'" onclick="void 0"><b>'+LETTERS[i]+'</b><span>'+esc(o)+'</span></button>';
+    });
+    tag(meta.tag, meta.value?("السؤال بـ "+meta.value+" نقطة"):"");
+    body('<div class="q">'+esc(q.q)+'</div><div class="who">'+meta.who+'</div>'+jkBtn+opts);
+    var jb=$("jkbtn");
+    if(jb && G.joker[meta.team]) jb.onclick=function(){ jokerOn=!jokerOn; render(); };
+    CUR.joker=!!meta.joker && !!G.joker[meta.team];
+    netView({view:"q",q:{t:q.q,o:q.o},val:meta.value||0,actor:meta.team,tag:meta.tag,
+      cnt:(meta.value?("السؤال بـ "+meta.value+" نقطة"):""),joker:CUR.joker,buzz:false});
+    Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){
+      b.onclick=function(){
+        var i=Number(b.getAttribute("data-i"));
+        var ok=(i===q.c);
+        if(ok && jokerOn){ G.joker[meta.team]=false; }
+        var gain = ok ? (meta.value||0) + (ok && jokerOn ? CFG.joker : 0) : 0;
+        Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(x,xi){
+          x.disabled=true;
+          if(xi===q.c) x.classList.add("ok");
+          if(xi===i && !ok) x.classList.add("no");
+        });
+        paint();
+        setTimeout(function(){ cb(ok, gain, i); }, 620);
+      };
+    });
+  }
+  render();
+}
+
+/* ================== 1-3) العلم / المعرفة / الفنون ================== */
+function askMain(){
+  paint();
+  var seg=SEGS[G.seg];
+  if(G.i>=CFG.mainCount){ G.seg++; G.i=0; return nextStep(); }
+  var team=(G.starter+G.i)%2;
+  var q=prep(draw(seg.cat));
+  var val=CFG.ptsMain;
+  turnMark(team);
+  tag(seg.t,(G.i+1)+" / "+CFG.mainCount);
+  askQuestion(q,{team:team,value:val,joker:(seg.k==="science"),tag:seg.t,
+      who:"دور <b>"+esc(G.names[team])+"</b> · السؤال بـ "+val+" نقطة"},
+    function(ok,gain,i){
+      if(ok){
+        add(team,gain);
+        feedback(true,"إجابة صح +"+gain+" لـ "+G.names[team],nextMain);
+      } else {
+        /* فرصة سرقة للفريق التاني */
+        var other=1-team;
+        turnMark(other);
+        tag("سرقة","الخصم ممكن يجاوب");
+        body('<div class="q">'+esc(q.q)+'</div><div class="who"><b>'+esc(G.names[other])+
+          '</b> عندك فرصة سرقة السؤال بـ '+val+' نقطة</div>'+
+          q.o.map(function(o,oi){return '<button class="opt" data-s="'+oi+'"><b>'+LETTERS[oi]+'</b><span>'+esc(o)+'</span></button>'}).join(""));
+        CUR.qid++; CUR.answered=false; CUR.actor=other; CUR.shownAt=Date.now(); CUR.joker=false;
+        netView({view:"q",q:{t:q.q,o:q.o},val:val,actor:other,tag:"سرقة",cnt:"الخصم ممكن يجاوب",joker:false});
+        Array.prototype.forEach.call(document.querySelectorAll("[data-s]"),function(b){
+          b.onclick=function(){
+            var si=Number(b.getAttribute("data-s"));
+            Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(x,xi){
+              x.disabled=true; if(xi===q.c) x.classList.add("ok"); if(xi===si && si!==q.c) x.classList.add("no");
+            });
+            if(si===q.c){ add(other,val); feedback(true,"سرقة ناجحة! +"+val+" لـ "+G.names[other],nextMain); }
+            else { feedback(false,"محدش عرفها",nextMain); }
+          };
+        });
+      }
+    });
+}
+function nextMain(){ G.i++; askMain(); }
+
+/* ================== 4) تحت الضغط ================== */
+function startPressure(){
+  paint();
+  G.run={team:G.turn, n:0, correct:0, left:CFG.pressureSecs, done:false};
+  turnMark(G.run.team);
+  tag("تحت الضغط",CFG.pressureCount+" أسئلة في "+CFG.pressureSecs+" ثانية");
+  body('<div class="big">'+esc(G.names[G.run.team])+'</div>'+
+    '<div class="who" style="text-align:center">لاعب واحد · '+CFG.pressureCount+' أسئلة في '+CFG.pressureSecs+
+    ' ثانية · '+CFG.ptsPressure+' نقطة لكل إجابة + '+CFG.pressureBonus+' بونص لو '+CFG.pressureBonusAt+' صح</div>'+
+    '<button class="btn gold" id="pgo">ابدأ العد</button>');
+  CUR.actor=G.run.team; CUR.joker=false; CUR.buzz=false;
+  netView({view:"big",big:G.names[G.run.team],sub:"تحت الضغط · "+CFG.pressureCount+" أسئلة في "+CFG.pressureSecs+" ثانية",actor:G.run.team});
+  $("pgo").onclick=function(){ pressureTick(); };
+}
+function pressureTick(){
+  var r=G.run;
+  if(r.done) return;
+  if(r.left<=0 || r.n>=CFG.pressureCount){ return endPressure(); }
+  var q=prep(draw(null));
+  CUR.qid++; CUR.answered=false; CUR.actor=r.team; CUR.shownAt=Date.now(); CUR.joker=false;
+  tag("تحت الضغط",r.n+" / "+CFG.pressureCount);
+  body('<div class="stage"><span class="tag">⏱ '+r.left+' ثانية</span><span class="cnt">'+G.names[r.team]+' · '+
+      CFG.ptsPressure+' نقطة</span></div>'+
+    '<div class="bar"><i style="width:'+(100*r.left/CFG.pressureSecs)+'%"></i></div>'+
+    '<div class="q">'+esc(q.q)+'</div>'+
+    q.o.map(function(o,i){return '<button class="opt" data-p="'+i+'"><b>'+LETTERS[i]+'</b><span>'+esc(o)+'</span></button>'}).join(""));
+  netView({view:"q",q:{t:q.q,o:q.o},val:CFG.ptsPressure,actor:r.team,tag:"تحت الضغط",
+    cnt:r.n+" / "+CFG.pressureCount,left:r.left,total:CFG.pressureSecs,joker:false});
+  clearInterval(timerId);
+  timerId=setInterval(function(){
+    r.left--;
+    netView({view:"tick",left:r.left,total:CFG.pressureSecs});
+    var t=document.querySelector("#body .tag");
+    var bar=document.querySelector("#body .bar i");
+    if(t) t.textContent="⏱ "+Math.max(r.left,0)+" ثانية";
+    if(bar) bar.style.width=Math.max(0,100*r.left/CFG.pressureSecs)+"%";
+    if(r.left<=0){ clearInterval(timerId); endPressure(); }
+  },1000);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-p]"),function(b){
+    b.onclick=function(){
+      var i=Number(b.getAttribute("data-p"));
+      Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(x,xi){
+        x.disabled=true; if(xi===q.c) x.classList.add("ok"); if(xi===i && i!==q.c) x.classList.add("no");
+      });
+      r.n++;
+      if(i===q.c){ r.correct++; add(r.team,CFG.ptsPressure); }
+      setTimeout(function(){ if(!r.done) pressureTick(); },420);
+    };
+  });
+}
+function endPressure(){
+  var r=G.run;
+  if(r.done) return;
+  r.done=true; clearInterval(timerId);
+  var bonus = r.correct>=CFG.pressureBonusAt ? CFG.pressureBonus : 0;
+  if(bonus) add(r.team,bonus);
+  netView({view:"big",big:G.names[r.team],sub:r.correct+" صح من "+r.n+" · "+(r.correct*CFG.ptsPressure)+" نقطة"+(bonus?(" + "+bonus+" بونص"):""),actor:null});
+  tag("تحت الضغط","خلص الدور");
+  body('<div class="big">'+esc(G.names[r.team])+'</div>'+
+    '<div class="who" style="text-align:center">'+r.correct+' صح من '+r.n+
+    ' · '+(r.correct*CFG.ptsPressure)+' نقطة'+(bonus?(' + '+bonus+' بونص'):'')+'</div>'+
+    '<button class="btn" id="pn">التالي</button>');
+  $("pn").onclick=function(){
+    if(G.turn===0){ G.turn=1; startPressure(); }
+    else { G.turn=0; G.seg=5; G.i=0; G.run=null; nextStep(); }
+  };
+}
+
+/* ================== 5) ضربات الترجيح ================== */
+function askPenalty(){
+  paint();
+  var total=CFG.penaltyRounds*2;
+  if(G.i>=total){ G.seg=6; G.i=0; G.wheelTeam=0; return startWheel(); }
+  var round=Math.floor(G.i/2)+1;
+  var team=G.i%2;
+  var q=prep(draw(null));
+  turnMark(team);
+  tag("ضربات الترجيح","الضربة "+round+" من "+CFG.penaltyRounds);
+  askQuestion(q,{team:team,value:CFG.ptsPenalty,joker:false,tag:"ضربات الترجيح",
+      who:"ضربة <b>"+esc(G.names[team])+"</b> · "+CFG.ptsPenalty+" نقطة"},
+    function(ok,gain){
+      if(ok) add(team,gain);
+      feedback(ok, ok?("ضربة ناجحة +"+gain):"ضربة ضايعة",function(){ G.i++; askPenalty(); });
+    });
+}
+
+/* ================== 6) عجلة الحظ ================== */
+function startWheel(){
+  G.seg=6; paint();
+  G.wheelTeam=0; G.wheelLeft=0;
+  spinScreen();
+}
+function spinScreen(){
+  paint(); turnMark(G.wheelTeam);
+  tag("عجلة الحظ","فريق "+G.names[G.wheelTeam]);
+  var labels="";
+  var nV=CFG.wheelValues.length, R=74;
+  CFG.wheelValues.forEach(function(v,i){
+    var ang=i*(2*Math.PI/nV);
+    var x=Math.sin(ang)*R, y=-Math.cos(ang)*R;
+    labels+='<span style="left:calc(50% + '+x.toFixed(1)+'px);top:calc(50% + '+y.toFixed(1)+'px);transform:translate(-50%,-50%)">'+v+'</span>';
+  });
+  CUR.actor=null; CUR.joker=false; CUR.buzz=false;
+  netView({view:"big",big:"عجلة الحظ",sub:"فريق "+G.names[G.wheelTeam]+" بيلف العجلة…",actor:null});
+  body('<div class="wres" id="wres">الفريق بيلف العجلة…</div>'+
+    '<div class="wheelbox"><div class="pin"></div><div class="wheel" id="wheel">'+labels+'</div><div class="hub">لف</div></div>'+
+    '<button class="btn gold" id="spin">لف العجلة</button>');
+  var wheel=$("wheel");
+  $("spin").onclick=function(){
+    this.disabled=true;
+    var n=CFG.wheelValues.length;
+    var pick=Math.floor(Math.random()*n);
+    var sector=360/n;
+    var target=360*4 - pick*sector;
+    wheel.style.transform="rotate("+target+"deg)";
+    setTimeout(function(){
+      var val=CFG.wheelValues[pick];
+      G.wheelVal=val; G.wheelLeft=CFG.wheelCount;
+      $("wres").innerHTML="العجلة وقفت على <b>"+val+"</b> نقطة";
+      netView({view:"big",big:"العجلة وقفت على "+val+" نقطة",sub:"فريق "+G.names[G.wheelTeam]+" · "+CFG.wheelCount+" أسئلة بـ "+val+" نقطة",actor:null});
+      setTimeout(function(){ wheelQuestions(); },700);
+    },3700);
+  };
+}
+function wheelQuestions(){
+  if(G.wheelLeft<=0){ return endWheelTeam(); }
+  var q=prep(draw(null));
+  tag("عجلة الحظ",G.wheelLeft+" سؤال متبقي");
+  askQuestion(q,{team:G.wheelTeam,value:G.wheelVal,joker:true,tag:"عجلة الحظ",
+      who:"<b>"+esc(G.names[G.wheelTeam])+"</b> · السؤال بـ "+G.wheelVal+" نقطة"},
+    function(ok,gain){
+      if(ok) add(G.wheelTeam,gain);
+      feedback(ok, ok?("+"+gain+" لـ "+G.names[G.wheelTeam]):"مفيش نقط",function(){ G.wheelLeft--; wheelQuestions(); });
+    });
+}
+function endWheelTeam(){
+  tag("عجلة الحظ","خلص دور الفريق");
+  body('<div class="big">'+esc(G.names[G.wheelTeam])+'</div>'+
+    '<div class="who" style="text-align:center">النتيجة دلوقتي: '+G.pts[0]+' - '+G.pts[1]+'</div>'+
+    '<button class="btn" id="wn">التالي</button>');
+  $("wn").onclick=function(){
+    if(G.wheelTeam===0){ G.wheelTeam=1; G.wheelLeft=0; spinScreen(); }
+    else { finish(); }
+  };
+}
+
+/* ================== تغذية راجعة ================== */
+function feedback(ok,txt,cb){
+  netView({view:"fb",fb:{ok:ok,txt:txt},actor:null});
+  tag(SEGS[G.seg].t,"");
+  body('<div class="fb '+(ok?"ok":"no")+'">'+(ok?"✔ ":"✘ ")+esc(txt)+'</div>'+
+    '<button class="btn" id="nx">التالي</button>');
+  $("nx").onclick=cb;
+}
+
+/* ================== التسلسل ================== */
+function nextStep(){
+  if(G.seg===1||G.seg===2||G.seg===3){ return askMain(); }
+  if(G.seg===4){ G.turn=0; return startPressure(); }
+  if(G.seg===5){ G.i=0; return askPenalty(); }
+  if(G.seg===6){ return startWheel(); }
+}
+
+/* ================== النهاية ================== */
+function finish(){
+  G.seg=SEGS.length-1; paint(); turnMark(-1);
+  var a=G.pts[0], b=G.pts[1];
+  var win = a===b ? -1 : (a>b?0:1);
+  var head = win<0 ? "تعادل!" : (esc(G.names[win])+" فاز");
+  var hist="";
+  G.hist.slice().reverse().forEach(function(h){
+    hist+='<div class="hist"><span>'+esc(h.t)+' · '+esc(G.names[h.team])+'</span><b>+'+h.n+'</b></div>';
+  });
+  $("game").classList.add("hidden");
+  $("end").classList.remove("hidden");
+  netView({view:"end",pts:G.pts,names:G.names,actor:null});
+  $("end").innerHTML='<div class="card"><div class="big">★ '+head+'</div>'+
+    '<div class="board" style="margin-top:10px"><div class="team"><div class="nm"><span>'+esc(G.names[0])+
+    '</span></div><div class="pt">'+a+' <small>نقطة</small></div></div>'+
+    '<div class="team"><div class="nm"><span>'+esc(G.names[1])+'</span></div><div class="pt">'+b+' <small>نقطة</small></div></div></div>'+
+    '<button class="btn" onclick="location.reload()">العب تاني</button></div>'+
+    '<div class="card soft"><h2>تفصيل النقط</h2>'+(hist||'<p class="note">مفيش نقط.</p>')+'</div>';
+}
+
+/* ================== أونلاين ================== */
+var SBURL="https://wpxoblesxjfbwlcwkmiy.supabase.co";
+var SBKEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndweG9ibGVzeGpmYndsY3drbWl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4OTE5NzgsImV4cCI6MjExMzQ2Nzk3OH0.DfM6ke-OtctK3pxYQS4Vd_2AryHv2jTBaY_nqOe6Aoo";
+var NET={on:false,code:"",ch:null,sb:null,v:0,peerName:"",peerHere:false,last:null,force:false,forcePeer:false,sentAt:0};
+var CUR={actor:null,qid:0,joker:false,answered:false,shownAt:0,buzz:false};
+
+function rndCode(){ var s=""; for(var i=0;i<5;i++) s+=Math.floor(Math.random()*10); return s; }
+function netView(o){
+  if(!NET.on||!NET.ch) return;
+  o.v=++NET.v; o.qid=CUR.qid;
+  o.pts=G?G.pts.slice():[0,0]; o.names=G?G.names.slice():["",""]; o.seg=G?G.seg:0;
+  if(o.view!=="tick"){ NET.last=o; }
+  NET.sentAt=Date.now();
+  try{ NET.ch.send({type:"broadcast",event:"state",payload:o}); }catch(e){}
+}
+function applyAnswer(i){
+  var sels=['[data-i="'+i+'"]','[data-s="'+i+'"]','[data-p="'+i+'"]'];
+  for(var k=0;k<sels.length;k++){
+    var b=document.querySelector("#body "+sels[k]);
+    if(b){
+      NET.forcePeer=true; b.click(); NET.forcePeer=false; return true;
+    }
+  }
+  return false;
+}
+function onHello(p){
+  var nm=String((p&&p.name)||"").trim().slice(0,18);
+  if(nm){ NET.peerName=nm; }
+  NET.peerHere=true;
+  if($("ostate")) $("ostate").innerHTML="اللاعب دخل: <b style='color:var(--mint)'>"+esc(NET.peerName||"?")+"</b>";
+  var ob=$("obegin"); if(ob&&!G) ob.disabled=false;
+  if(NET.last){ try{ NET.ch.send({type:"broadcast",event:"state",payload:NET.last}); }catch(e){} }
+}
+function onPeerAnswer(p){
+  if(!NET.on||!NET.last) return;
+  if(CUR.actor!==1) return;
+  if(p.qid!==CUR.qid) return;
+  if(CUR.answered) return;
+  CUR.answered=true;
+  if(!applyAnswer(Number(p.i))) CUR.answered=false;
+}
+function onPeerBuzz(){
+  if(!NET.on||!CUR.buzz) return;
+  CUR.buzz=false;
+  speedBuzz(1);
+}
+function onPeerJoker(){
+  if(!NET.on||CUR.actor!==1||!CUR.joker) return;
+  var b=$("jkbtn"); if(b&&!b.disabled) b.click();
+}
+async function startOnline(){
+  var btn=$("onbtn");
+  if(NET.on){ return; }
+  btn.disabled=true; btn.textContent="بنجهّز الغرفة…";
+  try{
+    if(!window.supabase) throw new Error("مكتبة الاتصال مش موجودة");
+    NET.sb=supabase.createClient(SBURL,SBKEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    var gs=await NET.sb.auth.getSession();
+    if(!(gs&&gs.data&&gs.data.session)){
+      var r=await NET.sb.auth.signInAnonymously(); if(r.error) throw r.error;
+    }
+    NET.code=rndCode();
+    NET.ch=NET.sb.channel("abaqera:"+NET.code,{config:{broadcast:{self:false},presence:{key:"host"}}});
+    NET.ch.on("broadcast",{event:"hello"},function(m){ onHello(m.payload); });
+    NET.ch.on("broadcast",{event:"answer"},function(m){ onPeerAnswer(m.payload); });
+    NET.ch.on("broadcast",{event:"buzz"},function(){ onPeerBuzz(); });
+    NET.ch.on("broadcast",{event:"joker"},function(){ onPeerJoker(); });
+    NET.ch.on("presence",{event:"sync"},function(){
+      var st=NET.ch.presenceState()||{},n=0;
+      for(var k in st){ if(k!=="host") n+=st[k].length; }
+      if(n===0&&NET.peerHere){ NET.peerHere=false; if($("ostate")) $("ostate").textContent="اللاعب خرج… استنى يرجع"; }
+    });
+    await new Promise(function(res,rej){
+      var done=false;
+      NET.ch.subscribe(function(s){
+        if(s==="SUBSCRIBED"&&!done){ done=true; res(); }
+        if((s==="CHANNEL_ERROR"||s==="TIMED_OUT")&&!done){ done=true; rej(new Error("الاتصال فشل")); }
+      });
+      setTimeout(function(){ if(!done){ done=true; rej(new Error("الاتصال خد وقت")); } },9000);
+    });
+    await NET.ch.track({role:"host",name:($("t1").value||CFG.teamA)});
+    NET.on=true;
+    $("onlinebox").classList.remove("hidden");
+    $("ocode").textContent=NET.code;
+    var base=location.origin+location.pathname.replace(/[^/]*$/,"");
+    $("olink").innerHTML="لينك اللاعب: <span style=\"color:var(--blue)\">"+esc(base+"player.html?r="+NET.code)+"</span>";
+    $("ostate").textContent="مستنيين اللاعب يدخل…";
+    btn.textContent="الغرفة جاهزة ✓";
+    setInterval(function(){
+      if(!NET.on||!NET.ch||!NET.last) return;
+      if(NET.last.qid!==CUR.qid) return;
+      if(Date.now()-NET.sentAt<1800) return;
+      try{ NET.ch.send({type:"broadcast",event:"state",payload:NET.last}); NET.sentAt=Date.now(); }catch(e){}
+    },2000);
+  }catch(e){
+    btn.disabled=false; btn.textContent="أونلاين: تليفونين بكود";
+    $("onlinebox").classList.remove("hidden");
+    $("ostate").innerHTML="<span style='color:var(--red)'>مش قادر أفتح الغرفة: "+esc(e&&e.message?e.message:"حاول تاني")+"</span>";
+  }
+}
+function beginOnline(){
+  if(!NET.on) return;
+  if(!NET.peerName){ return; }
+  $("t2").value=NET.peerName;
+  startGame();
+}
+/* منع الإجابة من الجهاز الغلط */
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(!t||!t.closest) return;
+  if(NET.forcePeer) return;
+  var buzz=t.closest("[data-buzz]");
+  if(buzz){
+    if(!NET.on) return;
+    if(buzz.getAttribute("data-buzz")==="0") return;
+    e.preventDefault(); e.stopPropagation(); return;
+  }
+  var b=t.closest(".opt,[data-s],[data-p]");
+  if(!b) return;
+  if(!NET.on) return;
+  if(CUR.actor===0){ CUR.answered=true; return; }
+  e.preventDefault(); e.stopPropagation();
+},true);
+</script>
+</body>
+</html>
