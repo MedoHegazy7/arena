@@ -2771,6 +2771,17 @@ function playerPhoto(nm, big) {
       spinEl.remove(); spinEl = null; clearTimeout(spinT);
     }
   }
+  ["pointerdown", "touchstart"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      try {
+        var el = e.target;
+        while (el && el !== document.body) {
+          if (el.id === "faTourGo2") { if (T && T.next) { goTo(T.next); } return; }
+          el = el.parentNode;
+        }
+      } catch (x) {}
+    }, true);
+  });
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest ? e.target.closest("#confirmRoom,#createRoom,#joinRoom") : null;
     if (t) spin(true);
@@ -5692,6 +5703,346 @@ function playerPhoto(nm, big) {
   window.__faBotTest = { bestQuestion: bestQuestion, narrow: narrow, attrs: attrs };
   setInterval(function () { try { entry(); drive(); } catch (e) {} }, 2000);
   setInterval(function () { try { botName(); } catch (e) {} }, 400);
+})();
+
+</script>
+<script>
+
+/* ===== بطولة الليلة — سلسلة غرف، النقط في arena_set مفتاح tour ===== */
+(function () {
+  if (window.__faTour) return; window.__faTour = 1;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var ANON = null;
+  try { var m = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/); ANON = m && m[1]; } catch (e) {}
+  var NAMES = { domino: "الدومينو", imposter: "الإمبوستر", friends: "مين يعرف صحابه أكتر", trivia: "تحدي المعلومات", whoami: "تحدي التخمين", mafia: "المافيا", quick: "أسرع إجابة", thirty: "تحدي التلاتين" };
+  var ORDER = ["whoami", "thirty", "friends", "trivia", "domino", "quick", "imposter", "mafia"];
+  var T = null, TKEY = "", DONE = "", NAVVING = false;
+
+  function tok() { try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; } }
+  function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+  function meName() { var A = (window.Arena && window.Arena.state) || {}; return (A.me && A.me.name) || "لاعب"; }
+  function isHost() { var A = (window.Arena && window.Arena.state) || {}; var r = A.room || {}; return !!(r.host_id && A.me && r.host_id === A.me.userId); }
+  function players() { var A = (window.Arena && window.Arena.state) || {}; return (A.players || []).filter(function (p) { return !p.left_at; }); }
+  function H() { var t = tok(); return { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json" }; }
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+
+  function readTour(id) {
+    return fetch(SUPA + "/rest/v1/arena_set?room_id=eq." + id + "&k=eq.tour&select=v", { headers: H() })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) { try { return (rows && rows[0] && rows[0].v) ? JSON.parse(rows[0].v) : null; } catch (e) { return null; } })
+      .catch(function () { return null; });
+  }
+  function writeTour(id, obj) {
+    return fetch(SUPA + "/rest/v1/arena_set?on_conflict=room_id,k", {
+      method: "POST", headers: Object.assign({}, H(), { Prefer: "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify([{ room_id: id, k: "tour", v: JSON.stringify(obj) }])
+    }).catch(function () {});
+  }
+  function createRoom(gameKey, code) {
+    return fetch(SUPA + "/rest/v1/rpc/create_room", { method: "POST", headers: H(), body: JSON.stringify({ p_code: code, p_name: meName(), p_game_key: gameKey, p_max_players: 8 }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { var row = Array.isArray(j) ? j[0] : j; return row && (row.code || null); })
+      .catch(function () { return null; });
+  }
+
+  function winnerName(r) {
+    var st = r.state || {};
+    var ps = players();
+    var w = st.res && (st.res.win || st.res.n);
+    if (w) { for (var i = 0; i < ps.length; i++) { var id = ps[i].playerId || ps[i].id; if (w === id || w === ps[i].name) return ps[i].name; } }
+    var best = null, bv = -1;
+    ["scores", "tot"].forEach(function (k) {
+      if (!st[k]) return;
+      for (var key in st[k]) { var v = Number(st[k][key]) || 0; if (v > bv) { bv = v; best = key; } }
+    });
+    if (best) { for (var j = 0; j < ps.length; j++) { var pid = ps[j].playerId || ps[j].id; if (pid === best) return ps[j].name; } }
+    return null;
+  }
+  function rank(pts) {
+    return Object.keys(pts || {}).map(function (n) { return { n: n, p: pts[n] }; }).sort(function (a, b) { return b.p - a.p; });
+  }
+
+  function startSheet() {
+    var old = document.getElementById("faTourSheet"); if (old) { old.remove(); return; }
+    var box = document.createElement("div");
+    box.id = "faTourSheet";
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483500;background:rgba(4,8,16,.96);color:#e8eef7;padding:18px 14px;overflow:auto";
+    var picked = ORDER.slice(0, 3);
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:19px">🏆 بطولة الليلة</b>' +
+      '<button id="faTourX" style="border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:10px;padding:8px 12px;font:inherit">إغلاق</button></div>' +
+      '<p style="font-size:12.5px;opacity:.75;margin:0 0 12px">اختار من ٣ لـ٥ ألعاب بالترتيب. النقط بتتجمع من كل لعبة في جدول واحد.</p>' +
+      '<div id="faTourGames">' + ORDER.map(function (k, i) {
+        var on = picked.indexOf(k) >= 0;
+        return '<button data-tg="' + k + '" style="display:block;width:100%;text-align:start;margin-bottom:8px;border:1px solid ' + (on ? "#f0b429" : "rgba(255,255,255,.2)") + ';background:' + (on ? "rgba(240,180,41,.18)" : "rgba(255,255,255,.04)") + ';color:inherit;border-radius:14px;padding:12px 14px;font:inherit;font-size:15.5px;font-weight:800">' + (on ? "✓ " : "") + (i + 1) + ". " + NAMES[k] + '</button>';
+      }).join("") + '</div>' +
+      '<button id="faTourGo" style="width:100%;margin-top:8px;border:0;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:900;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a">ابدأ البطولة</button>';
+    document.body.appendChild(box);
+    document.getElementById("faTourX").onclick = function () { box.remove(); };
+    Array.prototype.forEach.call(box.querySelectorAll("[data-tg]"), function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute("data-tg");
+        var i = picked.indexOf(k);
+        if (i >= 0) picked.splice(i, 1); else if (picked.length < 5) picked.push(k);
+        box.remove(); startSheetWith(picked);
+      };
+    });
+    document.getElementById("faTourGo").onclick = function () {
+      var r = room(); if (!r) return;
+      if (picked.length < 3) { alert("اختار ٣ ألعاب على الأقل"); return; }
+      var t = { games: picked, idx: 0, pts: {}, started: Date.now(), room: r.id };
+      writeTour(r.id, t).then(function () { box.remove(); T = t; bar(); });
+    };
+  }
+  function startSheetWith(picked) {
+    var old = document.getElementById("faTourSheet"); if (old) old.remove();
+    var box = document.createElement("div");
+    box.id = "faTourSheet";
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483500;background:rgba(4,8,16,.96);color:#e8eef7;padding:18px 14px;overflow:auto";
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:19px">🏆 بطولة الليلة</b>' +
+      '<button id="faTourX" style="border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:10px;padding:8px 12px;font:inherit">إغلاق</button></div>' +
+      '<p style="font-size:12.5px;opacity:.75;margin:0 0 12px">اختار من ٣ لـ٥ ألعاب بالترتيب. النقط بتتجمع من كل لعبة في جدول واحد.</p>' +
+      '<div id="faTourGames">' + ORDER.map(function (k, i) {
+        var on = picked.indexOf(k) >= 0;
+        return '<button data-tg="' + k + '" style="display:block;width:100%;text-align:start;margin-bottom:8px;border:1px solid ' + (on ? "#f0b429" : "rgba(255,255,255,.2)") + ';background:' + (on ? "rgba(240,180,41,.18)" : "rgba(255,255,255,.04)") + ';color:inherit;border-radius:14px;padding:12px 14px;font:inherit;font-size:15.5px;font-weight:800">' + (on ? "✓ " : "") + (i + 1) + ". " + NAMES[k] + '</button>';
+      }).join("") + '</div>' +
+      '<button id="faTourGo" style="width:100%;margin-top:8px;border:0;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:900;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a">ابدأ البطولة</button>';
+    document.body.appendChild(box);
+    document.getElementById("faTourX").onclick = function () { box.remove(); };
+    Array.prototype.forEach.call(box.querySelectorAll("[data-tg]"), function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute("data-tg");
+        var i = picked.indexOf(k);
+        if (i >= 0) picked.splice(i, 1); else if (picked.length < 5) picked.push(k);
+        box.remove(); startSheetWith(picked);
+      };
+    });
+    document.getElementById("faTourGo").onclick = function () {
+      var r = room(); if (!r) return;
+      if (picked.length < 3) { alert("اختار ٣ ألعاب على الأقل"); return; }
+      var t = { games: picked, idx: 0, pts: {}, started: Date.now(), room: r.id };
+      writeTour(r.id, t).then(function () { box.remove(); T = t; bar(); });
+    };
+  }
+
+  function bar() {
+    var el = document.getElementById("faTourBar");
+    if (!T) { if (el) el.remove(); return; }
+    if (!el) {
+      var host = document.getElementById("homeNote") || document.getElementById("games");
+      if (!host || !host.parentNode) return;
+      el = document.createElement("div");
+      el.id = "faTourBar";
+      el.style.cssText = "margin:0 0 10px;border:1px solid rgba(240,180,41,.5);background:rgba(240,180,41,.12);border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:800;color:#ffe6ad";
+      host.parentNode.insertBefore(el, host);
+    }
+    var g = T.games[T.idx] || "";
+    el.textContent = "🏆 بطولة الليلة · لعبة " + (T.idx + 1) + " من " + T.games.length + ": " + (NAMES[g] || g);
+  }
+
+  function startBtn() {
+    var r = room();
+    var b = document.getElementById("faTourBtn");
+    if (!r || r.status !== "lobby" || !isHost() || T) { if (b) b.remove(); return; }
+    if (b) return;
+    var host = document.getElementById("homeNote") || document.getElementById("games");
+    if (!host || !host.parentNode) return;
+    b = document.createElement("button");
+    b.id = "faTourBtn"; b.type = "button"; b.textContent = "🏆 بطولة الليلة";
+    b.style.cssText = "display:block;width:100%;margin:0 0 10px;border:1px solid rgba(240,180,41,.6);background:rgba(240,180,41,.12);color:#ffe6ad;border-radius:14px;padding:12px;font:inherit;font-size:15px;font-weight:800";
+    b.onclick = startSheet;
+    host.parentNode.insertBefore(b, host);
+  }
+
+  function overlay(html) {
+    var el = document.getElementById("faTourOv");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "faTourOv";
+      el.style.cssText = "position:fixed;inset:0;z-index:2147483600;background:rgba(4,8,16,.96);color:#e8eef7;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center";
+      document.body.appendChild(el);
+    }
+    el.innerHTML = '<div style="max-width:360px;width:100%">' + html + '</div>';
+    return el;
+  }
+
+  var TRANS = false, SHOWN = "", SHOWNF = "";
+  function myName() {
+    var n = "";
+    try { n = JSON.parse(localStorage.getItem("arena.name.v1") || '""') || ""; } catch (e) {}
+    if (!n) { try { n = meName() || ""; } catch (e) {} }
+    return String(n || "");
+  }
+  function rowsOf() {
+    var rk = rank(T && T.pts);
+    return rk.map(function (x, i) { return (i + 1) + ". " + esc(x.n) + " — " + x.p; }).join("<br>");
+  }
+  function bigBtn(id, label) {
+    return '<button id="' + id + '" style="display:block;width:100%;margin-top:14px;border:0;border-radius:16px;padding:16px;font:inherit;font-size:18px;font-weight:900;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a">' + label + '</button>';
+  }
+  /* المضيف بس: يحسب النقط ويعمل غرفة اللعبة الجاية ويكتب البطولة في الغرفتين */
+  function advance() {
+    var r = room(); if (!r || !T) return;
+    if (isHost() && r.status === "over" && !TRANS && DONE !== r.id && !T.next) {
+      TRANS = true; DONE = r.id;
+      var w = winnerName(r);
+      var pts = T.pts || {};
+      players().forEach(function (p) { var n = p.name || "لاعب"; pts[n] = (pts[n] || 0) + (n === w ? 3 : 1); });
+      T.pts = pts;
+      var nextIdx = T.idx + 1;
+      if (nextIdx >= T.games.length) { T.done = 1; writeTour(r.id, T); return; }
+      var nextGame = T.games[nextIdx];
+      var code = String(Math.floor(100000 + Math.random() * 899999));
+      overlay('<div style="font-size:17px;font-weight:900">بنجهز غرفة ' + esc(NAMES[nextGame] || nextGame) + '…</div>');
+      createRoom(nextGame, code).then(function (newCode) {
+        if (!newCode) {
+          overlay('<div style="font-size:17px;font-weight:900;margin-bottom:10px">مقدرتش أفتح الغرفة الجاية</div>' + bigBtn("faTourRetry", "جرّب تاني"));
+          var b = document.getElementById("faTourRetry"); if (b) b.onclick = function () { DONE = ""; TRANS = false; var o = document.getElementById("faTourOv"); if (o) o.remove(); advance(); };
+          return;
+        }
+        T.idx = nextIdx; T.next = newCode;
+        writeTour(r.id, T);
+        roomIdByCode(newCode).then(function (nid) {
+          if (!nid) return;
+          var t2 = JSON.parse(JSON.stringify(T));
+          t2.next = null; delete t2.done;
+          writeTour(nid, t2);
+        });
+      });
+      return;
+    }
+    if (T.done) { showFinal(); return; }
+    if (T.next && String(T.next) !== String(r.code) && (r.status === "over" || !isHost())) showTrans(r);
+  }
+  function roomIdByCode(code) {
+    return fetch(SUPA + "/rest/v1/rooms?code=eq." + encodeURIComponent(code) + "&select=id", { headers: H() })
+      .then(function (x) { return x.ok ? x.json() : null; })
+      .then(function (j) { return (Array.isArray(j) && j[0] && j[0].id) || null; })
+      .catch(function () { return null; });
+  }
+  function showTrans(r) {
+    var key = r.id + ":" + T.next;
+    if (SHOWN === key) return;
+    SHOWN = key;
+    var nextGame = T.games[T.idx] || "";
+    var n = 4;
+    overlay('<div style="font-size:13px;letter-spacing:1px;opacity:.7;margin-bottom:6px">خلصت ' + esc(NAMES[r.game_key] || "") + '</div>' +
+      '<div style="font-size:20px;font-weight:900;margin-bottom:12px">الترتيب دلوقتي</div>' +
+      '<div style="font-size:15px;line-height:2;margin-bottom:16px">' + (rowsOf() || "—") + '</div>' +
+      '<div style="font-size:17px;font-weight:900;color:#ffe6ad;margin-bottom:4px">الجاي: ' + esc(NAMES[nextGame] || nextGame) + '</div>' +
+      bigBtn("faTourGo2", "يلا 🚀") +
+      '<div id="faTourCd" style="font-size:12.5px;opacity:.8;margin-top:12px">بندخلكم الغرفة الجديدة لوحدنا… ' + n + '</div>' +
+      '<div style="font-size:12px;opacity:.55;margin-top:8px">كود الغرفة الجديدة: <b>' + esc(T.next) + '</b></div>');
+    var b = document.getElementById("faTourGo2");
+    if (b) b.onclick = function () { goTo(T.next); };
+    var cd = document.getElementById("faTourCd");
+    var iv = setInterval(function () {
+      n--;
+      if (cd) cd.textContent = "بندخلكم الغرفة الجديدة لوحدنا… " + Math.max(n, 0);
+      if (n <= 0) { clearInterval(iv); goTo(T.next); }
+    }, 1000);
+  }
+  function showFinal() {
+    if (SHOWNF) return;
+    SHOWNF = 1;
+    var rk = rank(T && T.pts);
+    overlay('<div style="font-size:26px;font-weight:900;margin-bottom:14px">🏆 خلصت البطولة</div>' +
+      '<div style="font-size:15px;line-height:2.1;margin-bottom:16px">' + (rowsOf() || "—") + '</div>' +
+      '<div style="font-size:19px;font-weight:900;color:#7cf0c5;margin-bottom:6px">الفايز: ' + esc(rk[0] ? rk[0].n : "—") + '</div>' +
+      bigBtn("faTourClose", "تمام"));
+    var b = document.getElementById("faTourClose");
+    if (b) b.onclick = function () {
+      var o = document.getElementById("faTourOv"); if (o) o.remove();
+      try { localStorage.removeItem("fa.tour.code"); localStorage.removeItem("fa.tour.join"); } catch (e) {}
+    };
+  }
+  var NAVVING = false;
+  var WATCH = null;
+  function goTo(code) {
+    if (!code) return;
+    var r0 = room();
+    if (r0 && String(r0.code) === String(code)) { var o0 = document.getElementById("faTourOv"); if (o0) o0.remove(); return; }
+    if (NAVVING) return; NAVVING = true;
+    var nm = "";
+    try { nm = myName() || "لاعب"; } catch (e) { nm = "لاعب"; }
+    try { localStorage.setItem("fa.tour.code", String(code)); } catch (e) {}
+    var done = false;
+    function fin(ok) {
+      if (done) return; done = true; NAVVING = false;
+      if (ok) {
+        if (WATCH) { clearInterval(WATCH); WATCH = null; }
+        var o = document.getElementById("faTourOv"); if (o) o.remove();
+        SHOWN = ""; TKEY = ""; T = null; TRANS = false; DONE = "";
+      } else { fallback(code); }
+    }
+    setTimeout(function () { fin(false); }, 6000);
+    try {
+      Promise.resolve(window.Arena && window.Arena.joinRoom({ name: nm, code: String(code) }))
+        .then(function (ok) { fin(!!ok); })
+        .catch(function () { fin(false); });
+    } catch (e) { fin(false); }
+  }
+  /* لو التبديل جوه الصفحة فشل: نعرض الكود وزرار واحد */
+  function fallback(code) {
+    overlay('<div style="font-size:16px;font-weight:900;margin-bottom:10px">مقدرتش أدخل الغرفة الجديدة لوحدي</div>' +
+      '<div style="font-size:14px;opacity:.85;margin-bottom:14px">كود الغرفة: <b>' + esc(code) + '</b></div>' +
+      bigBtn("faTourJoin", "ادخل الغرفة"));
+    var b = document.getElementById("faTourJoin");
+    if (b) b.onclick = function () { location.assign(location.pathname + "?code=" + code); };
+  }
+  /* تفويض الضغط: يشتغل حتى لو الأوفرلاي اتعاد رسمه */
+  ["pointerdown", "touchstart"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      try {
+        var el = e.target;
+        while (el && el !== document.body) {
+          if (el.id === "faTourGo2") { if (T && T.next) { goTo(T.next); } return; }
+          el = el.parentNode;
+        }
+      } catch (x) {}
+    }, true);
+  });
+  document.addEventListener("click", function (e) {
+    try {
+      var el = e.target;
+      while (el && el !== document.body) {
+        if (el.id === "faTourGo2") { if (T && T.next) { e.preventDefault(); goTo(T.next); } return; }
+        el = el.parentNode;
+      }
+    } catch (x) {}
+  }, true);
+  /* بعد الريفريش: زرار رجوع للبطولة */
+  function rejoinBtn() {
+    var c = "";
+    try { c = localStorage.getItem("fa.tour.code") || ""; } catch (e) {}
+    var el = document.getElementById("faTourRejoin");
+    if (!c || room()) { if (el) el.remove(); return; }
+    if (el) return;
+    el = document.createElement("button");
+    el.id = "faTourRejoin"; el.type = "button";
+    el.textContent = "🏆 كمّل البطولة (" + c + ")";
+    el.style.cssText = "position:fixed;inset-inline:12px;bottom:14px;z-index:2147483400;border:0;border-radius:16px;padding:15px;font:inherit;font-size:16px;font-weight:900;background:linear-gradient(135deg,#f0b429,#d18f0d);color:#1a1200;box-shadow:0 8px 24px rgba(0,0,0,.45)";
+    el.onclick = function () { goTo(c); };
+    document.body.appendChild(el);
+  }
+  function follow() {
+    var r = room();
+    if (!r) return;
+    if (T && T.next && String(T.next) !== String(r.code) && r.status === "over" && !isHost()) goTo(T.next);
+  }
+
+  var TICK = 0;
+  setInterval(function () {
+    try {
+      TICK++;
+      var r = room();
+      if (!r) { var b0 = document.getElementById("faTourBar"); if (b0) b0.remove(); return; }
+      if (TKEY !== r.id) { TKEY = r.id; T = null; }
+      if (TKEY === r.id && (T === null || (!isHost() && TICK % 2 === 0))) {
+        readTour(r.id).then(function (t) { if (t && t.games) { T = t; bar(); } });
+      }
+      bar(); startBtn(); advance(); follow(); rejoinBtn();
+    } catch (e) {}
+  }, 1200);
 })();
 
 </script>
