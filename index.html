@@ -5456,7 +5456,7 @@ function playerPhoto(nm, big) {
   try { var m = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/); ANON = m && m[1]; } catch (e) {}
   function tok() { try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; } }
   function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
-  function myId() { var A = (window.Arena && window.Arena.state) || {}; var m2 = A.me || {}; return m2.userId || m2.user_id || m2.id || ""; }
+  function myId() { var A = (window.Arena && window.Arena.state) || {}; var m2 = A.me || {}; return m2.playerId || m2.id || m2.userId || ""; }
   function call(a, d, as) {
     var body = { r: room().id, a: a, d: d || {} };
     if (as) body.d = Object.assign({}, body.d, { as: as });
@@ -5509,10 +5509,12 @@ function playerPhoto(nm, big) {
     try {
       if (window.__faGuessNew !== true) { hide(); return; }
       var r = room();
-      if (!r || r.game_key !== "whoami" || r.status !== "play") { hide(); return; }
+      if (!r || r.game_key !== "whoami" || r.status !== "play" || (r.state || {}).ph === "over") { hide(); return; }
       var st = r.state || {};
       var me = myId();
-      var isA = me && me === st.a, isB = me && me === st.b;
+      var A0 = (window.Arena && window.Arena.state) || {}; var mm = A0.me || {};
+      var ids = [mm.playerId, mm.id, mm.userId, mm.user_id].filter(Boolean).map(String);
+      var isA = ids.indexOf(String(st.a)) >= 0, isB = ids.indexOf(String(st.b)) >= 0;
       var hasNew = false;
       if (st.ph === "ask" && st.turn === "a" && isA) { askPanel(); hasNew = true; }
       else if (st.ph === "ans" && st.turn === "b" && isB) { ansPanel(); hasNew = true; }
@@ -5539,7 +5541,7 @@ function playerPhoto(nm, big) {
     return fetch(SUPA + "/rest/v1/rpc/arena_guess_act", { method: "POST", headers: H(), body: JSON.stringify(body) })
       .then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; });
   }
-  var POOL = null, POOLROOM = "", QI = 0, LASTQ = "", BUSY = 0, LIED = 0;
+  var POOL = null, POOLROOM = "", QI = 0, LASTQ = "", BUSY = 0, LIED = 0, QMAP = {};
   function pool() {
     var r = room(); if (!r) return Promise.resolve(null);
     if (POOL && POOLROOM === r.id) return Promise.resolve(POOL);
@@ -5627,9 +5629,12 @@ function playerPhoto(nm, big) {
       if (!all || !all.length) { BUSY = 0; return; }
       var answers = (st.log || []).filter(function (x) { return x && x.y !== null && x.y !== undefined; });
       var cand = all.slice();
-      /* تضييق باللي اتقال فعلاً — من غير أي قراءة لكارت المضيف */
+      /* تضييق باللي اتقال فعلاً — من غير أي قراءة لكارت المضيف.
+         السيرفر بيحفظ نص السؤال بس، فالبوت فاكر هو سأل إيه وبيستخدم الخريطة دي. */
       answers.forEach(function (a) {
-        if (a.key && a.val) cand = a.y ? narrow(cand, a.key, a.val) : cand.filter(function (c) { return String(c[a.key] || "") !== String(a.val); });
+        var m = QMAP[a.q];
+        if (!m) return;
+        cand = a.y ? narrow(cand, m.key, m.val) : cand.filter(function (c) { return String(c[m.key] || "") !== String(m.val); });
       });
       if (!cand.length) cand = all.slice();
       if (st.ph === "ask" && st.turn === "b") {
@@ -5637,7 +5642,8 @@ function playerPhoto(nm, big) {
         if (!q) { BUSY = 0; return; }
         if (q.q === LASTQ) { BUSY = 0; return; }
         LASTQ = q.q;
-        act("ask", { q: q.q, key: q.key, val: q.val }, "b").then(function () { BUSY = 0; });
+        QMAP[q.q] = { key: q.key, val: q.val };
+        act("ask", { q: q.q }, "b").then(function () { BUSY = 0; });
         return;
       }
       if (st.ph === "ans" && st.turn === "b") {
@@ -5659,8 +5665,33 @@ function playerPhoto(nm, big) {
       BUSY = 0;
     }).catch(function () { BUSY = 0; });
   }
+  /* السيت التاني في غرفة البوت مالوش صف لاعب، فالساعة بتطلع "—" — نكتبها "الكمبيوتر" */
+  function botName() {
+    var r = room(); var s2 = (r && r.state) || {};
+    if (!s2.bot) return;
+    var els = document.querySelectorAll("div,span,b,strong,p");
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (e.children.length) continue;
+      if ((e.textContent || "").trim() !== "—") continue;
+      var par = e.parentElement;
+      if (par && /\d+:\d\d/.test(par.innerText || "")) e.textContent = "الكمبيوتر";
+    }
+    /* في غرفة البوت التطبيق بيفتكر إن الخصم خرج ويطلع بانر "الجولة واقفة" — نخفيه */
+    var all = document.querySelectorAll("div,section");
+    for (var j = 0; j < all.length; j++) {
+      var el = all[j];
+      if (el.id === "roomView") continue;
+      if (!el.children.length) continue;
+      var txt = el.innerText || "";
+      if (txt.indexOf("الجولة واقفة") < 0 || txt.length > 220) continue;
+      var rc = el.getBoundingClientRect();
+      if (rc.height > 0 && rc.height < 320) el.style.display = "none";
+    }
+  }
   window.__faBotTest = { bestQuestion: bestQuestion, narrow: narrow, attrs: attrs };
   setInterval(function () { try { entry(); drive(); } catch (e) {} }, 2000);
+  setInterval(function () { try { botName(); } catch (e) {} }, 400);
 })();
 
 </script>
