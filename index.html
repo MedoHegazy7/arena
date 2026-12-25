@@ -6278,5 +6278,121 @@ function playerPhoto(nm, big) {
 })();
 
 </script>
+<script>
+/* ===== تحسينات تحدي التخمين: صور + كتابة ظاهرة + شريط أسئلة مختصر ===== */
+(function () {
+  if (window.__whoFix) return; window.__whoFix = 1;
+
+  var MAN = null, MANBYFILE = {};
+  function norm(s) { return String(s || '').toLowerCase().replace(/[_\-.()'’]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function loadMan() {
+    if (MAN) return Promise.resolve(MAN);
+    return fetch('img/manifest.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) {
+      MAN = j || {};
+      Object.keys(MAN).forEach(function (k) {
+        var f = MAN[k] && MAN[k].file;
+        if (f) { var n = norm(f.replace(/\.[a-z]+$/i, '')); MANBYFILE[n] = MAN[k].path; }
+      });
+      return MAN;
+    }).catch(function () { MAN = {}; return MAN; });
+  }
+  function nameFromSrc(src) {
+    var m = String(src || '').match(/players\/([^\/?]+)\.(jpg|jpeg|png|webp)$/i);
+    return m ? norm(m[1].replace(/-/g, ' ')) : '';
+  }
+  function placeholder(img, label) {
+    var d = document.createElement('div');
+    var initial = (label || '?').trim().charAt(0).toUpperCase() || '?';
+    d.style.cssText = 'width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;background:linear-gradient(135deg,#16324a,#0d1a26);border:2px solid rgba(124,240,197,.35);color:#9ff0cd;font-weight:900;font-size:34px';
+    d.textContent = initial;
+    if (img.parentNode) img.parentNode.replaceChild(d, img);
+  }
+  function fixImg(img) {
+    if (!img || img.__fx || !MAN) return; img.__fx = 1;
+    var src = img.getAttribute('src') || '';
+    if (!/players\//.test(src)) return;
+    var label = (img.closest('.nm') ? img.closest('.nm').textContent : '') || '';
+    var n = nameFromSrc(src);
+    var byName = null;
+    Object.keys(MANBYFILE).forEach(function (k) { if (!byName && n && (k.indexOf(n) >= 0 || n.indexOf(k) >= 0)) byName = MANBYFILE[k]; });
+    var candidates = [src];
+    if (byName && ('img/' + byName) !== src) candidates.push('img/' + byName);
+    var i = 0;
+    function tryNext() {
+      if (i >= candidates.length) { placeholder(img, label); return; }
+      img.src = candidates[i++];
+    }
+    img.onerror = tryNext;
+    img.onload = function () { img.style.background = '#0d1a26'; };
+    tryNext();
+  }
+  var GEN = [
+    ['هل اعتزل اللعب؟', 'اعتزل'], ['هل لسه بيلعب؟', 'لسه بيلعب'], ['هل لعب لمنتخب بلده؟', 'المنتخب'],
+    ['هل كسب كأس العالم؟', 'كأس العالم'], ['هل لعب في كأس العالم؟', 'المونديال'], ['هل لعب في أوروبا؟', 'أوروبا'],
+    ['هل هو من أفريقيا؟', 'أفريقيا']
+  ];
+  function ensureGeneral(card) {
+    var tabs = card.querySelector('.gc-tabs');
+    var bank = card.querySelector('.gc-qbank');
+    if (!tabs || !bank) return;
+    if (!card.querySelector('.gc-qbank[data-sec="gen"]')) {
+      var t = document.createElement('button');
+      t.className = 'gc-tab'; t.setAttribute('data-tab', 'gen'); t.textContent = 'عام';
+      tabs.appendChild(t);
+      var sec = document.createElement('div');
+      sec.className = 'gc-qbank'; sec.setAttribute('data-sec', 'gen');
+      sec.style.display = 'none';
+      GEN.forEach(function (g) {
+        var b = document.createElement('button');
+        b.className = 'dom-mini'; b.setAttribute('data-g', 'ask'); b.setAttribute('data-q', g[0]);
+        b.textContent = g[0];
+        sec.appendChild(b);
+      });
+      bank.parentNode.insertBefore(sec, bank.nextSibling);
+      t.addEventListener('click', function () {
+        Array.prototype.forEach.call(card.querySelectorAll('.gc-tab'), function (x) { x.classList.toggle('on', x === t); });
+        Array.prototype.forEach.call(card.querySelectorAll('.gc-qbank'), function (s) { s.style.display = (s.getAttribute('data-sec') === 'gen') ? 'flex' : 'none'; });
+      });
+    }
+  }
+  function compact(bank) {
+    bank.style.cssText += ';display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:8px;max-height:56px;padding:2px 0 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none';
+    Array.prototype.forEach.call(bank.children, function (b) { b.style.flex = '0 0 auto'; b.style.margin = '0'; });
+  }
+  function liftInput(card) {
+    var inp = card.querySelector('#gc-in-q'); if (!inp) return;
+    var send = card.querySelector('[data-g="ask"][data-q="@in"]');
+    if (card.querySelector('#gc-in-row')) return;
+    var row = document.createElement('div');
+    row.id = 'gc-in-row';
+    row.style.cssText = 'display:flex;gap:8px;align-items:center;margin:0 0 8px';
+    inp.style.cssText += ';flex:1;min-width:0;margin:0';
+    if (send) { send.style.cssText += ';margin:0;flex:0 0 auto'; row.appendChild(inp); row.appendChild(send); }
+    else row.appendChild(inp);
+    card.insertBefore(row, card.firstChild.nextSibling || card.firstChild);
+  }
+  function run() {
+    var rv = document.getElementById('roomView'); if (!rv || !MAN) return;
+    Array.prototype.forEach.call(rv.querySelectorAll('img'), fixImg);
+    var card = Array.prototype.slice.call(rv.querySelectorAll('.gv-card')).filter(function (c) { return c.querySelector('#gc-in-q') || c.querySelector('.gc-qbank'); })[0];
+    if (!card) return;
+    ensureGeneral(card);
+    liftInput(card);
+    Array.prototype.forEach.call(card.querySelectorAll('.gc-qbank'), compact);
+    var tabs = card.querySelector('.gc-tabs');
+    if (tabs) { tabs.style.cssText += ';display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;margin-bottom:6px'; Array.prototype.forEach.call(tabs.children, function (t) { t.style.flex = '0 0 auto'; }); }
+    card.style.cssText += ';padding:10px;border-radius:14px';
+  }
+  loadMan().then(function () { run(); });
+  var t = null;
+  function kick() { clearTimeout(t); t = setTimeout(run, 60); }
+  document.addEventListener('DOMContentLoaded', function () {
+    var rv = document.getElementById('roomView');
+    if (rv) new MutationObserver(kick).observe(rv, { childList: true, subtree: true });
+    setInterval(run, 900);
+  });
+})();
+
+</script>
 </body>
 </html>
