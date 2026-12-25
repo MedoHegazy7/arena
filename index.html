@@ -5303,5 +5303,97 @@ function playerPhoto(nm, big) {
 })();
 
 </script>
+<script>
+/* ===== زرار الرجوع: يرجع خطوة جوه اللعبة بدل ما يطلع منها ===== */
+(function () {
+  if (window.__faBack) return; window.__faBack = 1;
+  var GUARD = 0, SELF = 0, LAST = -1;
+  function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+  function shown(id) {
+    var v = document.getElementById(id); if (!v) return false;
+    try { var cs = getComputedStyle(v); if (cs.display === "none" || cs.visibility === "hidden") return false; } catch (e) {}
+    var r = v.getBoundingClientRect();
+    return r.height > 100 && r.width > 100;
+  }
+  function overlays() {
+    var out = [], els = document.querySelectorAll("div,section,dialog,aside"), W = window.innerWidth, H = window.innerHeight;
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (e.id === "faBackPill" || e.id === "roomView" || e.id === "localView" || e.id === "toast" || e.id === "faNetBar" || e.id === "faBackCss") continue;
+      if (e.querySelector && e.querySelector("#roomView")) continue;
+      var cs; try { cs = getComputedStyle(e); } catch (x) { continue; }
+      if (cs.position !== "fixed" && cs.position !== "absolute") continue;
+      if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
+      var r = e.getBoundingClientRect();
+      if (r.width < W * 0.55 || r.height < H * 0.4) continue;
+      var z = parseInt(cs.zIndex || "0", 10) || 0;
+      if (z < 900) continue;
+      out.push(e);
+    }
+    var d = document.getElementById("roomDialog");
+    if (d && d.open) out.push(d);
+    return out;
+  }
+  function depth() { return (shown("roomView") ? 1 : 0) + (shown("localView") ? 1 : 0) + overlays().length; }
+  var ROOM_HIDDEN = 0;
+  function hideRoom(on) {
+    var rv = document.getElementById("roomView"); if (!rv) return;
+    ROOM_HIDDEN = on ? 1 : 0;
+    if (on) rv.classList.add("faHidden"); else rv.classList.remove("faHidden");
+  }
+  function ensureCss() {
+    if (document.getElementById("faBackCss")) return;
+    var st = document.createElement("style"); st.id = "faBackCss";
+    st.textContent = "#roomView.faHidden,#localView.faHidden{display:none !important}" +
+      "body.faPillOn{padding-bottom:104px !important}" +
+      "body.faPillOn .wrap,body.faPillOn #root{padding-bottom:104px !important}";
+    document.head.appendChild(st);
+  }
+  function closeOne() {
+    var ov = overlays();
+    if (ov.length) {
+      var top = ov[ov.length - 1];
+      var btn = top.querySelector('button.close, [aria-label="إغلاق"], [data-close]');
+      if (!btn) {
+        var bs = top.querySelectorAll("button");
+        for (var i = 0; i < bs.length; i++) { var t = (bs[i].textContent || "").trim(); if (t === "×" || t === "✕" || /إغلاق/.test(t)) { btn = bs[i]; break; } }
+      }
+      if (btn) { try { btn.click(); } catch (e) {} } else { top.style.display = "none"; }
+      return true;
+    }
+    if (shown("roomView")) { ensureCss(); hideRoom(1); return true; }
+    if (shown("localView")) { ensureCss(); var lv = document.getElementById("localView"); if (lv) lv.classList.add("faHidden"); return true; }
+    return false;
+  }
+  function pill() {
+    var old = document.getElementById("faBackPill");
+    var show = !!room() && (ROOM_HIDDEN || !shown("roomView"));
+    if (!show) { if (old) old.remove(); document.body.classList.remove("faPillOn"); return; }
+    ensureCss(); document.body.classList.add("faPillOn");
+    if (old) return;
+    var b = document.createElement("button");
+    b.id = "faBackPill"; b.type = "button"; b.textContent = "↩️ ارجع للغرفة";
+    b.style.cssText = "position:fixed;inset-inline:12px;bottom:14px;z-index:2147483400;border:0;border-radius:16px;padding:14px;font:inherit;font-size:15.5px;font-weight:900;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a;box-shadow:0 8px 24px rgba(0,0,0,.4)";
+    b.onclick = function () { if (ROOM_HIDDEN) { hideRoom(0); b.remove(); } else { var c = (room() || {}).code; if (c) location.href = location.pathname + "?code=" + c; } };
+    document.body.appendChild(b);
+  }
+  window.addEventListener("popstate", function () {
+    if (SELF > 0) { SELF--; LAST = depth(); return; }
+    if (closeOne()) { GUARD = Math.max(0, GUARD - 1); LAST = depth(); }
+  });
+  setInterval(function () {
+    try {
+      var d = depth();
+      if (LAST < 0) { LAST = d; return; }
+      if (d > LAST) { for (var i = LAST; i < d; i++) { history.pushState({ fa: i + 1 }, ""); GUARD++; } }
+      else if (d < LAST) { var k = LAST - d; for (var j = 0; j < k; j++) { if (GUARD > 0) GUARD--; } }
+      LAST = d;
+      pill();
+    } catch (e) {}
+  }, 400);
+  try { history.replaceState({ fa: 0 }, ""); } catch (e) {}
+})();
+
+</script>
 </body>
 </html>
