@@ -4590,5 +4590,130 @@ function playerPhoto(nm, big) {
   setTimeout(hide, 1200);
 })();
 </script>
+
+<script>
+/* ===== room chat (stored in arena_set under key "chat", max 50 messages) ===== */
+(function () {
+  if (window.__faChat) return; window.__faChat = 1;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var ANON = null;
+  try { var m = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/); ANON = m && m[1]; } catch (e) {}
+  if (!ANON) { try { ANON = (window.ANON || ""); } catch (e) {} }
+  var QUICK = ["هاهاها", "برافو 👏", "استنى شوية", "يلا بينا", "صح ✅", "غلط ❌", "وريني", "مش فاهم"];
+  var MSGS = [], LAST = "", POLL = 0, ROOM = "";
+
+  function tok() {
+    try {
+      var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token"));
+      return o && (o.access_token || (o.currentSession && o.currentSession.access_token));
+    } catch (e) { return null; }
+  }
+  function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+  function meName() { var A = (window.Arena && window.Arena.state) || {}; return (A.me && A.me.name) || "لاعب"; }
+  function H() { var t = tok(); return { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json" }; }
+
+  function readChat(id) {
+    return fetch(SUPA + "/rest/v1/arena_set?room_id=eq." + id + "&k=eq.chat&select=v", { headers: H() })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) { return (rows && rows[0] && rows[0].v) ? JSON.parse(rows[0].v) : []; })
+      .catch(function () { return null; });
+  }
+  function writeChat(id, arr) {
+    return fetch(SUPA + "/rest/v1/arena_set?on_conflict=room_id,k", {
+      method: "POST",
+      headers: Object.assign({}, H(), { Prefer: "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify([{ room_id: id, k: "chat", v: JSON.stringify(arr.slice(-50)) }])
+    }).catch(function () {});
+  }
+  function send(txt) {
+    var r = room(); if (!r || !txt) return;
+    readChat(r.id).then(function (cur) {
+      var arr = Array.isArray(cur) ? cur : [];
+      arr.push({ n: meName(), t: String(txt).slice(0, 140), ts: Date.now() });
+      writeChat(r.id, arr).then(function () { refresh(true); });
+    });
+  }
+
+  function ensureBar() {
+    var r = room();
+    if (!r) { var old = document.getElementById("faChat"); if (old) old.remove(); ROOM = ""; return null; }
+    var bar = document.getElementById("faChat");
+    if (!bar) {
+      var body = document.getElementById("gvBody");
+      if (!body || !body.parentNode) return null;
+      bar = document.createElement("div");
+      bar.id = "faChat";
+      bar.style.cssText = "margin:6px 0 8px;border:1px solid rgba(255,255,255,.14);background:rgba(12,22,34,.72);border-radius:14px;padding:7px 10px;display:flex;align-items:center;gap:8px;font:inherit";
+      bar.innerHTML = '<button id="faChatOpen" style="flex:0 0 auto;border:0;background:rgba(124,240,197,.16);color:#eafff6;border-radius:10px;padding:8px 10px;font:inherit;font-size:15px">💬</button>' +
+        '<div id="faChatLast" style="flex:1;min-width:0;font-size:13px;line-height:1.35;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">الشات…</div>';
+      body.parentNode.insertBefore(bar, body);
+      document.getElementById("faChatOpen").onclick = openSheet;
+    }
+    return bar;
+  }
+
+  function render() {
+    var el = document.getElementById("faChatLast");
+    if (!el) return;
+    var last = MSGS.slice(-2);
+    if (!last.length) { el.textContent = "مفيش رسايل — دوس 💬"; return; }
+    el.innerHTML = last.map(function (m) {
+      return '<b style="color:#7cf0c5">' + esc(m.n) + ":</b> " + esc(m.t);
+    }).join(' <span style="opacity:.35">·</span> ');
+  }
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+
+  function openSheet() {
+    var old = document.getElementById("faChatSheet");
+    if (old) { old.remove(); return; }
+    var box = document.createElement("div");
+    box.id = "faChatSheet";
+    box.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:2147483400;background:#0d1826;border-top:1px solid rgba(255,255,255,.16);border-radius:18px 18px 0 0;padding:12px 12px 16px;color:#e8eef7;box-shadow:0 -8px 24px rgba(0,0,0,.5)";
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:15px">شات الغرفة</b><button id="faChatX" style="border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:10px;padding:6px 10px;font:inherit">إغلاق</button></div>' +
+      '<div id="faChatList" style="max-height:34vh;overflow:auto;font-size:13.5px;line-height:1.6;margin-bottom:8px"></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' +
+      QUICK.map(function (q, i) { return '<button data-qk="' + i + '" style="border:1px solid rgba(124,240,197,.35);background:rgba(124,240,197,.12);color:#eafff6;border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px">' + esc(q) + "</button>"; }).join("") +
+      '</div><div style="display:flex;gap:8px"><input id="faChatIn" maxlength="140" placeholder="اكتب رسالة…" style="flex:1;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;border-radius:12px;padding:11px;font:inherit;font-size:15px"><button id="faChatSend" style="border:0;border-radius:12px;padding:11px 16px;font:inherit;font-size:15px;font-weight:800;background:#37d39b;color:#04231a">ابعت</button></div>';
+    document.body.appendChild(box);
+    document.getElementById("faChatX").onclick = function () { box.remove(); };
+    document.getElementById("faChatSend").onclick = function () {
+      var i = document.getElementById("faChatIn"); var v = i ? i.value.trim() : "";
+      if (v) { send(v); if (i) i.value = ""; }
+    };
+    Array.prototype.forEach.call(box.querySelectorAll("[data-qk]"), function (b) {
+      b.onclick = function () { send(QUICK[Number(b.getAttribute("data-qk"))]); };
+    });
+    paintList();
+  }
+  function paintList() {
+    var l = document.getElementById("faChatList");
+    if (!l) return;
+    l.innerHTML = MSGS.length ? MSGS.map(function (m) {
+      return '<div style="padding:2px 0"><b style="color:#7cf0c5">' + esc(m.n) + ":</b> " + esc(m.t) + "</div>";
+    }).join("") : '<div style="opacity:.6">مفيش رسايل لسه.</div>';
+    l.scrollTop = l.scrollHeight;
+  }
+
+  function refresh(force) {
+    var r = room(); if (!r || !tok()) return;
+    if (ROOM !== r.id) { ROOM = r.id; MSGS = []; LAST = ""; }
+    readChat(r.id).then(function (arr) {
+      if (arr === null) return;
+      var key = JSON.stringify(arr);
+      if (!force && key === LAST) return;
+      LAST = key; MSGS = arr; render(); paintList();
+    });
+  }
+
+  setInterval(function () {
+    try {
+      var bar = ensureBar();
+      if (!bar) return;
+      var now = Date.now();
+      if (now - POLL > 2500) { POLL = now; refresh(false); }
+    } catch (e) {}
+  }, 700);
+})();
+</script>
 </body>
 </html>
