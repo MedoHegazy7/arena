@@ -4715,5 +4715,186 @@ function playerPhoto(nm, big) {
   }, 700);
 })();
 </script>
+
+<script>
+/* ===== leaderboard + badges (stored in arena_set global key leader:global) ===== */
+(function () {
+  if (window.__faLB) return; window.__faLB = 1;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var ANON = null;
+  try { var m = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/); ANON = m && m[1]; } catch (e) {}
+  var GID = "00000000-0000-0000-0000-000000000000", KEY = "leader:global";
+
+  function tok() {
+    try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; }
+  }
+  function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+  function players() { var A = (window.Arena && window.Arena.state) || {}; return (A.players || []).filter(function (p) { return !p.left_at; }); }
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+
+  function readLB() {
+    var t = tok(); if (!t) return Promise.resolve([]);
+    return fetch(SUPA + "/rest/v1/arena_set?room_id=eq." + GID + "&k=eq." + encodeURIComponent(KEY) + "&select=v", { headers: { apikey: ANON, Authorization: "Bearer " + t } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) { try { return rows && rows[0] && rows[0].v ? JSON.parse(rows[0].v) : []; } catch (e) { return []; } })
+      .catch(function () { return []; });
+  }
+  function writeLB(arr) {
+    var t = tok(); if (!t) return Promise.resolve();
+    return fetch(SUPA + "/rest/v1/arena_set?on_conflict=room_id,k", {
+      method: "POST",
+      headers: { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify([{ room_id: GID, k: KEY, v: JSON.stringify(arr.slice(-600)) }])
+    }).catch(function () {});
+  }
+
+  function winnerOf(r) {
+    var st = r.state || {};
+    if (st.res && st.res.win) return st.res.win;
+    if (st.res && st.res.n) return st.res.n;
+    if (st.scores) {
+      var best = null, bv = -1;
+      for (var k in st.scores) { var v = Number(st.scores[k]) || 0; if (v > bv) { bv = v; best = k; } }
+      if (best) return best;
+    }
+    if (st.tot) {
+      var b2 = null, bv2 = -1;
+      for (var k2 in st.tot) { var v2 = Number(st.tot[k2]) || 0; if (v2 > bv2) { bv2 = v2; b2 = k2; } }
+      if (b2) return b2;
+    }
+    return null;
+  }
+
+  function record() {
+    var r = room(); if (!r || r.status !== "over") return;
+    var A0 = (window.Arena && window.Arena.state) || {};
+    if (!(r.host_id && A0.me && r.host_id === A0.me.userId)) return; /* المضيف بس اللي بيسجل */
+    var flagKey = "fa.lb." + r.id + "." + (r.round || 0);
+    try { if (localStorage.getItem(flagKey)) return; } catch (e) {}
+    var ps = players(); if (!ps.length) return;
+    var win = winnerOf(r);
+    try { localStorage.setItem(flagKey, "1"); } catch (e) {}
+    readLB().then(function (arr) {
+      arr = Array.isArray(arr) ? arr : [];
+      var now = Date.now();
+      ps.forEach(function (p) {
+        var id = p.playerId || p.id;
+        var isWin = win && (win === id || win === p.name || win === p.user_id);
+        arr.push({ n: p.name || "لاعب", p: isWin ? 3 : 1, w: isWin ? 1 : 0, ts: now, g: r.game_key || "" });
+      });
+      writeLB(arr);
+    });
+  }
+  setInterval(function () { try { record(); } catch (e) {} }, 3000);
+
+  function agg(arr) {
+    var by = {};
+    (arr || []).forEach(function (e) {
+      if (!e || !e.n) return;
+      var k = String(e.n);
+      by[k] = by[k] || { n: k, p: 0, w: 0, g: 0, day: 0, week: 0 };
+      by[k].p += Number(e.p) || 0;
+      by[k].w += Number(e.w) || 0;
+      by[k].g += 1;
+      var t = Number(e.ts) || 0;
+      var d0 = new Date(); d0.setHours(0, 0, 0, 0);
+      if (t >= d0.getTime()) by[k].day += Number(e.p) || 0;
+      if (t >= Date.now() - 7 * 864e5) by[k].week += Number(e.p) || 0;
+    });
+    return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.p - a.p; });
+  }
+
+  function panel() {
+    var old = document.getElementById("faLBBox");
+    if (old) { old.remove(); return; }
+    var box = document.createElement("div");
+    box.id = "faLBBox";
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#0b1220;color:#e8eef7;padding:18px 14px 40px";
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:19px">🏆 المتصدرين</b>' +
+      '<button id="faLBX" style="border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:10px;padding:8px 12px;font:inherit">إغلاق</button></div>' +
+      '<p style="font-size:12px;opacity:.7;margin:0 0 12px">النقط بتتسجل في نهاية كل ماتش: الكسبان ٣ نقط واللي معاه نقطة. الشارات لصاحب أعلى نقط النهاردة والأسبوع ده.</p>' +
+      '<div id="faLBList" style="font-size:15px">بيتحمّل…</div>';
+    document.body.appendChild(box);
+    document.getElementById("faLBX").onclick = function () { box.remove(); };
+    readLB().then(function (arr) {
+      var rows = agg(arr);
+      var el = document.getElementById("faLBList");
+      if (!el) return;
+      if (!rows.length) { el.innerHTML = '<p style="opacity:.7">لسه مفيش ماتشات مسجلة.</p>'; return; }
+      var dayTop = rows.slice().sort(function (a, b) { return b.day - a.day; })[0];
+      var weekTop = rows.slice().sort(function (a, b) { return b.week - a.week; })[0];
+      el.innerHTML = rows.map(function (r, i) {
+        var badges = "";
+        if (dayTop && r.n === dayTop.n && dayTop.day > 0) badges += '<span style="font-size:11px;font-weight:800;color:#1b1200;background:#f0b429;border-radius:999px;padding:2px 8px;margin-inline-start:6px">👑 متصدر اليوم</span>';
+        if (weekTop && r.n === weekTop.n && weekTop.week > 0) badges += '<span style="font-size:11px;font-weight:800;color:#04231a;background:#7cf0c5;border-radius:999px;padding:2px 8px;margin-inline-start:6px">🏅 متصدر الأسبوع</span>';
+        return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)">' +
+          '<span style="width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;background:rgba(255,255,255,.08)">' + (i + 1) + '</span>' +
+          '<div style="flex:1"><div style="font-weight:800">' + esc(r.n) + badges + '</div>' +
+          '<div style="font-size:11.5px;opacity:.65">' + r.w + ' فوز · ' + r.g + ' ماتش</div></div>' +
+          '<b style="font-size:17px;color:#7cf0c5">' + r.p + '</b></div>';
+      }).join("");
+    });
+  }
+
+  function button() {
+    if (document.getElementById("faLBBtn")) return;
+    var host = document.getElementById("homeNote") || document.getElementById("games");
+    if (!host || !host.parentNode) return;
+    var b = document.createElement("button");
+    b.id = "faLBBtn"; b.type = "button"; b.textContent = "🏆 المتصدرين";
+    b.style.cssText = "display:block;width:100%;margin:0 0 12px;border:1px solid rgba(124,240,197,.55);background:rgba(124,240,197,.12);color:#eafff6;border-radius:14px;padding:13px;font:inherit;font-size:16px;font-weight:800";
+    b.onclick = panel;
+    host.parentNode.insertBefore(b, host);
+  }
+  setInterval(function () { try { button(); } catch (e) {} }, 1200);
+})();
+</script>
+
+<script>
+/* ===== "العب تاني" — نفس الغرفة ونفس الشلة ===== */
+(function () {
+  if (window.__faAgain) return; window.__faAgain = 1;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var ANON = null;
+  try { var m = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/); ANON = m && m[1]; } catch (e) {}
+  function tok() { try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; } }
+  function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+  function isHost() { var A = (window.Arena && window.Arena.state) || {}; var r = A.room || {}; return !!(r.host_id && A.me && r.host_id === A.me.userId); }
+
+  function call(fn, body) {
+    var t = tok(); if (!t) return Promise.resolve(false);
+    return fetch(SUPA + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+  function restart(r) {
+    var gk = r.game_key, rid = r.id;
+    if (gk === "whoami") return call("arena_guess_act", { r: rid, a: "start", d: { secs: (Number(window.__faGuessMins) || 5) * 60 } });
+    if (gk === "thirty") return call("arena_thirty_act", { r: rid, a: "start", d: {} });
+    if (gk === "trivia") return call("arena_triv_act", { r: rid, a: "start", d: {} });
+    return call("arena_act", { p_room_id: rid, p_action: "start", p_data: {} });
+  }
+
+  function tick() {
+    var r = room();
+    var btn = document.getElementById("faAgainBtn");
+    if (!r || r.status !== "over" || !isHost()) { if (btn) btn.remove(); return; }
+    if (btn) return;
+    var wrap = document.getElementById("gvBody");
+    if (!wrap || !wrap.parentNode) return;
+    var b = document.createElement("button");
+    b.id = "faAgainBtn"; b.type = "button"; b.textContent = "🔁 العب تاني — نفس الغرفة والشلة";
+    b.style.cssText = "display:block;width:100%;margin:10px 0 4px;border:0;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:800;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a";
+    b.onclick = function () {
+      b.disabled = true; b.textContent = "بنبدأ من جديد…";
+      restart(r).then(function (ok) {
+        if (!ok) { b.disabled = false; b.textContent = "🔁 العب تاني — نفس الغرفة والشلة"; }
+        else { setTimeout(function () { try { window.Arena && window.Arena.sync && window.Arena.sync(); } catch (e) {} }, 600); }
+      });
+    };
+    wrap.parentNode.insertBefore(b, wrap);
+  }
+  setInterval(function () { try { tick(); } catch (e) {} }, 1000);
+})();
+</script>
 </body>
 </html>
