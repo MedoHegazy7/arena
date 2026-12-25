@@ -6823,5 +6823,32 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
 })();
 
 </script>
+
+<script>
+/* card watchdog: if the server says you hold tiles and none are on screen, rebuild the view */
+(function () {
+  if (window.__faCardWatch) return;
+  window.__faCardWatch = 1;
+  function tick() {
+    try {
+      var A = window.__arena;
+      if (!A || !A.room || !A.me || A.room.game_key !== "domino") return;
+      var cnt = (A.room.state || {}).cnt || {};
+      var n = cnt[A.me.id];
+      if (n === undefined || Number(n) <= 0) return;
+      if (document.querySelectorAll("#gvBody .dom-hand .dom-t").length > 0) return;
+      if (Date.now() - (window.__faCardAt || 0) < 2200) return;
+      window.__faCardAt = Date.now();
+      window.__faCardTries = (window.__faCardTries || 0) + 1;
+      if (!window.Games || !window.Games.paint) return;
+      if (window.Games.reset) window.Games.reset();
+      window.Games.paint(A.room, A.players || [], A.me, A.host);
+    } catch (e) {}
+  }
+  setInterval(tick, 1200);
+  window.addEventListener("arena:ready", function () { setTimeout(tick, 800); });
+})();
+
+</script>
 </body>
 </html>
