@@ -696,7 +696,7 @@ if(t.status==="over"){let m=Ue().slice().sort((a,b)=>b.score-a.score);return{tag
 if(found.length){let idx=Number(found[0]);return{tag:tag,body:L(oe(q.p||"\u2014")+lt(opts,"none",null,idx)+B("\u0627\u0644\u0625\u062C\u0627\u0628\u0629: "+(opts[idx]||"\u2014")))+G(scores),foot:g.host?J("\u0627\u0644\u0633\u0624\u0627\u0644 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647","next"):B("\u0627\u0644\u0645\u0636\u064A\u0641 \u0647\u064A\u062C\u064A\u0628 \u0627\u0644\u0633\u0624\u0627\u0644 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647.")}}
 if(st.step==="answer"){if(st.turn===me)return{tag:tag,body:L(oe(q.p||"\u2014")+lt(opts,"answer",null,null))+G(scores),foot:B("\u062F\u0642\u0651\u064A\u062A \u0627\u0644\u0623\u0648\u0644 \u2014 \u0627\u062E\u062A\u0627\u0631 \u0625\u062C\u0627\u0628\u062A\u0643 \u0628\u0633\u0631\u0639\u0629")};return{tag:tag,body:L(oe(q.p||"\u2014")+lt(opts,"none",null,null)+B(nm+" \u062F\u0642\u0651 \u0627\u0644\u0623\u0648\u0644 \u0648\u0628\u064A\u062C\u0627\u0648\u0628 \u062F\u0644\u0648\u0642\u062A\u064A"))+G(scores),foot:""}}
 return{tag:tag,body:L(oe(q.p||"\u2014")+lt(opts,"none",null,null)+B("\u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u064A\u062F\u0642 \u00AB\u0623\u0646\u0627\u00BB \u0647\u0648 \u0627\u0644\u0644\u064A \u0628\u064A\u062C\u0627\u0648\u0628"))+G(scores),foot:J("\u0623\u0646\u0627! \u{1F590}\uFE0F","buzz")+(g.host?J("\u0645\u062D\u062F\u0634 \u0639\u0631\u0641 \u2014 \u0627\u0644\u0633\u0624\u0627\u0644 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647","next","secondary full"):"")}};
-le.song=(t,e)=>{let r=Ot(e.q)||{},n=e.res||null,s=mr(),a=s&&s.revealed_round===t.round;if(t.status==="reveal"){let i=(n&&n.p?n.p:[]).map(o=>'<li class="gv-line"><span>'+I(o.n)+'</span><b class="'+(o.ok?"ok":"no")+'">'+I(o.t||"\u2014")+(o.ok?" \u2713":"")+"</b></li>").join("");return{tag:"\u0627\u0644\u0625\u062C\u0627\u0628\u0629",body:L('<span class="gv-tag">\u0627\u0644\u0623\u063A\u0646\u064A\u0629 \u0644\u0640</span><div class="gv-big">'+I(n&&n.a||"\u2014")+"</div>")+'<ul class="gv-lines">'+i+"</ul>"+G(),foot:g.host?J("\u0627\u0644\u0623\u063A\u0646\u064A\u0629 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647\u0627","next"):B("\u0627\u0644\u0645\u0636\u064A\u0641 \u0647\u064A\u062C\u064A\u0628 \u0627\u0644\u0623\u063A\u0646\u064A\u0629 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647\u0627.")}}return{tag:"\u062F\u0648\u0631 "+t.round,body:L('<span class="gv-tag">\u0627\u0644\u0623\u063A\u0646\u064A\u0629 \u062F\u064A \u0644\u0645\u064A\u0646\u061F</span><div class="gv-song">'+I(r.t||"\u2014")+"</div>")+(a?B("\u062C\u0627\u0648\u0628\u062A \u2014 \u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0628\u0627\u0642\u064A."):br("\u0627\u0633\u0645 \u0627\u0644\u0645\u063A\u0646\u064A",30))+G(),foot:a?g.host?J("\u0627\u0643\u0634\u0641","reveal","secondary full"):"":J("\u0627\u0628\u0639\u062A","answer")+(g.host?J("\u0627\u0643\u0634\u0641","reveal","secondary full"):"")}};le.whoami=(t,e)=>{if(window.GuessUI&&window.__guessOK)return window.GuessUI(t,e);let r=e.res||null,n=e.sub,s=n===(g.me&&g.me.id),a=g.card&&g.card.w?g.card.w:"";return t.status==="reveal"?{tag:"\u0627\u0644\u0646\u062A\u064A\u062C\u0629",body:L('<span class="gv-tag">\u0627\u0644\u0634\u062E\u0635\u064A\u0629 \u0643\u0627\u0646\u062A</span><div class="gv-big">'+I(r&&r.w||a||"\u2014")+"</div>"+(r&&r.ok?'<p class="gv-sub">'+I(r.n)+" \u0639\u0631\u0641\u0647\u0627 (+2)</p>":r&&r.t?'<p class="gv-sub">\u062A\u062E\u0645\u064A\u0646 '+I(r.n)+": "+I(r.t)+"</p>":B("\u0645\u062D\u062F\u0634 \u0639\u0631\u0641\u0647\u0627.")))+G(),foot:g.host?J("\u0627\u0644\u0634\u062E\u0635 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647","next"):B("\u0627\u0644\u0645\u0636\u064A\u0641 \u0647\u064A\u062E\u062A\u0627\u0631 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647.")}:s?{tag:"\u062F\u0648\u0631\u0643",body:L('<span class="gv-tag">\u0627\u0646\u062A \u0627\u0644\u0644\u064A \u0639\u0644\u064A\u0647 \u0627\u0644\u062F\u0648\u0631</span><p class="gv-q">\u0627\u0633\u0623\u0644 \u0623\u0635\u062D\u0627\u0628\u0643 \u0623\u0633\u0626\u0644\u0629 \u0625\u062C\u0627\u0628\u062A\u0647\u0627 \u0622\u0647 \u0623\u0648 \u0644\u0627\u060C \u0648\u062D\u0627\u0648\u0644 \u062A\u0639\u0631\u0641 \u0627\u0646\u062A \u0645\u064A\u0646.</p>'+br("\u062A\u062E\u0645\u064A\u0646\u0643",30))+B("\u0645\u062A\u0641\u062A\u062D\u0634 \u0634\u0627\u0634\u0629 \u062D\u062F \u062A\u0627\u0646\u064A \u2014 \u0627\u0646\u062A \u0645\u0634 \u0634\u0627\u064A\u0641 \u0643\u0627\u0631\u062A\u0643.")+G(),foot:J("\u062F\u0647 \u062A\u062E\u0645\u064A\u0646\u064A","guess")+(g.host?J("\u062E\u0644\u0635\u0646\u0627 \u2014 \u0627\u0643\u0634\u0641","reveal","secondary full"):"")}:{tag:"\u062F\u0648\u0631 "+ie(n),body:L('<span class="gv-tag">\u0627\u0644\u0643\u0627\u0631\u062A (\u0627\u0646\u062A \u0634\u0627\u064A\u0641\u0647\u060C \u0647\u0648 \u0644\u0623)</span><div class="gv-big">'+I(a||"\u2026")+"</div>")+B("\u062C\u0627\u0648\u0628 \u0639\u0644\u0649 \u0623\u0633\u0626\u0644\u0629 "+ie(n)+" \u0628\u0640 \u0622\u0647 \u0623\u0648 \u0644\u0627 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062A\u0642\u0648\u0644 \u0627\u0644\u0634\u062E\u0635\u064A\u0629.")+G(),foot:g.host?J("\u062E\u0644\u0635\u0646\u0627 \u2014 \u0627\u0643\u0634\u0641","reveal","secondary full"):""}};le.friends=(t,e)=>{let r=Ot(e.q)||{},n=e.res||null,s=e.sub,a=s===(g.me&&g.me.id),i=mr(),o=i&&i.revealed_round===t.round;if(t.status==="reveal"){let l=(n&&n.p?n.p:[]).map(c=>'<li class="gv-line"><span>'+I(c.n)+'</span><b class="'+(c.ok?"ok":"no")+'">'+I((r.o||[])[Number(c.i)]||"\u2014")+"</b></li>").join("");return{tag:"\u0627\u0644\u0646\u062A\u064A\u062C\u0629",body:L(oe((r.q||"")+" \u2014 "+ie(s))+'<div class="gv-big small">'+I((r.o||[])[Number(n&&n.a)]||"\u2014")+"</div>")+'<ul class="gv-lines">'+l+"</ul>"+G(),foot:g.host?J("\u0627\u0644\u0633\u0624\u0627\u0644 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647","next"):B("\u0627\u0644\u0645\u0636\u064A\u0641 \u0647\u064A\u062C\u064A\u0628 \u0627\u0644\u0633\u0624\u0627\u0644 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647.")}}return e.step==="sub"?a?{tag:"\u062F\u0648\u0631\u0643",body:L('<span class="gv-tag">\u062C\u0627\u0648\u0628 \u0627\u0646\u062A \u0627\u0644\u0623\u0648\u0644</span>'+oe(r.q||"\u2014")+lt(r.o||[],"sub",null,null)),foot:""}:{tag:"\u062F\u0648\u0631 "+ie(s),body:L(oe(r.q||"\u2014"))+B(ie(s)+" \u0628\u064A\u062C\u0627\u0648\u0628 \u0639\u0644\u0649 \u0627\u0644\u0633\u0624\u0627\u0644 \u062F\u0647 \u062F\u0644\u0648\u0642\u062A\u064A\u2026")+G(),foot:""}:a?{tag:"\u062F\u0648\u0631\u0643",body:L(oe((r.q||"")+" \u2014 "+ie(s)))+B("\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0623\u0635\u062D\u0627\u0628\u0643 \u064A\u062E\u0645\u0646\u0648\u0627 \u0627\u0646\u062A \u062C\u0627\u0648\u0628\u062A \u0625\u064A\u0647.")+G(),foot:g.host?J("\u0627\u0643\u0634\u0641","reveal","secondary full"):""}:{tag:"\u062E\u0645\u0646 \u0625\u062C\u0627\u0628\u0629 "+ie(s),body:L(oe((r.q||"")+" \u2014 "+ie(s))+lt(r.o||[],"guess",null,null))+B(o?"\u062E\u0645\u0646\u062A \u2014 \u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0628\u0627\u0642\u064A.":"\u0627\u062E\u062A\u0627\u0631 \u0625\u062C\u0627\u0628\u0629 \u0648\u0627\u062D\u062F\u0629.")+G(),foot:g.host?J("\u0627\u0643\u0634\u0641","reveal","secondary full"):""}};function Za(t){return'<span class="dom-t"><b>'+I(t[0])+"</b><i></i><b>"+I(t[1])+"</b></span>"}/* ===== domino table: the played tiles as ONE connected chain =====
+le.song=(t,e)=>{let r=Ot(e.q)||{},n=e.res||null,s=mr(),a=s&&s.revealed_round===t.round;if(t.status==="reveal"){let i=(n&&n.p?n.p:[]).map(o=>'<li class="gv-line"><span>'+I(o.n)+'</span><b class="'+(o.ok?"ok":"no")+'">'+I(o.t||"\u2014")+(o.ok?" \u2713":"")+"</b></li>").join("");return{tag:"\u0627\u0644\u0625\u062C\u0627\u0628\u0629",body:L('<span class="gv-tag">\u0627\u0644\u0623\u063A\u0646\u064A\u0629 \u0644\u0640</span><div class="gv-big">'+I(n&&n.a||"\u2014")+"</div>")+'<ul class="gv-lines">'+i+"</ul>"+G(),foot:g.host?J("\u0627\u0644\u0623\u063A\u0646\u064A\u0629 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647\u0627","next"):B("\u0627\u0644\u0645\u0636\u064A\u0641 \u0647\u064A\u062C\u064A\u0628 \u0627\u0644\u0623\u063A\u0646\u064A\u0629 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647\u0627.")}}return{tag:"\u062F\u0648\u0631 "+t.round,body:L('<span class="gv-tag">\u0627\u0644\u0623\u063A\u0646\u064A\u0629 \u062F\u064A \u0644\u0645\u064A\u0646\u061F</span><div class="gv-song">'+I(r.t||"\u2014")+"</div>")+(a?B("\u062C\u0627\u0648\u0628\u062A \u2014 \u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0628\u0627\u0642\u064A."):br("\u0627\u0633\u0645 \u0627\u0644\u0645\u063A\u0646\u064A",30))+G(),foot:a?g.host?J("\u0627\u0643\u0634\u0641","reveal","secondary full"):"":J("\u0627\u0628\u0639\u062A","answer")+(g.host?J("\u0627\u0643\u0634\u0641","reveal","secondary full"):"")}};le.whoami=(t,e)=>{if(window.GuessUI&&window.__guessOK)return window.GuessUI(t,e);let r=e.res||null,n=e.sub,s=n===(g.me&&g.me.id),a=g.card&&g.card.w?g.card.w:"";return t.status==="reveal"?{tag:"\u0627\u0644\u0646\u062A\u064A\u062C\u0629",body:L('<span class="gv-tag">\u0627\u0644\u0634\u062E\u0635\u064A\u0629 \u0643\u0627\u0646\u062A</span><div class="gv-big">'+I(r&&r.w||a||"\u2014")+"</div>"+(r&&r.ok?'<p class="gv-sub">'+I(r.n)+" \u0639\u0631\u0641\u0647\u0627 (+2)</p>":r&&r.t?'<p class="gv-sub">\u062A\u062E\u0645\u064A\u0646 '+I(r.n)+": "+I(r.t)+"</p>":B("\u0645\u062D\u062F\u0634 \u0639\u0631\u0641\u0647\u0627.")))+G(),foot:g.host?J("\u0627\u0644\u0634\u062E\u0635 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647","next"):B("\u0627\u0644\u0645\u0636\u064A\u0641 \u0647\u064A\u062E\u062A\u0627\u0631 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647.")}:s?{tag:"\u062F\u0648\u0631\u0643",body:L('<span class="gv-tag">\u0627\u0646\u062A \u0627\u0644\u0644\u064A \u0639\u0644\u064A\u0647 \u0627\u0644\u062F\u0648\u0631</span><p class="gv-q">\u0627\u0633\u0623\u0644 \u0623\u0635\u062D\u0627\u0628\u0643 \u0623\u0633\u0626\u0644\u0629 \u0625\u062C\u0627\u0628\u062A\u0647\u0627 \u0622\u0647 \u0623\u0648 \u0644\u0627\u060C \u0648\u062D\u0627\u0648\u0644 \u062A\u0639\u0631\u0641 \u0627\u0646\u062A \u0645\u064A\u0646.</p>'+br("\u062A\u062E\u0645\u064A\u0646\u0643",30))+B("\u0645\u062A\u0641\u062A\u062D\u0634 \u0634\u0627\u0634\u0629 \u062D\u062F \u062A\u0627\u0646\u064A \u2014 \u0627\u0646\u062A \u0645\u0634 \u0634\u0627\u064A\u0641 \u0643\u0627\u0631\u062A\u0643.")+G(),foot:J("\u062F\u0647 \u062A\u062E\u0645\u064A\u0646\u064A","guess")+(g.host?J("\u062E\u0644\u0635\u0646\u0627 \u2014 \u0627\u0643\u0634\u0641","reveal","secondary full"):"")}:{tag:"\u062F\u0648\u0631 "+ie(n),body:L('<span class="gv-tag">\u0627\u0644\u0643\u0627\u0631\u062A (\u0627\u0646\u062A \u0634\u0627\u064A\u0641\u0647\u060C \u0647\u0648 \u0644\u0623)</span><div class="gv-big">'+I(a||"\u2026")+"</div>")+B("\u062C\u0627\u0648\u0628 \u0639\u0644\u0649 \u0623\u0633\u0626\u0644\u0629 "+ie(n)+" \u0628\u0640 \u0622\u0647 \u0623\u0648 \u0644\u0627 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062A\u0642\u0648\u0644 \u0627\u0644\u0634\u062E\u0635\u064A\u0629.")+G(),foot:g.host?J("\u062E\u0644\u0635\u0646\u0627 \u2014 \u0627\u0643\u0634\u0641","reveal","secondary full"):""}};le.friends=(t,e)=>{let r=(window.__FQ&&window.__FQ(t,e))||Ot(e.q)||{},n=e.res||null,s=e.sub,a=s===(g.me&&g.me.id),i=mr(),o=i&&i.revealed_round===t.round;if(t.status==="reveal"){let l=(n&&n.p?n.p:[]).map(c=>'<li class="gv-line"><span>'+I(c.n)+'</span><b class="'+(c.ok?"ok":"no")+'">'+I((r.o||[])[Number(c.i)]||"\u2014")+"</b></li>").join("");return{tag:"\u0627\u0644\u0646\u062A\u064A\u062C\u0629",body:L(oe((r.q||"")+" \u2014 "+ie(s))+'<div class="gv-big small">'+I((r.o||[])[Number(n&&n.a)]||"\u2014")+"</div>")+'<ul class="gv-lines">'+l+"</ul>"+G(),foot:g.host?J("\u0627\u0644\u0633\u0624\u0627\u0644 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647","next"):B("\u0627\u0644\u0645\u0636\u064A\u0641 \u0647\u064A\u062C\u064A\u0628 \u0627\u0644\u0633\u0624\u0627\u0644 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647.")}}return e.step==="sub"?a?{tag:"\u062F\u0648\u0631\u0643",body:L('<span class="gv-tag">\u062C\u0627\u0648\u0628 \u0627\u0646\u062A \u0627\u0644\u0623\u0648\u0644</span>'+oe(r.q||"\u2014")+lt(r.o||[],"sub",null,null)),foot:""}:{tag:"\u062F\u0648\u0631 "+ie(s),body:L(oe(r.q||"\u2014"))+B(ie(s)+" \u0628\u064A\u062C\u0627\u0648\u0628 \u0639\u0644\u0649 \u0627\u0644\u0633\u0624\u0627\u0644 \u062F\u0647 \u062F\u0644\u0648\u0642\u062A\u064A\u2026")+G(),foot:""}:a?{tag:"\u062F\u0648\u0631\u0643",body:L(oe((r.q||"")+" \u2014 "+ie(s)))+B("\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0623\u0635\u062D\u0627\u0628\u0643 \u064A\u062E\u0645\u0646\u0648\u0627 \u0627\u0646\u062A \u062C\u0627\u0648\u0628\u062A \u0625\u064A\u0647.")+G(),foot:g.host?J("\u0627\u0643\u0634\u0641","reveal","secondary full"):""}:{tag:"\u062E\u0645\u0646 \u0625\u062C\u0627\u0628\u0629 "+ie(s),body:L(oe((r.q||"")+" \u2014 "+ie(s))+lt(r.o||[],"guess",null,null))+B(o?"\u062E\u0645\u0646\u062A \u2014 \u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0628\u0627\u0642\u064A.":"\u0627\u062E\u062A\u0627\u0631 \u0625\u062C\u0627\u0628\u0629 \u0648\u0627\u062D\u062F\u0629.")+G(),foot:g.host?J("\u0627\u0643\u0634\u0641","reveal","secondary full"):""}};function Za(t){return'<span class="dom-t"><b>'+I(t[0])+"</b><i></i><b>"+I(t[1])+"</b></span>"}/* ===== domino table: the played tiles as ONE connected chain =====
    brd is the tiles in play order (a valid chain); each tile is oriented so its
    pips meet the previous tile, then a path walk lays them edge to edge and turns
    90 degrees when it reaches the edge of the table. A double is drawn crosswise
@@ -3560,6 +3560,13 @@ function playerPhoto(nm, big) {
     for (var i = 0; i < tiles.length; i++) {
       var t = tiles[i];
       if (t.getAttribute("data-fa-dots") === "1") continue;
+      /* القيمة بتتقرا من النقط اللي مرسومة على الحجر (u قبل التحويل، fa-pip بعده) — مش من نص ممسوح */
+      var _bs = t.querySelectorAll("b");
+      if (_bs.length === 2) {
+        var _a = _bs[0].querySelectorAll("u, .fa-pip.on").length,
+            _b = _bs[1].querySelectorAll("u, .fa-pip.on").length;
+        t.setAttribute("data-fa-v", String(_a) + String(_b));
+      }
       var v = t.getAttribute("data-fa-v");
       if (v == null) { v = (t.textContent || "").replace(/[^0-9]/g, ""); t.setAttribute("data-fa-v", v); }
       if (v.length !== 2) continue;
@@ -4120,7 +4127,15 @@ function playerPhoto(nm, big) {
     if (!r || r.game_key !== "domino") return;
     var el = document.querySelector("#gvBody .dom-rule");
     if (!el) return;
-    var stock = Number(((r.state || {}).bny) || 0);
+    var st = r.state || {};
+    var stock = Number(st.bny || 0);
+    var A = (window.Arena && window.Arena.state) || window.__arena || {};
+    var meId = (A.me && (A.me.playerId || A.me.id)) || null;
+    var myTurn = !!meId && st.t === meId;
+    /* نفس شرط زرار السحب بالحرف: دوري، الإيد اترسمت، ومفيش حجر بيركب — غير كده السطر بيتشال */
+    var hand = document.querySelectorAll(".dom-hand .dom-t").length;
+    var canPlay = document.querySelectorAll(".dom-hand .dom-t.can").length > 0;
+    el.hidden = !(myTurn && hand > 0 && !canPlay);
     var want = stock > 0
       ? "مفيش ورقة بتركب؟ اسحب من المخزن."
       : "مفيش حجر ينفع — الدور هيعدي.";
@@ -6495,6 +6510,117 @@ function playerPhoto(nm, big) {
 <script>
 /* ===== hide test and bot names from every public list ===== */
 window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(String(n == null ? "" : n)); };
+</script>
+<script>
+/* ===== FRIENDS ARENA — audit fixes: domino tile values, trivia start, friends bank, imposter questions ===== */
+(function () {
+  "use strict";
+
+  /* ---- 1) تحدي المعلومات: زرار "يلا نبدأ" يفتح اختيار الفئات بدل المسار الميت ---- */
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("#rvStart") : null;
+    if (!b) return;
+    var A = (window.Arena && window.Arena.state) || {};
+    var r = A.room || {};
+    if (r.game_key !== "trivia") return;
+    var pick = document.getElementById("faTvBtn");
+    if (!pick) return;                 /* not in the lobby yet: leave the old path alone */
+    ev.preventDefault();
+    ev.stopPropagation();
+    pick.click();
+  }, true);
+
+  /* الغاء شاشة "أسئلة بالترتيب… ابدأ" اللي زرارها بيرجع NO من السيرفر */
+  (function () {
+    var orig = window.TrivUI;
+    if (!orig) return;
+    window.TrivUI = function (room, st) {
+      var v = orig(room, st);
+      try {
+        var A = (window.Arena && window.Arena.state) || {};
+        var live = A.room || {};
+        if (v && v.foot && String(v.foot).indexOf('data-g="tstart"') >= 0 && live.status !== "over") {
+          v.foot = '<p class="gv-wait">المضيف يختار الفئات من غرفة الانتظار.</p>';
+        }
+      } catch (e) {}
+      return v;
+    };
+  })();
+
+  var FQ = [{"q": "أكله مفضلة؟", "o": ["كشري", "بيتزا", "شاورما", "محشي"]}, {"q": "لو عنده أسبوع أجازة يروح فين؟", "o": ["البحر", "الصحرا", "أوروبا", "يقعد البيت"]}, {"q": "بيفضل يلعب إيه؟", "o": ["كورة", "بلايستيشن", "جيم", "مشي"]}, {"q": "شاي ولا قهوة؟", "o": ["شاي", "قهوة", "الاتنين", "مفيش"]}, {"q": "لو خد مليون جنيه أول حاجة يعملها؟", "o": ["عربية", "شقة", "سفر", "يحوشهم"]}, {"q": "بيصحى امتى في الأجازة؟", "o": ["بدري", "الضهر", "العصر", "بالليل"]}, {"q": "أكتر نوع أفلام بيحبها؟", "o": ["أكشن", "كوميدي", "رعب", "رومانسي"]}, {"q": "صوته في الأغاني؟", "o": ["حلو", "وحش", "بيخبّي", "بيغني في الحمام"]}, {"q": "أكتر حاجة بتعصبه؟", "o": ["الزحمة", "التأخير", "الأكل", "الموبايل"]}, {"q": "لو سافر بره مصر يروح فين؟", "o": ["تركيا", "السعودية", "أوروبا", "أمريكا"]}, {"q": "لو فاضي طول اليوم بيعمل إيه؟", "o": ["ينام", "يلعب", "يخرج", "يتفرج"]}, {"q": "أكتر حاجة بيشتريها من السوبر ماركت؟", "o": ["شيبسي", "شوكولاتة", "مشروب", "فاكهة"]}, {"q": "بيحب البحر ولا المسبح؟", "o": ["البحر", "المسبح", "الاتنين", "مفيش"]}, {"q": "مين بيكلمه أول ما يزعل؟", "o": ["أمه", "صاحبه", "أخوه", "يقعد لوحده"]}, {"q": "أكتر كلمة بيقولها؟", "o": ["خلاص", "عادي", "يسطا", "مش فاضي"]}, {"q": "لو اتأخر في الشغل بيعمل إيه؟", "o": ["يعتذر", "يزعل", "يبرر", "مبيتكلمش"]}, {"q": "إيه أكتر حاجة بتخليه يضحك؟", "o": ["النكت", "المواقف", "أصحابه", "الأفلام"]}, {"q": "بيحب يسافر إزاي؟", "o": ["طيران", "عربية", "أتوبيس", "قطر"]}, {"q": "أكتر مشروب بيشربه في الشتا؟", "o": ["شاي", "قهوة", "سخن بالليمون", "مياه"]}, {"q": "بيحب ينام امتى؟", "o": ["بدري", "بعد نص الليل", "بعد الفجر", "مفيش مواعيد"]}, {"q": "لو معاه عربية بيركن فين؟", "o": ["قدام البيت", "جراج", "بعيد", "أي مكان"]}, {"q": "أكتر حاجة بيعملها على الموبايل؟", "o": ["واتساب", "إنستجرام", "يوتيوب", "ألعاب"]}, {"q": "شغله المفضل لو اختار تاني؟", "o": ["دكتور", "مهندس", "بيزنس", "فنان"]}, {"q": "بيحب الأكل البيتي ولا المطاعم؟", "o": ["بيتي", "مطاعم", "الاتنين", "سفري"]}, {"q": "أكتر حاجة بيخاف منها؟", "o": ["الظلمة", "المرتفعات", "الحشرات", "مفيش"]}, {"q": "لو عنده يوم فاضي بيصحى امتى؟", "o": ["الفجر", "الضهر", "العصر", "المغرب"]}, {"q": "بيفضل يلبس إيه؟", "o": ["تيشيرت", "قميص", "تراكسوت", "جاكيت"]}, {"q": "أكتر حاجة بتضايقه في الأصحاب؟", "o": ["الإحراج", "التأخير", "الكدب", "المزاح التقيل"]}, {"q": "لو حصل خلاف بينه وبين صاحبه بيعمل إيه؟", "o": ["يعتذر الأول", "يستنى", "يسيبها", "يزعل"]}, {"q": "أكتر حاجة بيحبها في رمضان؟", "o": ["الفوانيس", "الأكل", "السهر", "العزومات"]}, {"q": "بيحب يقعد فين في القهوة؟", "o": ["بره", "جوه", "على الشباك", "مبيقعدش"]}, {"q": "أكتر حاجة بيعملها قبل النوم؟", "o": ["يتفرج", "يقرا", "يلعب", "يكلم حد"]}, {"q": "لو كسب في مسابقة هيصرف على إيه؟", "o": ["سفر", "موبايل", "أكل", "أهله"]}, {"q": "أكتر حاجة بيخاف يفقدها؟", "o": ["موبايله", "فلوسه", "أصحابه", "شغله"]}, {"q": "بيحب الصيف ولا الشتا؟", "o": ["الصيف", "الشتا", "الربيع", "الخريف"]}, {"q": "أكتر حاجة بيعملها في الأجازة؟", "o": ["سفر", "نوم", "خروجات", "شغل"]}, {"q": "لو كان مشهور هيبقى مشهور في إيه؟", "o": ["كورة", "تمثيل", "غنا", "كوميدي"]}, {"q": "أكتر حاجة بيشتريها أونلاين؟", "o": ["هدوم", "أجهزة", "أكل", "مفيش"]}, {"q": "بيحب يقعد مع مين أكتر؟", "o": ["الأهل", "الأصحاب", "لوحده", "الشغل"]}, {"q": "إيه أكتر حاجة بتفرحه؟", "o": ["الفلوس", "النجاح", "الصحاب", "الأكل"]}];
+
+  /* ---- 3) مين يعرف صحابه أكتر: بنك أكبر، ونفس السؤال على كل التليفونات ---- */
+  function hash(s) {
+    var h = 2166136261, i;
+    for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  window.__FQ = function (room, st) {
+    if (!FQ || !FQ.length) return null;
+    var A = (window.Arena && window.Arena.state) || {};
+    var rid = (A.room && A.room.id) || (room && room.id) || "";
+    var key = String((st && st.q) || "");
+    var round = Number((room && room.round) || 0);
+    /* الفهرسة ثابتة على الغرفة والسؤال، والدور بيزوّد واحد: كل دور سؤال مختلف، وكل التليفونات متطابقة */
+    var it = FQ[(hash(rid + "|" + key) + round) % FQ.length];
+    return it ? { q: it.q, o: it.o.slice() } : null;
+  };
+
+  var CATQ = {"film": ["بيتعرض في السينما؟", "بطله مشهور؟", "فيه جزء تاني؟", "مصري؟", "أجنبي؟", "بيتفرج عليه مع الشلة؟", "قصته حقيقية؟", "فيه موسيقى مشهورة؟", "اتعمل قبل ٢٠١٠؟", "بيخض؟"], "food": ["بيتاكل سخن؟", "مصري؟", "بيتعمل في البيت؟", "غالي؟", "فيه لحمة؟", "حلو؟", "بيتاكل بالعيش؟", "بيتعمل في رمضان؟", "سريع التحضير؟", "بيتحط في التلاجة؟"], "drink": ["بيشرب سخن؟", "فيه سكر؟", "بيتباع في علبة؟", "مصري؟", "بيشرب في الفطار؟", "فيه كافيين؟", "بيتباع في السوبر ماركت؟", "بيتعمل في البيت؟", "بيشرب في الصيف أكتر؟", "لونه غامق؟"], "animal": ["بيتربى في البيت؟", "بيطير؟", "كبير الحجم؟", "بيعيش في مصر؟", "بيتاكل لحمة؟", "فيه منه في حديقة الحيوان؟", "صوته عالي؟", "بيغطي في الشتا؟", "الناس بتخاف منه؟", "أليف؟"], "place": ["بيروحه كل أسبوع؟", "فيه أكل؟", "بعيد عن البيت؟", "فيه زحمة؟", "بيروحه بالعربية؟", "مفتوح بالليل؟", "مصري؟", "بيروحه مع الشلة؟", "فيه نت؟", "بيتصور فيه؟"], "cloth": ["بتلبس في الصيف؟", "غالية؟", "بتتغسل في الغسالة؟", "بتلبس في الفرح؟", "ماركة مشهورة؟", "بتتكوي؟", "بتلبس كل يوم؟", "لونها غامق؟", "بتدفي؟", "مصري؟"], "brand": ["غالي؟", "مشهور في مصر؟", "فيه فرع في مول؟", "بيبيع أكل؟", "أصله أجنبي؟", "بيرعاه مشهور؟", "بيعلن في التليفزيون؟", "بيبيع أونلاين؟", "فيه منه رخيص؟", "الناس بتثق فيه؟"], "game": ["بيتلعب على الموبايل؟", "فيه فريقين؟", "بياخد وقت طويل؟", "مشهور في مصر؟", "فيه كورة؟", "بيتلعب أونلاين؟", "محتاج نت؟", "بيتلعب مع الشلة؟", "فيه بطولة؟", "صعب؟"], "player": ["بيلعب في مصر؟", "مشهور؟", "اعتزل؟", "بيلعب في أوروبا؟", "فيه صورته على النت؟", "غالي سعره؟", "بياخد بطولات؟", "مصري؟", "شعره مشهور؟", "بيعمل إعلانات؟"], "job": ["محتاج شهادة؟", "بياخد فلوس كتير؟", "بيشتغل بالليل؟", "مصري أكتر؟", "محتاج لابتوب؟", "بيشتغل مع ناس؟", "محتاج مجهود بدني؟", "مشهور؟", "فيه منه في كل حتة؟", "بيشتغل من البيت؟"], "appl": ["بياخد كهربا؟", "بيتحط في المطبخ؟", "غالي؟", "بيتكسر بسرعة؟", "فيه ماركة مشهورة؟", "بيشتغل باللمس؟", "محتاج صيانة؟", "صوته عالي؟", "بيتحط في الأوضة؟", "بيتستخدم كل يوم؟"], "sport": ["فيه كورة؟", "بيتلعب في مصر؟", "فيه فريقين؟", "محتاج ملعب؟", "أولمبي؟", "فيه منه في الأندية؟", "مشهور؟", "بيتلعب في الصالة؟", "محتاج لياقة عالية؟", "فيه بطولة عالمية؟"]};
+
+  /* ---- 4) الإمبوستر: الأسئلة المساعدة تتبع كاتيجوري الكلمة نفسها ---- */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function myWord() {
+    var el = document.getElementById("rvMyAmount");
+    var t = el ? String(el.textContent || "") : "";
+    t = t.replace(/^\s*كلمتك\s*:\s*/, "").replace(/^\s*مبلغك\s*:\s*/, "").trim();
+    return t;
+  }
+  function catOfWord(w) {
+    if (!w) return null;
+    var cats = window.__faCats || [], i, j, p;
+    for (i = 0; i < cats.length; i++) {
+      p = cats[i].p || [];
+      for (j = 0; j < p.length; j++) if (p[j][0] === w || p[j][1] === w) return cats[i].id;
+    }
+    return null;
+  }
+  function pickTen(pool, seed) {
+    var out = [], used = {}, n = pool.length, i, k;
+    if (!n) return out;
+    for (i = 0; i < 10; i++) {
+      k = (seed + i * 37) % n;
+      var guard = 0;
+      while (used[k] && guard < n) { k = (k + 7) % n; guard++; }
+      used[k] = 1; out.push(pool[k]);
+    }
+    return out;
+  }
+  setInterval(function () {
+    var A = (window.Arena && window.Arena.state) || {};
+    var r = A.room || {};
+    if (r.game_key !== "imposter" || r.status !== "discussion") return;
+    var box = document.getElementById("faQs");
+    if (!box) return;
+    var ol = box.querySelector("ol");
+    if (!ol) return;
+    var cat = catOfWord(myWord());
+    if (!cat || !CATQ[cat]) return;
+    var tag = String(r.round || 0) + "|" + cat;
+    if (box.getAttribute("data-cat") === tag) return;
+    var me = (A.me && (A.me.playerId || A.me.id)) || "x";
+    var qs = pickTen(CATQ[cat], hash(String(r.id) + "|" + tag + "|" + me));
+    ol.innerHTML = qs.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("");
+    box.setAttribute("data-cat", tag);
+    var h = box.querySelector(".fa-qs-h");
+    if (h) h.textContent = "١٠ أسئلة تساعدك على الكلمة — اسأل بيها بكلامك";
+  }, 700);
+
+})();
 </script>
 </body>
 </html>
