@@ -6048,5 +6048,235 @@ function playerPhoto(nm, big) {
 })();
 
 </script>
+<script>
+/* ===== أوضاع الفرق (٢ ضد ٢ / ٣ ضد ٣) — ورا بوابة arena_team_state ===== */
+(function () {
+  if (window.__faTeam) return; window.__faTeam = 1;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var ANON = null;
+  try { var m = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/); ANON = m && m[1]; } catch (e) {}
+  function tok() { try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; } }
+  function H() { return { apikey: ANON, Authorization: "Bearer " + tok(), "Content-Type": "application/json" }; }
+  function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+  function isHost() { var A = (window.Arena && window.Arena.state) || {}; return !!(A.room && A.me && A.room.host_id === A.me.userId); }
+  function myId() { var A = (window.Arena && window.Arena.state) || {}; var m2 = A.me || {}; return m2.playerId || m2.id || ""; }
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function rpc(fn, body) {
+    return fetch(SUPA + "/rest/v1/rpc/" + fn, { method: "POST", headers: H(), body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} return { ok: r.ok, status: r.status, body: j }; }); })
+      .catch(function () { return { ok: false, status: 0, body: null }; });
+  }
+  window.__faTeamNew = false;
+  rpc("arena_team_state", { p_room_id: "00000000-0000-0000-0000-000000000000" }).then(function (x) {
+    window.__faTeamNew = (x.status !== 404 && x.status !== 0);
+    if (window.__faTeamNew) document.documentElement.setAttribute("data-team", "new");
+  });
+
+  var CFG = { teams: 2, size: 2, answer: "race", end: "count", target: 0, count: 6, diff: 0, pts: 1, n1: "الفريق الأحمر", n2: "الفريق الأزرق" };
+  var SNAP = null, TKEY = "";
+
+  /* ===== لوحة إعدادات الفرق (المضيف في اللوبي) ===== */
+  function entry() {
+    var r = room();
+    var old = document.getElementById("faTeamBtn");
+    if (window.__faTeamNew !== true || !r || r.game_key !== "trivia" || r.status !== "lobby" || !isHost()) { if (old) old.remove(); return; }
+    if (old) return;
+    var host = document.getElementById("faTvBtn") || document.getElementById("rvStart") || document.getElementById("rvLobby");
+    if (!host || !host.parentNode) return;
+    var b = document.createElement("button");
+    b.id = "faTeamBtn"; b.type = "button"; b.textContent = "👥 أوضاع الفرق (٢ضد٢ / ٣ضد٣)";
+    b.style.cssText = "display:block;width:100%;margin:0 0 10px;border:1px solid rgba(240,180,41,.55);background:rgba(240,180,41,.12);color:#ffe6ad;border-radius:14px;padding:12px;font:inherit;font-size:15px;font-weight:800";
+    b.onclick = panel;
+    host.parentNode.insertBefore(b, host);
+  }
+  function row(label, key, opts) {
+    return '<div style="margin-bottom:10px"><div style="font-size:12.5px;opacity:.75;margin-bottom:6px">' + label + '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' + opts.map(function (o) {
+        var on = String(CFG[key]) === String(o[0]);
+        return '<button data-k="' + key + '" data-v="' + o[0] + '" style="border:1px solid ' + (on ? "#f0b429" : "rgba(255,255,255,.2)") + ';background:' + (on ? "rgba(240,180,41,.2)" : "rgba(255,255,255,.04)") + ';color:inherit;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:800">' + o[1] + '</button>';
+      }).join("") + '</div></div>';
+  }
+  function panel() {
+    var old = document.getElementById("faTeamSheet"); if (old) { old.remove(); return; }
+    var box = document.createElement("div");
+    box.id = "faTeamSheet";
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483500;background:rgba(4,8,16,.97);color:#e8eef7;padding:16px 13px;overflow:auto";
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:18px">👥 أوضاع الفرق</b>' +
+      '<button id="faTeamX" style="border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:10px;padding:8px 12px;font:inherit">إغلاق</button></div>' +
+      row("نظام اللعب", "teams", [[0, "فردي (زي اليوم)"], [2, "فريقين"]]) +
+      row("حجم الفريق", "size", [[1, "١"], [2, "٢"], [3, "٣"]]) +
+      row("طريقة الإجابة", "answer", [["race", "سباق"], ["all", "الكل يجاوب"]]) +
+      row("نهاية الماتش", "end", [["count", "عدد أسئلة"], ["score", "نقطة مستهدفة"]]) +
+      row("عدد الأسئلة", "count", [[3, "٣"], [6, "٦"], [9, "٩"], [12, "١٢"]]) +
+      row("النقطة المستهدفة", "target", [[0, "—"], [3, "٣"], [5, "٥"], [10, "١٠"]]) +
+      row("نقط الإجابة الصح", "pts", [[1, "١"], [2, "٢"], [3, "٣"]]) +
+      '<button id="faTeamSave" style="width:100%;margin-top:8px;border:0;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:900;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a">احفظ الإعدادات</button>';
+    document.body.appendChild(box);
+    document.getElementById("faTeamX").onclick = function () { box.remove(); };
+    Array.prototype.forEach.call(box.querySelectorAll("[data-k]"), function (b) {
+      b.onclick = function () { CFG[b.getAttribute("data-k")] = b.getAttribute("data-v"); box.remove(); panel(); };
+    });
+    document.getElementById("faTeamSave").onclick = function () {
+      var c = { teams: Number(CFG.teams), size: Number(CFG.size), answer: String(CFG.answer), end: String(CFG.end),
+                count: Number(CFG.count), target: Math.max(1, Number(CFG.target) || 0), pts: Number(CFG.pts) };
+      rpc("arena_team_config", { p_room_id: room().id, p_cfg: c }).then(function (x) {
+        box.remove();
+        if (x.ok && x.body) SNAP = x.body;
+      });
+    };
+  }
+
+  /* ===== اختيار الفريق (كل اللاعبين) ===== */
+  function pickBar() {
+    var r = room();
+    var old = document.getElementById("faTeamPick");
+    var cfg = (SNAP && SNAP.cfg) || {};
+    if (window.__faTeamNew !== true || !r || r.game_key !== "trivia" || r.status !== "lobby" || Number(cfg.teams || 0) < 2) { if (old) old.remove(); return; }
+    if (old) return;
+    var host = document.getElementById("faTeamBtn") || document.getElementById("rvStart") || document.getElementById("rvLobby");
+    if (!host || !host.parentNode) return;
+    var box = document.createElement("div");
+    box.id = "faTeamPick";
+    box.style.cssText = "display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap";
+    box.innerHTML = '<button data-t="1" style="flex:1;border:1px solid rgba(255,120,120,.6);background:rgba(255,120,120,.14);color:inherit;border-radius:12px;padding:11px;font:inherit;font-weight:800">' + esc(cfg.n1 || "الفريق الأحمر") + '</button>' +
+      '<button data-t="2" style="flex:1;border:1px solid rgba(120,170,255,.6);background:rgba(120,170,255,.14);color:inherit;border-radius:12px;padding:11px;font:inherit;font-weight:800">' + esc(cfg.n2 || "الفريق الأزرق") + '</button>';
+    host.parentNode.insertBefore(box, host);
+    Array.prototype.forEach.call(box.querySelectorAll("[data-t]"), function (b) {
+      b.onclick = function () { rpc("arena_team_pick", { p_room_id: room().id, p_team: Number(b.getAttribute("data-t")) }).then(function (x) { if (x.ok && x.body) SNAP = x.body; }); };
+    });
+  }
+
+  /* ===== أزرار المضيف: خلط + بدء ===== */
+  function hostBar() {
+    var r = room();
+    var old = document.getElementById("faTeamHost");
+    var cfg = (SNAP && SNAP.cfg) || {};
+    if (window.__faTeamNew !== true || !r || r.game_key !== "trivia" || r.status !== "lobby" || !isHost() || Number(cfg.teams || 0) < 2) { if (old) old.remove(); return; }
+    if (old) return;
+    var host = document.getElementById("faTeamPick") || document.getElementById("rvStart") || document.getElementById("rvLobby");
+    if (!host || !host.parentNode) return;
+    var box = document.createElement("div");
+    box.id = "faTeamHost";
+    box.style.cssText = "display:flex;gap:8px;margin:0 0 10px";
+    box.innerHTML = '<button id="faTeamShuf" style="flex:1;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:12px;padding:11px;font:inherit;font-weight:800">🔀 خلط</button>' +
+      '<button id="faTeamGo" style="flex:1;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:900;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a">ابدأ ٢ضد٢</button>';
+    host.parentNode.insertBefore(box, host);
+    document.getElementById("faTeamShuf").onclick = function () { rpc("arena_team_shuffle", { p_room_id: room().id }).then(function (x) { if (x.ok && x.body) SNAP = x.body; }); };
+    document.getElementById("faTeamGo").onclick = function () { rpc("arena_team_lock", { p_room_id: room().id }).then(function (x) { if (x.ok && x.body) SNAP = x.body; }); };
+  }
+
+
+  /* ===== بنك الأسئلة: اختيار ثابت لكل غرفة عشان كل اللاعبين يشوفوا نفس السؤال ===== */
+  var BANK = null, ORDER = null, ORDERROOM = "";
+  function loadBank() {
+    if (BANK) return Promise.resolve(BANK);
+    return fetch("data/trivia.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.cats) BANK = j; return BANK; }).catch(function () { return null; });
+  }
+  function hashStr(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; } return h; }
+  function order() {
+    var r = room(); if (!r) return null;
+    if (ORDER && ORDERROOM === r.id) return ORDER;
+    if (!BANK) return null;
+    var all = [];
+    BANK.cats.forEach(function (c) { c.q.forEach(function (q, i) { all.push({ c: c.id, cn: c.name, i: i, q: q }); }); });
+    var seed = hashStr(r.id);
+    for (var i = all.length - 1; i > 0; i--) { seed = (seed * 1103515245 + 12345) & 0x7fffffff; var j = seed % (i + 1); var t = all[i]; all[i] = all[j]; all[j] = t; }
+    ORDER = all; ORDERROOM = r.id;
+    return ORDER;
+  }
+  function qFor(qi) { var o = order(); if (!o) return null; return o[(Math.max(1, qi) - 1) % o.length]; }
+
+  /* ===== لوحة الماتش ===== */
+  function board() {
+    var r = room();
+    var el = document.getElementById("faTeamBoard");
+    var st = SNAP || {};
+    if (window.__faTeamNew !== true || !r || r.game_key !== "trivia" || !SNAP || !SNAP.on || SNAP.over) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "faTeamBoard";
+      el.style.cssText = "position:fixed;inset:0;z-index:2147483550;background:#050a12;color:#e8eef7;padding:16px 14px;overflow:auto";
+      document.body.appendChild(el);
+    }
+    var cfg = SNAP.cfg || {};
+    var sig = JSON.stringify([SNAP.qi, SNAP.taken, SNAP.on, SNAP.over, cfg.answer, cfg.count,
+      (SNAP.teams || []).map(function (t) { return [t.team, t.pts, (t.members || []).map(function (m) { return m.id; })]; }),
+      Object.keys(MYANS).map(function (k) { return [k, MYANS[k]]; })]);
+    if (el && el.getAttribute("data-sig") === sig) return;   /* ما نعيدش الرسم لو مفيش جديد — عشان اللمسة ما تضيعش */
+    var q = qFor(SNAP.qi);
+    window.__faQ = { qi: SNAP.qi, c: q.q.c, turn: SNAP.turn };
+    if (!q) { el.innerHTML = '<div style="text-align:center;opacity:.8;margin-top:30px">بحمّل الأسئلة…</div>'; return; }
+    var teams = SNAP.teams || [];
+    var taken = SNAP.taken;
+    var scores = teams.map(function (t) {
+      return '<div style="flex:1;text-align:center;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px">' +
+        '<div style="font-size:12.5px;opacity:.8">' + esc(t.name) + '</div><div style="font-size:20px;font-weight:900">' + (t.pts || 0) + '</div></div>';
+    }).join("");
+    var myTeam = null;
+    teams.forEach(function (t) { (t.members || []).forEach(function (m) { if (m.id === myId()) myTeam = t.team; }); });
+    /* بالدور: السيرفر بيقول مين عليه الدور (turn) — بنقفل التاني لحد ما يجي دوره */
+    var turnOwner = Number(SNAP.turn) || 1;
+    var turnLock = (cfg.answer === "turns" && myTeam !== null && turnOwner !== Number(myTeam) && SNAP.taken == null);
+    var opts = q.q.o.map(function (o, i) {
+      var mine = (MYANS[SNAP.qi] === i);
+      var shown = taken !== null && taken !== undefined;
+      var ok = i === q.q.c;
+      var bd = shown && ok ? "#37d39b" : (mine ? "#5abeff" : "rgba(255,255,255,.2)");
+      var bg = shown && ok ? "rgba(55,211,155,.2)" : (mine ? "rgba(90,190,255,.18)" : "rgba(255,255,255,.05)");
+      return '<button data-ti="' + i + '" ' + (shown || turnLock ? "disabled" : "") + ' style="display:block;width:100%;text-align:start;margin-bottom:9px;border:1px solid ' + bd + ';background:' + bg + ';color:inherit;border-radius:14px;padding:13px;font:inherit;font-size:15px;font-weight:800">' + esc(o) + '</button>';
+    }).join("");
+    el.setAttribute("data-sig", sig);
+    el.innerHTML = '<div style="display:flex;gap:8px;margin-bottom:12px">' + scores + '</div>' +
+      '<div style="font-size:12.5px;opacity:.7;margin-bottom:6px">' + esc(q.cn) + ' · سؤال ' + SNAP.qi + ' من ' + (cfg.count || "?") + '</div>' +
+      '<div style="font-size:18px;font-weight:900;line-height:1.6;margin-bottom:14px">' + esc(q.q.q) + '</div>' +
+      opts +
+      (turnLock ? '<div style="margin-top:6px;text-align:center;font-size:13.5px;color:#ffd479;font-weight:800">دور ' + esc(((teams.filter(function (t) { return Number(t.team) === Number(turnOwner); })[0]) || {}).name || "") + ' — استنى دورك</div>' : '') +
+      (taken ? '<div style="margin-top:10px;text-align:center;font-size:14px;color:#7cf0c5;font-weight:800">' + esc((teams.filter(function (t) { return t.team === taken; })[0] || {}).name || "") + ' خد السؤال</div>' : '') +
+      (isHost() ? '<button id="faTeamNext" style="display:block;width:100%;margin-top:14px;border:0;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:900;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a">' + (SNAP.qi >= (cfg.count || 1) ? "اقفل الماتش" : "السؤال اللي بعده") + '</button>' : '');
+    Array.prototype.forEach.call(el.querySelectorAll("[data-ti]"), function (b) {
+      b.onclick = function () {
+        var i = Number(b.getAttribute("data-ti"));
+        MYANS[SNAP.qi] = i;
+        var ok = (i === q.q.c);
+        rpc("arena_team_answer", { p_room_id: room().id, p_qi: SNAP.qi, p_i: i, p_ok: ok }).then(function (x) {
+          if (x.ok && x.body && x.body.snap) SNAP = x.body.snap;
+        });
+        board();
+      };
+    });
+    var nb = document.getElementById("faTeamNext");
+    if (nb) nb.onclick = function () { rpc("arena_team_next", { p_room_id: room().id }).then(function (x) { if (x.ok && x.body && x.body.snap) { SNAP = x.body.snap; board(); } }); };
+  }
+  var MYANS = {};
+  function winner() {
+    var el = document.getElementById("faTeamWin");
+    if (window.__faTeamNew !== true || !SNAP || !SNAP.over) { if (el) el.remove(); return; }
+    if (el) return;
+    var t = (SNAP.teams || []).filter(function (x) { return x.team === SNAP.win; })[0] || {};
+    el = document.createElement("div");
+    el.id = "faTeamWin";
+    el.style.cssText = "position:fixed;inset:0;z-index:2147483560;background:#050a12;color:#e8eef7;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px";
+    el.innerHTML = '<div><div style="font-size:26px;font-weight:900;margin-bottom:12px">🏆 خلصت الماتش</div>' +
+      '<div style="font-size:20px;font-weight:900;color:#7cf0c5">' + esc(t.name || "—") + '</div>' +
+      '<div style="font-size:15px;opacity:.85;margin-top:10px">' + (SNAP.teams || []).map(function (x) { return esc(x.name) + ": " + (x.pts || 0); }).join(" · ") + '</div></div>';
+    document.body.appendChild(el);
+  }
+
+  loadBank();
+  var REF = 0;
+  function refresh() {
+    var r = room();
+    if (window.__faTeamNew !== true || !r || r.game_key !== "trivia") return;
+    if (REF) return; REF = 1;
+    rpc("arena_team_state", { p_room_id: r.id }).then(function (x) {
+      REF = 0; if (x.ok && x.body && x.body.teams) { SNAP = x.body; window.__faSnap = SNAP; }
+      try { entry(); pickBar(); hostBar(); board(); winner(); } catch (e) {}
+    }).catch(function () { REF = 0; });
+  }
+  setInterval(refresh, 1200);
+})();
+
+</script>
 </body>
 </html>
