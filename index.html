@@ -2114,6 +2114,9 @@ function playerPhoto(nm, big) {
     var ch = String(nm || "?").trim().charAt(0) || "?";
     return '<span style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;background:rgba(124,240,197,.14);border:2px solid rgba(124,240,197,.35);font-weight:900;font-size:' + Math.round(size*0.42) + 'px">' + esc(ch) + '</span>';
 }
+  function miniCard() {
+    return '<div id="gc-mini" style="display:flex;align-items:center;gap:9px;background:rgba(124,240,197,.08);border:1px solid rgba(124,240,197,.28);border-radius:14px;padding:8px 10px;margin:8px 0"><span class="gc-mini-ph" style="width:40px;height:40px;border-radius:50%;overflow:hidden;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:rgba(124,240,197,.16);font-weight:900">·</span><span class="gc-mini-tx" style="font-size:13.5px;line-height:1.35;opacity:.95">كارتك…</span></div>';
+  }
   function cardBox(st) {
     var swapped = st.blue ? '<p class="gv-sub">استخدمت الكارت الأزرق — اللاعب اتغير.</p>' : "";
     var known = st.nm || "";
@@ -2188,17 +2191,17 @@ function playerPhoto(nm, big) {
     if (st.ph === "ans" && me === st.a) {
       var last = (st.log || [])[st.log.length - 1] || {};
       return {
-        tag: tag, body: clocks + cardBox(st) + '<div class="gv-card"><span class="gv-tag">سؤال من ' + esc(nameOf(st.b)) + '</span><p class="gv-q">' + esc(last.q || "") + "</p></div>" + cards(st, true) + log,
+        tag: tag, body: clocks + miniCard() + '<div class="gv-card"><span class="gv-tag">سؤال من ' + esc(nameOf(st.b)) + '</span><p class="gv-q">' + esc(last.q || "") + "</p></div>" + cards(st, true) + log,
         foot: '<button class="primary" data-g="ans" data-y="1">نعم</button> <button class="secondary" data-g="ans" data-y="0">لا</button>'
       };
     }
     if (st.ph === "ans") {
-      return { tag: tag, body: clocks + '<div class="gv-card"><p class="gv-q">' + esc(nameOf(st.a)) + " بيرد على سؤالك…</p></div>" + log, foot: '<p class="gv-wait">استنى الرد.</p>' };
+      return { tag: tag, body: clocks + miniCard() + '<div class="gv-card"><p class="gv-q">' + esc(nameOf(st.a)) + " بيرد على سؤالك…</p></div>" + log, foot: '<p class="gv-wait">استنى الرد.</p>' };
     }
     /* ask */
     if (me === st.b) {
       return {
-        tag: tag, body: clocks + '<div class="gv-card"><span class="gv-tag">اسأل سؤال ياه/لأ</span>' +
+        tag: tag, body: clocks + miniCard() + '<div class="gv-card"><span class="gv-tag">اسأل سؤال ياه/لأ</span>' +
           qbankHtml() +
           '<input class="gc-in" id="gc-in-q" placeholder="أو اكتب سؤالك…" maxlength="80">' +
           '<button class="dom-mini" style="margin-top:8px" data-g="ask" data-q="@in">ابعت السؤال</button>' +
@@ -2208,12 +2211,23 @@ function playerPhoto(nm, big) {
         foot: ""
       };
     }
-    return { tag: tag, body: clocks + cardBox(st) + '<div class="gv-card"><p class="gv-q">' + esc(nameOf(st.b)) + " بيسأل… جاوب من تليفونك انت.</p></div>" + answeredStrip(st) + cards(st, true) + log, foot: '<p class="gv-wait">استنى السؤال.</p>' };
+    return { tag: tag, body: clocks + miniCard() + '<div class="gv-card"><p class="gv-q">' + esc(nameOf(st.b)) + " بيسأل… جاوب من تليفونك انت.</p></div>" + answeredStrip(st) + cards(st, true) + log, foot: '<p class="gv-wait">استنى السؤال.</p>' };
   };
+  var MINI_KEY = "";
   setInterval(function () {
     var r = room();
     if (!r || r.game_key !== "whoami" || r.status !== "play") return;
     var st = r.state || {};
+    var box = document.getElementById("gc-mini");
+    if (box && MINI_KEY !== r.id) {
+      MINI_KEY = r.id;
+      call("arena_guess_card", { r: r.id }).then(function (c) {
+        if (!c || !c.nm) return;
+        var ph = box.querySelector(".gc-mini-ph"), tx = box.querySelector(".gc-mini-tx");
+        if (ph) ph.innerHTML = playerPhoto(c.nm, false).replace(/width:62px;height:62px/, "width:40px;height:40px").replace(/margin:0 auto 8px/, "margin:0");
+        if (tx) tx.innerHTML = '<b style="font-size:14.5px">' + esc(c.nm) + '</b><br><span style="opacity:.8">' + esc(c.cl) + " · " + esc(c.co) + " · " + esc(c.po) + "</span>";
+      });
+    }
     if (st.ph === "over" || myId() !== st.a) return;
     var el = document.getElementById("gc-card");
     if (!el || el.getAttribute("data-done")) return;
@@ -4558,6 +4572,22 @@ function playerPhoto(nm, big) {
     });
   }
   setInterval(function () { try { build(); } catch (e) {} }, 600);
+})();
+</script>
+
+<script>
+/* ===== solo mode: hidden until the server side is fixed (arena_domino_ready missing) ===== */
+(function () {
+  if (window.__faSolo) return; window.__faSolo = 1;
+  var SHOW_SOLO = false;
+  function hide() {
+    if (SHOW_SOLO) return;
+    var els = document.querySelectorAll("[data-solo]");
+    for (var i = 0; i < els.length; i++) { els[i].style.display = "none"; }
+  }
+  setInterval(function () { try { hide(); } catch (e) {} }, 800);
+  document.addEventListener("DOMContentLoaded", hide);
+  setTimeout(hide, 1200);
 })();
 </script>
 </body>
