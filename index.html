@@ -5058,5 +5058,250 @@ function playerPhoto(nm, big) {
   setInterval(function () { try { tick(); } catch (e) {} }, 800);
 })();
 </script>
+<script>
+/* ===== تحدي المعلومات بالفئات — بنك data/trivia.json ===== */
+(function () {
+  if (window.__faTrivBank) return; window.__faTrivBank = 1;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var ANON = null;
+  try { var m = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/); ANON = m && m[1]; } catch (e) {}
+  var BANK = null, TQ = null, TKEY = "", OV = null, PH = "", SEENQ = "", SEENT = 0, MYQ = "", LOCK = 0, QSTART = 0, MYANS = {}, CURQ = -1;
+  function tok() { try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; } }
+  function H() { return { apikey: ANON, Authorization: "Bearer " + tok(), "Content-Type": "application/json" }; }
+  function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+  function meName() { var A = (window.Arena && window.Arena.state) || {}; return (A.me && (A.me.name || A.me.userId)) || "لاعب"; }
+  function meId() { var A = (window.Arena && window.Arena.state) || {}; var m = A.me || {}; return m.userId || m.user_id || m.id || m.name || "me"; }
+  function pid(p) { return p.userId || p.user_id || p.id || p.name || ""; }
+  function isHost() { var A = (window.Arena && window.Arena.state) || {}; var r = A.room || {}; return !!(r.host_id && A.me && r.host_id === A.me.userId); }
+  function players() { var A = (window.Arena && window.Arena.state) || {}; return (A.players || []).filter(function (p) { return !p.left_at; }); }
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+
+  fetch("data/trivia.json", { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { if (j && j.cats && j.cats.length) { BANK = j; } })
+    .catch(function () { BANK = null; });
+
+  function rows(id) {
+    return fetch(SUPA + "/rest/v1/arena_set?room_id=eq." + id + "&select=k,v", { headers: H() })
+      .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
+  }
+  function put(id, k, v) {
+    return fetch(SUPA + "/rest/v1/arena_set?on_conflict=room_id,k", {
+      method: "POST", headers: Object.assign({}, H(), { Prefer: "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify([{ room_id: id, k: k, v: typeof v === "string" ? v : JSON.stringify(v) }])
+    }).catch(function () {});
+  }
+  function catOf(id) { if (!BANK) return null; for (var i = 0; i < BANK.cats.length; i++) if (BANK.cats[i].id === id) return BANK.cats[i]; return null; }
+  function qOf(ref) { var c = catOf(ref.c); if (!c) return null; return c.q[ref.i] || null; }
+
+  /* ===== شاشة اختيار الفئات (المضيف في اللوبي) ===== */
+  var picked = [], count = 12;
+  function lobbyBtn() {
+    var r = room();
+    var old = document.getElementById("faTvBtn");
+    if (!BANK || !r || r.game_key !== "trivia" || r.status !== "lobby" || !isHost() || TQ) { if (old) old.remove(); return; }
+    if (old) return;
+    var host = document.getElementById("homeNote") || document.getElementById("games");
+    if (!host || !host.parentNode) return;
+    var b = document.createElement("button");
+    b.id = "faTvBtn"; b.type = "button"; b.textContent = "🏷️ اختار الفئات وابدأ";
+    b.style.cssText = "display:block;width:100%;margin:0 0 10px;border:1px solid rgba(90,190,255,.55);background:rgba(90,190,255,.12);color:#cdeaff;border-radius:14px;padding:12px;font:inherit;font-size:15px;font-weight:800";
+    b.onclick = picker;
+    host.parentNode.insertBefore(b, host);
+  }
+  function picker() {
+    if (!BANK) return;
+    var old = document.getElementById("faTvPick"); if (old) { old.remove(); return; }
+    var box = document.createElement("div");
+    box.id = "faTvPick";
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483500;background:rgba(4,8,16,.97);color:#e8eef7;padding:16px 13px;overflow:auto";
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:19px">🏷️ تحدي المعلومات</b>' +
+      '<button id="faTvX" style="border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:10px;padding:8px 12px;font:inherit">إغلاق</button></div>' +
+      '<p style="font-size:12.5px;opacity:.75;margin:0 0 12px">اختار فئة أو أكتر، وعدد الأسئلة. البنك فيه ' + BANK.cats.reduce(function (a, c) { return a + c.q.length; }, 0) + ' سؤال.</p>' +
+      '<div id="faTvCats"></div>' +
+      '<div style="display:flex;gap:8px;margin:14px 0 6px">' + [12, 24, 36].map(function (n) {
+        return '<button data-n="' + n + '" style="flex:1;border:1px solid ' + (count === n ? "#5abeff" : "rgba(255,255,255,.2)") + ';background:' + (count === n ? "rgba(90,190,255,.2)" : "rgba(255,255,255,.04)") + ';color:inherit;border-radius:12px;padding:11px;font:inherit;font-weight:800">' + n + ' سؤال</button>';
+      }).join("") + '</div>' +
+      '<button id="faTvGo" style="width:100%;margin-top:10px;border:0;border-radius:14px;padding:15px;font:inherit;font-size:16px;font-weight:900;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a">ابدأ الماتش</button>';
+    document.body.appendChild(box);
+    document.getElementById("faTvX").onclick = function () { box.remove(); };
+    function cats() {
+      var w = document.getElementById("faTvCats");
+      if (!w) return;
+      w.innerHTML = BANK.cats.map(function (c) {
+        var on = picked.indexOf(c.id) >= 0;
+        return '<button data-c="' + c.id + '" style="display:flex;justify-content:space-between;align-items:center;width:100%;text-align:start;margin-bottom:8px;border:1px solid ' + (on ? "#5abeff" : "rgba(255,255,255,.18)") + ';background:' + (on ? "rgba(90,190,255,.16)" : "rgba(255,255,255,.04)") + ';color:inherit;border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;font-weight:800">' +
+          '<span>' + (on ? "✓ " : "") + c.icon + " " + esc(c.name) + '</span><span style="opacity:.7;font-size:12.5px;font-weight:700">' + c.q.length + ' سؤال</span></button>';
+      }).join("");
+      Array.prototype.forEach.call(w.querySelectorAll("[data-c]"), function (b) {
+        b.onclick = function () {
+          var id = b.getAttribute("data-c"); var i = picked.indexOf(id);
+          if (i >= 0) picked.splice(i, 1); else picked.push(id);
+          cats();
+        };
+      });
+    }
+    cats();
+    Array.prototype.forEach.call(box.querySelectorAll("[data-n]"), function (b) {
+      b.onclick = function () { count = Number(b.getAttribute("data-n")); box.remove(); picker(); };
+    });
+    document.getElementById("faTvGo").onclick = function () {
+      if (!picked.length) { alert("اختار فئة واحدة على الأقل"); return; }
+      box.remove();
+      startMatch(count, picked);
+    };
+  }
+
+  /* ===== بدء الماتش: سحب بدون تكرار وكتابة qs في arena_set ===== */
+  function sample(n, cats) {
+    var pool = [];
+    (cats || picked).forEach(function (cid) {
+      var c = catOf(cid); if (!c) return;
+      c.q.forEach(function (_, i) { pool.push({ c: cid, i: i }); });
+    });
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    return pool.slice(0, Math.min(n, pool.length));
+  }
+  function startMatch(n, cats) {
+    var r = room(); if (!r || !BANK) return;
+    var qs = sample(n, cats);
+    var t = { n: qs.length, qs: qs, qi: 0, ph: "ask", sc: {}, ts: Date.now() };
+    TQ = t; put(r.id, "tq", t);
+  }
+  window.__faTrivStart = function (n, cats) { if (!BANK) return "NOBANK"; startMatch(n, cats); return "OK"; };
+
+  function overlay(html) {
+    if (!OV) {
+      OV = document.createElement("div");
+      OV.id = "faTvOv";
+      OV.style.cssText = "position:fixed;inset:0;z-index:2147483550;background:#050a12;color:#e8eef7;padding:18px 14px;overflow:auto";
+      document.body.appendChild(OV);
+    }
+    OV.innerHTML = '<div style="max-width:420px;margin:0 auto">' + html + '</div>';
+    return OV;
+  }
+  function closeOv() { var o = document.getElementById("faTvOv"); if (o) o.remove(); OV = null; }
+
+  /* ===== شاشة السؤال ===== */
+  function render() {
+    var r = room();
+    if (!TQ || !r || r.game_key !== "trivia") { closeOv(); return; }
+    var key = TQ.qi + ":" + TQ.ph + ":" + (TQ.n || 0);
+    if (key === SEENQ && TQ.ph !== "rev") return;
+    SEENQ = key;
+    var q = qOf(TQ.qs[TQ.qi]);
+    if (!q) { closeOv(); return; }
+    var cat = catOf(TQ.qs[TQ.qi].c);
+    var head = '<div style="display:flex;justify-content:space-between;font-size:12.5px;opacity:.8;margin-bottom:10px"><span>' + (cat ? cat.icon + " " + esc(cat.name) : "") + '</span><span>سؤال ' + (TQ.qi + 1) + ' من ' + TQ.n + '</span></div>';
+    if (TQ.ph === "ask") {
+      var myAns = MYANS[TQ.qi];
+      overlay(head +
+        '<div style="font-size:19px;font-weight:900;line-height:1.6;margin:6px 0 16px">' + esc(q.q) + '</div>' +
+        '<div id="faTvOpts">' + q.o.map(function (o, i) {
+          var on = myAns === i;
+          return '<button data-o="' + i + '" style="display:block;width:100%;text-align:start;margin-bottom:9px;border:1px solid ' + (on ? "#5abeff" : "rgba(255,255,255,.2)") + ';background:' + (on ? "rgba(90,190,255,.2)" : "rgba(255,255,255,.05)") + ';color:inherit;border-radius:14px;padding:14px;font:inherit;font-size:15.5px;font-weight:800">' + esc(o) + '</button>';
+        }).join("") + '</div>' +
+        '<div id="faTvSt" style="margin-top:12px;font-size:13.5px;opacity:.85;text-align:center">' + (myAns != null ? "إجابتك اتسجلت — مستني الباقي" : "اختار إجابة") + '</div>');
+      Array.prototype.forEach.call(document.querySelectorAll("[data-o]"), function (b) {
+        b.onclick = function () {
+          var i = Number(b.getAttribute("data-o"));
+          var rid = room().id;
+          MYANS[TQ.qi] = i;
+          put(rid, "ta:" + TQ.qi + ":" + meId(), String(i));
+          SEENQ = "";
+          render();
+        };
+      });
+      return;
+    }
+    if (TQ.ph === "rev") {
+      var c = TQ.c;
+      overlay(head +
+        '<div style="font-size:19px;font-weight:900;line-height:1.6;margin:6px 0 16px">' + esc(q.q) + '</div>' +
+        q.o.map(function (o, i) {
+          var ok = i === c, mine = MYANS[TQ.qi] === i;
+          var bg = ok ? "rgba(55,211,155,.22)" : (mine ? "rgba(255,90,90,.18)" : "rgba(255,255,255,.04)");
+          var bd = ok ? "#37d39b" : (mine ? "#ff5a5a" : "rgba(255,255,255,.15)");
+          return '<div style="margin-bottom:9px;border:1px solid ' + bd + ';background:' + bg + ';border-radius:14px;padding:14px;font-size:15.5px;font-weight:800">' + (ok ? "✅ " : (mine ? "❌ " : "")) + esc(o) + '</div>';
+        }).join("") +
+        '<div style="margin-top:12px;font-size:13.5px;opacity:.85;text-align:center">' + (MYANS[TQ.qi] === c ? "إجابة صح 🎉" : "الإجابة الصح متعلمة بالأخضر") + '</div>' +
+        '<div style="margin-top:14px;font-size:13px;line-height:1.9;opacity:.9">' + scoreRows(TQ.sc) + '</div>');
+      return;
+    }
+    if (TQ.ph === "end") {
+      var rk = Object.keys(TQ.sc || {}).map(function (n) { return { n: n, p: TQ.sc[n] }; }).sort(function (a, b) { return b.p - a.p; });
+      overlay('<div style="font-size:24px;font-weight:900;text-align:center;margin:20px 0 14px">🏁 خلصت الأسئلة</div>' +
+        '<div style="font-size:15px;line-height:2.1;text-align:center">' + (rk.length ? rk.map(function (x, i) { return (i + 1) + ". " + esc(x.n) + " — " + x.p; }).join("<br>") : "—") + '</div>' +
+        '<div style="font-size:19px;font-weight:900;color:#7cf0c5;text-align:center;margin-top:14px">الفايز: ' + esc(rk[0] ? rk[0].n : "—") + '</div>' +
+        '<button id="faTvClose" style="display:block;width:100%;margin-top:20px;border:0;border-radius:16px;padding:16px;font:inherit;font-size:17px;font-weight:900;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a">تمام</button>');
+      var cb = document.getElementById("faTvClose");
+      if (cb) cb.onclick = function () { closeOv(); if (isHost()) { var rr = room(); if (rr) put(rr.id, "tq", ""); } TQ = null; SEENQ = ""; };
+      return;
+    }
+  }
+  function scoreRows(sc) {
+    var rk = Object.keys(sc || {}).map(function (n) { return { n: n, p: sc[n] }; }).sort(function (a, b) { return b.p - a.p; });
+    if (!rk.length) return "";
+    return rk.map(function (x) { return esc(x.n) + ": " + x.p; }).join(" · ");
+  }
+
+  /* ===== المضيف: يقفل السؤال ويكشف الإجابة ويحسب النقط ===== */
+  var ANSROWS = [];
+  function hostTick() {
+    if (!TQ || TQ.ph !== "ask" || !isHost()) return;
+    var ps = players().map(pid).filter(Boolean);
+    var pre = "ta:" + TQ.qi + ":";
+    var got = ANSROWS.filter(function (r) { return r.k.indexOf(pre) === 0; });
+    var elapsed = Date.now() - (QSTART || Date.now());
+    if (got.length < ps.length && elapsed < 20000) return;
+    var q = qOf(TQ.qs[TQ.qi]); if (!q) return;
+    var t = JSON.parse(JSON.stringify(TQ));
+    t.ph = "rev"; t.c = q.c;
+    var sc = t.sc || {};
+    got.forEach(function (r) {
+      var idp = r.k.slice(pre.length);
+      var nm = idp;
+      players().forEach(function (p) { if (pid(p) === idp) nm = p.name || idp; });
+      if (Number(r.v) === q.c) sc[nm] = (sc[nm] || 0) + 1;
+    });
+    t.sc = sc;
+    t.got = got.length;
+    TQ = t; put(room().id, "tq", t);
+  }
+  function hostNext() {
+    if (!TQ || TQ.ph !== "rev" || !isHost()) return;
+    if (Date.now() - (SEENT || 0) < 2600) return;
+    var t = JSON.parse(JSON.stringify(TQ));
+    if (t.qi + 1 >= t.n) { t.ph = "end"; }
+    else { t.qi = t.qi + 1; t.ph = "ask"; t.ans = {}; t.qts = Date.now(); }
+    TQ = t; put(room().id, "tq", t);
+  }
+
+  setInterval(function () {
+    try {
+      lobbyBtn();
+      var r = room();
+      if (!r || r.game_key !== "trivia") { if (TQ) { TQ = null; closeOv(); } return; }
+      if (TKEY !== r.id) { TKEY = r.id; TQ = null; SEENQ = ""; closeOv(); }
+      rows(r.id).then(function (list) {
+        var row = (list || []).filter(function (x) { return x.k === "tq"; })[0];
+        var v = row ? row.v : "";
+        if (!v) { if (TQ) { TQ = null; closeOv(); } return; }
+        try { var t = typeof v === "string" ? JSON.parse(v) : v; } catch (e) { return; }
+        if (!t || !t.qs) { if (TQ) { TQ = null; closeOv(); } return; }
+        ANSROWS = (list || []).filter(function (x) { return String(x.k).indexOf("ta:") === 0; });
+        if (CURQ !== t.qi) { CURQ = t.qi; QSTART = Date.now(); MYANS[t.qi] = undefined; }
+        if (t.ph === "rev" && TQ_ph() !== "rev") SEENT = Date.now();
+        TQ = t;
+        render();
+        hostTick();
+        hostNext();
+      });
+    } catch (e) {}
+  }, 1200);
+  function TQ_ph() { return TQ ? TQ.ph : ""; }
+})();
+
+</script>
 </body>
 </html>
