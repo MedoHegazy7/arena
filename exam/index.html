@@ -254,12 +254,19 @@ function question() {
     '<p class="sub" style="margin:0 0 8px">سؤال ' + pos + ' من ' + total + ' · دور <b>' + esc(tp ? tp.name : "—") + '</b></p>';
   var body = "", foot = "";
   if (ref.t === "mcq" || ref.t === "tf") {
-    var opts = ref.t === "mcq" ? q.opts.map(function (o, i) { return { en: o.en, ar: o.ar, i: i }; }) : [{ en: "True", ar: "صح", i: 1 }, { en: "False", ar: "غلط", i: 0 }];
+    var nOpt = ref.t === "mcq" ? 4 : 2;
+    var perm = ((d.perms || {})[d.qi]) || null;
+    if (!perm || perm.length !== nOpt) { perm = []; for (var pi = 0; pi < nOpt; pi++) perm.push(pi); }
+    var logical = function (li) {
+      if (ref.t === "mcq") return { en: q.opts[li].en, ar: q.opts[li].ar, li: li };
+      return li === 1 ? { en: "True", ar: "صح", li: 1 } : { en: "False", ar: "غلط", li: 0 };
+    };
+    var correctLi = ref.t === "mcq" ? q.ans : (q.ans ? 1 : 0);
     body = '<div class="card"><div class="q-en">' + esc(q.q) + '</div><div class="q-ar">' + esc(q.qa) + '</div>' +
-      opts.map(function (o) {
-        var cls = "opt";
-        if (myAns) { var correct = (ref.t === "mcq" ? q.ans : (q.ans ? 1 : 0)); if (o.i === correct) cls += " ok"; else if (o.i === myAns.choice) cls += " bad"; }
-        return '<button class="' + cls + '" ' + (myAns || !mine ? "disabled" : "") + ' onclick="doAnswer(' + o.i + ')"><span class="en">' + esc(o.en) + '</span><span class="ar">' + esc(o.ar) + '</span></button>';
+      perm.map(function (li) {
+        var o = logical(li), cls = "opt";
+        if (myAns) { if (li === correctLi) cls += " ok"; else if (li === Number(myAns.choice)) cls += " bad"; }
+        return '<button class="' + cls + '" ' + (myAns || !mine ? "disabled" : "") + ' onclick="doAnswer(' + li + ')"><span class="en">' + esc(o.en) + '</span><span class="ar">' + esc(o.ar) + '</span></button>';
       }).join("") + '</div>';
     if (myAns) body += revealMcq(q, ref, myAns);
     foot = myAns ? nextFoot(d) : (mine ? "" : '<button class="btn ghost" disabled>مستني ' + esc(tp ? tp.name : "") + ' يجاوب</button>');
@@ -335,12 +342,19 @@ function doJoin() {
     });
   });
 }
+function shufflePerm(ref) {
+  var n = (ref && ref.t === "mcq") ? 4 : 2, a = [];
+  for (var i = 0; i < n; i++) a.push(i);
+  for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)); var t = a[j]; a[j] = a[k]; a[k] = t; }
+  return a;
+}
 function setWant(n) { withBusy(function () { return mutate(function (d) { if (!isHost(d)) return false; d.want = n; }).then(render); }); }
 function doStart() {
   withBusy(function () {
     return mutate(function (d) {
       if (!isHost(d) || !(d.players || []).length) return false;
-      d.order = buildOrder(d.want || 20); d.phase = "q"; d.qi = 0; d.turn = 0; d.log = []; d.ans = null;
+      d.order = buildOrder(d.want || 20); d.phase = "q"; d.qi = 0; d.turn = 0; d.log = []; d.ans = null; d.perms = {};
+      d.perms[0] = shufflePerm(d.order[0]);
     }).then(render);
   });
 }
@@ -398,13 +412,14 @@ function doNext() {
       d.qi = (d.qi || 0) + 1;
       d.turn = ((d.turn || 0) + 1) % Math.max(1, n);
       d.ans = null;
-      if (d.qi >= (d.order || []).length) d.phase = "end";
+      d.perms = d.perms || {};
+      if (d.qi < (d.order || []).length && !d.perms[d.qi]) d.perms[d.qi] = shufflePerm(d.order[d.qi]);
     }).then(render);
   });
 }
 function doRematch() {
   withBusy(function () {
-    return mutate(function (d) { if (!isHost(d)) return false; d.phase = "lobby"; d.qi = 0; d.turn = 0; d.log = []; d.ans = null; d.order = []; }).then(render);
+    return mutate(function (d) { if (!isHost(d)) return false; d.phase = "lobby"; d.qi = 0; d.turn = 0; d.log = []; d.ans = null; d.order = []; d.perms = {}; }).then(render);
   });
 }
 /* ===== مزامنة ===== */
