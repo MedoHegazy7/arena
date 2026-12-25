@@ -2106,7 +2106,7 @@ setInterval(function(){try{
       '<div class="' + (st.turn === "a" ? "on" : "") + '"><span>' + esc(nameOf(a)) + '</span><b>' + fmt(ta) + "</b></div>" +
       '<div class="' + (st.turn === "b" ? "on" : "") + '"><span>' + esc(nameOf(b)) + '</span><b>' + fmt(tb) + "</b></div></div>";
   }
-  var PLAYER_IMG = {"Aaron Ramsey":"img/players/aaron-ramsey.jpg","Abderrazak Hamdallah":"img/players/abderrazak-hamdallah.jpg","Achraf Hakimi":"img/players/achraf-hakimi.jpg","Adriano":"img/players/adriano.jpg","Alan Shearer":"img/players/alan-shearer.jpg","Aleksandar Kolarov":"img/players/aleksandar-kolarov.jpg","Alessandro Del Piero":"img/players/alessandro-del-piero.jpg","Ali Al-Bulaihi":"img/players/ali-al-bulaihi.jpg","Ali Maaloul":"img/players/ali-maaloul.jpg","Alisson Becker":"img/players/alisson-becker.jpg","Andrea Pirlo":"img/players/andrea-pirlo.jpg","Andres Iniesta":"img/players/andres-iniesta.jpg","Angel Di Maria":"img/players/angel-di-maria.jpg","Antoine Griezmann":"img/players/antoine-griezmann.jpg","Antony":"img/players/antony.jpg","Ashley Cole":"img/players/ashley-cole.jpg","Aymen Mathlouthi":"img/players/aymen-mathlouthi.jpg","Bafetimbi Gomis":"img/players/bafetimbi-gomis.jpg","Baghdad Bounedjah":"img/players/baghdad-bounedjah.jpg","Bastian Schweinsteiger":"img/players/bastian-schweinsteiger.jpg","Bobby Charlton":"img/players/bobby-charlton.jpg","Cafu":"img/players/cafu.jpg","Carlos Tevez":"img/players/carlos-tevez.jpg","Casemiro":"img/players/casemiro.jpg","Claude Makelele":"img/players/claude-makelele.jpg","Cristiano Ronaldo":"img/players/cristiano-ronaldo.jpg","Dani Alves":"img/players/dani-alves.jpg","David Beckham":"img/players/david-beckham.jpg","Davor Suker":"img/players/davor-suker.jpg","Dejan Stankovic":"img/players/dejan-stankovic.jpg","Didier Drogba":"img/players/didier-drogba.jpg","Dunga":"img/players/dunga.jpg","Ederson":"img/players/ederson.jpg","Edinson Cavani":"img/players/edinson-cavani.jpg","Emiliano Martinez":"img/players/emiliano-martinez.jpg","Enzo Fernandez":"img/players/enzo-fernandez.jpg","Eric Cantona":"img/players/eric-cantona.jpg","Erling Haaland":"img/players/erling-haaland.jpg","Essam El Hadary":"img/players/essam-el-hadary.jpg","Fabinho":"img/players/fabinho.jpg","Fernando Muslera":"img/players/fernando-muslera.jpg","Firas Al-Buraikan":"img/players/firas-al-buraikan.jpg","Franz Beckenbauer":"img/players/franz-beckenbauer.jpg","Gabriel Jesus":"img/players/gabriel-jesus.jpg","Gary Lineker":"img/players/gary-lineker.jpg","George Best":"img/players/george-best.jpg","Gianluigi Buffon":"img/players/gianluigi-buffon.jpg","Gilberto Silva":"img/players/gilberto-silva.jpg","Gonzalo Higuain":"img/players/gonzalo-higuain.jpg","Hossam Ghaly":"img/players/hossam-ghaly.jpg","Houssem Aouar":"img/players/houssem-aouar.jpg","Hugo Lloris":"img/players/hugo-lloris.jpg","Iker Casillas":"img/players/iker-casillas.jpg","Islam Slimani":"img/players/islam-slimani.jpg","James Rodriguez":"img/players/james-rodriguez.jpg","Javier Mascherano":"img/players/javier-mascherano.jpg","Javier Zanetti":"img/players/javier-zanetti.jpg","Jerome Boateng":"img/players/jerome-boateng.jpg","John Terry":"img/players/john-terry.jpg","Joshua Kimmich":"img/players/joshua-kimmich.jpg","Julian Alvarez":"img/players/julian-alvarez.jpg","Juninho Pernambucano":"img/players/juninho-pernambucano.jpg","Kaka":"img/players/kaka.jpg","Kalidou Koulibaly":"img/players/kalidou-koulibaly.jpg","Karim Benzema":"img/players/karim-benzema.jpg","Kenny Dalglish":"img/players/kenny-dalglish.jpg","Kevin De Bruyne":"img/players/kevin-de-bruyne.jpg","Kingsley Coman":"img/players/kingsley-coman.jpg","Kylian Mbappe":"img/players/kylian-mbappe.jpg","Lautaro Martinez":"img/players/lautaro-martinez.jpg","Leon Goretzka":"img/players/leon-goretzka.jpg","Lilian Thuram":"img/players/lilian-thuram.jpg","Lionel Messi":"img/players/lionel-messi.jpg","Luis Suarez":"img/players/luis-suarez.jpg","Luka Modric":"img/players/luka-modric.jpg","Manuel Neuer":"img/players/manuel-neuer.jpg","Marcel Desailly":"img/players/marcel-desailly.jpg","Marcelo":"img/players/marcelo.jpg","Marco Reus":"img/players/marco-reus.jpg","Mats Hummels":"img/players/mats-hummels.jpg","Mesut Ozil":"img/players/mesut-ozil.jpg","Michael Essien":"img/players/michael-essien.jpg","Miroslav Klose":"img/players/miroslav-klose.jpg","Mohamed Aboutrika":"img/players/mohamed-aboutrika.jpg","Mohamed Barakat":"img/players/mohamed-barakat.jpg","Mohamed Salah":"img/players/mohamed-salah.jpg","Mohammed Al-Owais":"img/players/mohammed-al-owais.jpg","Mostafa Mohamed":"img/players/mostafa-mohamed.jpg","N'Golo Kante":"img/players/ngolo-kante.jpg","Naby Keita":"img/players/naby-keita.jpg","Nemanja Matic":"img/players/nemanja-matic.jpg","Neymar":"img/players/neymar.jpg","Nicolas Otamendi":"img/players/nicolas-otamendi.jpg","Oliver Kahn":"img/players/oliver-kahn.jpg","Olivier Giroud":"img/players/olivier-giroud.jpg","Omar Marmoush":"img/players/omar-marmoush.jpg","Ousmane Dembele":"img/players/ousmane-dembele.jpg","Paolo Maldini":"img/players/paolo-maldini.jpg","Patrick Vieira":"img/players/patrick-vieira.jpg","Paul Pogba":"img/players/paul-pogba.jpg","Pele":"img/players/pele.jpg","Percy Tau":"img/players/percy-tau.jpg","Philipp Lahm":"img/players/philipp-lahm.jpg","Pierre-Emerick Aubameyang":"img/players/pierre-emerick-aubameyang.jpg","Presnel Kimpembe":"img/players/presnel-kimpembe.jpg","Radamel Falcao":"img/players/radamel-falcao.jpg","Raphael Varane":"img/players/raphael-varane.jpg","Raphinha":"img/players/raphinha.jpg","Rio Ferdinand":"img/players/rio-ferdinand.jpg","Rivaldo":"img/players/rivaldo.jpg","Riyad Mahrez":"img/players/riyad-mahrez.jpg","Robert Lewandowski":"img/players/robert-lewandowski.jpg","Robert Prosinecki":"img/players/robert-prosinecki.jpg","Roberto Carlos":"img/players/roberto-carlos.jpg","Roberto Firmino":"img/players/roberto-firmino.jpg","Robinho":"img/players/robinho.jpg","Rodrygo":"img/players/rodrygo.jpg","Romario":"img/players/romario.jpg","Ronaldinho":"img/players/ronaldinho.jpg","Ronaldo Nazario":"img/players/ronaldo-nazario.jpg","Ryan Giggs":"img/players/ryan-giggs.jpg","Sadio Mane":"img/players/sadio-mane.jpg","Salem Al-Dawsari":"img/players/salem-al-dawsari.jpg","Samuel Eto'o":"img/players/samuel-etoo.jpg","Saud Abdulhamid":"img/players/saud-abdulhamid.jpg","Serge Gnabry":"img/players/serge-gnabry.jpg","Sergio Aguero":"img/players/sergio-aguero.jpg","Sergio Ramos":"img/players/sergio-ramos.jpg","Sofyan Amrabat":"img/players/sofyan-amrabat.jpg","Steven Gerrard":"img/players/steven-gerrard.jpg","Thiago Silva":"img/players/thiago-silva.jpg","Thierry Henry":"img/players/thierry-henry.jpg","Thomas Muller":"img/players/thomas-muller.jpg","Toni Kroos":"img/players/toni-kroos.jpg","Vinicius Junior":"img/players/vinicius-junior.jpg","Virgil van Dijk":"img/players/virgil-van-dijk.jpg","Wael Gomaa":"img/players/wael-gomaa.jpg","Wayne Rooney":"img/players/wayne-rooney.jpg","Yasser Al-Shahrani":"img/players/yasser-al-shahrani.jpg","Yaya Toure":"img/players/yaya-toure.jpg","Youssef En-Nesyri":"img/players/youssef-en-nesyri.jpg","Youssef Msakni":"img/players/youssef-msakni.jpg","Zinedine Zidane":"img/players/zinedine-zidane.jpg"};
+  var PLAYER_IMG = {"Aaron Ramsey":"img/players/aaron-ramsey.jpg","Abderrazak Hamdallah":"img/players/abderrazak-hamdallah.jpg","Achraf Hakimi":"img/players/achraf-hakimi.jpg","Adriano":"img/players/adriano.jpg","Alan Shearer":"img/players/alan-shearer.jpg","Aleksandar Kolarov":"img/players/aleksandar-kolarov.jpg","Alessandro Del Piero":"img/players/alessandro-del-piero.jpg","Ali Al-Bulaihi":"img/players/ali-al-bulaihi.jpg","Ali Maaloul":"img/players/ali-maaloul.jpg","Alisson Becker":"img/players/alisson-becker.jpg","Andrea Pirlo":"img/players/andrea-pirlo.jpg","Andres Iniesta":"img/players/andres-iniesta.jpg","Angel Di Maria":"img/players/angel-di-maria.jpg","Antoine Griezmann":"img/players/antoine-griezmann.jpg","Antony":"img/players/antony.jpg","Ashley Cole":"img/players/ashley-cole.jpg","Aymen Mathlouthi":"img/players/aymen-mathlouthi.jpg","Bafetimbi Gomis":"img/players/bafetimbi-gomis.jpg","Baghdad Bounedjah":"img/players/baghdad-bounedjah.jpg","Bastian Schweinsteiger":"img/players/bastian-schweinsteiger.jpg","Bobby Charlton":"img/players/bobby-charlton.jpg","Cafu":"img/players/cafu.jpg","Carlos Tevez":"img/players/carlos-tevez.jpg","Casemiro":"img/players/casemiro.jpg","Claude Makelele":"img/players/claude-makelele.jpg","Cristiano Ronaldo":"img/players/cristiano-ronaldo.jpg","Dani Alves":"img/players/dani-alves.jpg","David Beckham":"img/players/david-beckham.jpg","Davor Suker":"img/players/davor-suker.jpg","Dejan Stankovic":"img/players/dejan-stankovic.jpg","Didier Drogba":"img/players/didier-drogba.jpg","Dunga":"img/players/dunga.jpg","Ederson":"img/players/ederson.jpg","Edinson Cavani":"img/players/edinson-cavani.jpg","Emiliano Martinez":"img/players/emiliano-martinez.jpg","Enzo Fernandez":"img/players/enzo-fernandez.jpg","Eric Cantona":"img/players/eric-cantona.jpg","Erling Haaland":"img/players/erling-haaland.jpg","Essam El Hadary":"img/players/essam-el-hadary.jpg","Fabinho":"img/players/fabinho.jpg","Fernando Muslera":"img/players/fernando-muslera.jpg","Firas Al-Buraikan":"img/players/firas-al-buraikan.jpg","Franz Beckenbauer":"img/players/franz-beckenbauer.jpg","Gabriel Jesus":"img/players/gabriel-jesus.jpg","Gary Lineker":"img/players/gary-lineker.jpg","George Best":"img/players/george-best.jpg","Gianluigi Buffon":"img/players/gianluigi-buffon.jpg","Gilberto Silva":"img/players/gilberto-silva.jpg","Gonzalo Higuain":"img/players/gonzalo-higuain.jpg","Hossam Ghaly":"img/players/hossam-ghaly.jpg","Houssem Aouar":"img/players/houssem-aouar.jpg","Hugo Lloris":"img/players/hugo-lloris.jpg","Iker Casillas":"img/players/iker-casillas.jpg","Islam Slimani":"img/players/islam-slimani.jpg","James Rodriguez":"img/players/james-rodriguez.jpg","Javier Mascherano":"img/players/javier-mascherano.jpg","Javier Zanetti":"img/players/javier-zanetti.jpg","Jerome Boateng":"img/players/jerome-boateng.jpg","John Terry":"img/players/john-terry.jpg","Joshua Kimmich":"img/players/joshua-kimmich.jpg","Julian Alvarez":"img/players/julian-alvarez.jpg","Juninho Pernambucano":"img/players/juninho-pernambucano.jpg","Kaka":"img/players/kaka.jpg","Kalidou Koulibaly":"img/players/kalidou-koulibaly.jpg","Karim Benzema":"img/players/karim-benzema.jpg","Kenny Dalglish":"img/players/kenny-dalglish.jpg","Kevin De Bruyne":"img/players/kevin-de-bruyne.jpg","Kingsley Coman":"img/players/kingsley-coman.jpg","Kylian Mbappe":"img/players/kylian-mbappe.jpg","Lautaro Martinez":"img/players/lautaro-martinez.jpg","Leon Goretzka":"img/players/leon-goretzka.jpg","Lilian Thuram":"img/players/lilian-thuram.jpg","Lionel Messi":"img/players/lionel-messi.jpg","Luis Suarez":"img/players/luis-suarez.jpg","Luka Modric":"img/players/luka-modric.jpg","Manuel Neuer":"img/players/manuel-neuer.jpg","Marcel Desailly":"img/players/marcel-desailly.jpg","Marcelo":"img/players/marcelo.jpg","Marco Reus":"img/players/marco-reus.jpg","Mats Hummels":"img/players/mats-hummels.jpg","Mesut Ozil":"img/players/mesut-ozil.jpg","Michael Essien":"img/players/michael-essien.jpg","Miroslav Klose":"img/players/miroslav-klose.jpg","Mohamed Aboutrika":"img/players/mohamed-aboutrika.jpg","Mohamed Barakat":"img/players/mohamed-barakat.jpg","Mohamed Salah":"img/players/mohamed-salah.jpg","Mohammed Al-Owais":"img/players/mohammed-al-owais.jpg","Mostafa Mohamed":"img/players/mostafa-mohamed.jpg","N'Golo Kante":"img/players/ngolo-kante.jpg","Naby Keita":"img/players/naby-keita.jpg","Nemanja Matic":"img/players/nemanja-matic.jpg","Neymar":"img/players/neymar.jpg","Nicolas Otamendi":"img/players/nicolas-otamendi.jpg","Oliver Kahn":"img/players/oliver-kahn.jpg","Olivier Giroud":"img/players/olivier-giroud.jpg","Omar Marmoush":"img/players/omar-marmoush.jpg","Ousmane Dembele":"img/players/ousmane-dembele.jpg","Paolo Maldini":"img/players/paolo-maldini.jpg","Patrick Vieira":"img/players/patrick-vieira.jpg","Paul Pogba":"img/players/paul-pogba.jpg","Pele":"img/players/pele.jpg","Percy Tau":"img/players/percy-tau.jpg","Philipp Lahm":"img/players/philipp-lahm.jpg","Pierre-Emerick Aubameyang":"img/players/pierre-emerick-aubameyang.jpg","Presnel Kimpembe":"img/players/presnel-kimpembe.jpg","Radamel Falcao":"img/players/radamel-falcao.jpg","Raphael Varane":"img/players/raphael-varane.jpg","Raphinha":"img/players/raphinha.jpg","Rio Ferdinand":"img/players/rio-ferdinand.jpg","Rivaldo":"img/players/rivaldo.jpg","Riyad Mahrez":"img/players/riyad-mahrez.jpg","Robert Lewandowski":"img/players/robert-lewandowski.jpg","Robert Prosinecki":"img/players/robert-prosinecki.jpg","Roberto Carlos":"img/players/roberto-carlos.jpg","Roberto Firmino":"img/players/roberto-firmino.jpg","Robinho":"img/players/robinho.jpg","Rodrygo":"img/players/rodrygo.jpg","Romario":"img/players/romario.jpg","Ronaldinho":"img/players/ronaldinho.jpg","Ronaldo Nazario":"img/players/ronaldo-nazario.jpg","Ryan Giggs":"img/players/ryan-giggs.jpg","Sadio Mane":"img/players/sadio-mane.jpg","Salem Al-Dawsari":"img/players/salem-al-dawsari.jpg","Samuel Eto'o":"img/players/samuel-etoo.jpg","Saud Abdulhamid":"img/players/saud-abdulhamid.jpg","Serge Gnabry":"img/players/serge-gnabry.jpg","Sergio Aguero":"img/players/sergio-aguero.jpg","Sergio Ramos":"img/players/sergio-ramos.jpg","Sofyan Amrabat":"img/players/sofyan-amrabat.jpg","Steven Gerrard":"img/players/steven-gerrard.jpg","Thiago Silva":"img/players/thiago-silva.jpg","Thierry Henry":"img/players/thierry-henry.jpg","Thomas Muller":"img/players/thomas-muller.jpg","Toni Kroos":"img/players/toni-kroos.jpg","Vinicius Junior":"img/players/vinicius-junior.jpg","Virgil van Dijk":"img/players/virgil-van-dijk.jpg","Wael Gomaa":"img/players/wael-gomaa.jpg","Wayne Rooney":"img/players/wayne-rooney.jpg","Yasser Al-Shahrani":"img/players/yasser-al-shahrani.jpg","Yaya Toure":"img/players/yaya-toure.jpg","Youssef En-Nesyri":"img/players/youssef-en-nesyri.jpg","Youssef Msakni":"img/players/youssef-msakni.jpg","Zinedine Zidane":"img/players/zinedine-zidane.jpg","Akram Tawfik":"img/players/akram-tawfik.jpg","Alphonso Davies":"img/players/alphonso-davies.jpg","Andrew Robertson":"img/players/andrew-robertson.jpg","Ansu Fati":"img/players/ansu-fati.jpg","Antonio Rudiger":"img/players/antonio-rudiger.jpg","Arda Guler":"img/players/arda-guler.jpg","Aurelien Tchouameni":"img/players/aurelien-tchouameni.jpg","Bernardo Silva":"img/players/bernardo-silva.jpg","Bruno Fernandes":"img/players/bruno-fernandes.jpg","Bukayo Saka":"img/players/bukayo-saka.jpg","David Alaba":"img/players/david-alaba.jpg","Declan Rice":"img/players/declan-rice.jpg","Dusan Vlahovic":"img/players/dusan-vlahovic.jpg","Eduardo Camavinga":"img/players/eduardo-camavinga.jpg","Emam Ashour":"img/players/emam-ashour.jpg","Federico Chiesa":"img/players/federico-chiesa.jpg","Ferland Mendy":"img/players/ferland-mendy.jpg","Filip Kostic":"img/players/filip-kostic.jpg","Frenkie de Jong":"img/players/frenkie-de-jong.jpg","Hakan Calhanoglu":"img/players/hakan-calhanoglu.jpg","Jadon Sancho":"img/players/jadon-sancho.jpg","Joao Cancelo":"img/players/joao-cancelo.jpg","Jude Bellingham":"img/players/jude-bellingham.jpg","Karim Hafez":"img/players/karim-hafez.jpg","Kerem Akturkoglu":"img/players/kerem-akturkoglu.jpg","Khvicha Kvaratskhelia":"img/players/khvicha-kvaratskhelia.jpg","Kyle Walker":"img/players/kyle-walker.jpg","Lamine Yamal":"img/players/lamine-yamal.jpg","Luka Jovic":"img/players/luka-jovic.jpg","Manuel Akanji":"img/players/manuel-akanji.jpg","Marcus Rashford":"img/players/marcus-rashford.jpg","Marwan Attia":"img/players/marwan-attia.jpg","Memphis Depay":"img/players/memphis-depay.jpg","Mohamed El Shenawy":"img/players/mohamed-el-shenawy.jpg","Mohamed Hany":"img/players/mohamed-hany.jpg","Rafael Leao":"img/players/rafael-leao.jpg","Victor Osimhen":"img/players/victor-osimhen.jpg"};
 function playerPhoto(nm, big) {
     var src = PLAYER_IMG[nm] || null;
     var size = big ? 96 : 62;
@@ -4892,6 +4892,134 @@ function playerPhoto(nm, big) {
       });
     };
     wrap.parentNode.insertBefore(b, wrap);
+  }
+  setInterval(function () { try { tick(); } catch (e) {} }, 1000);
+})();
+</script>
+
+<script>
+/* ===== تنبيه "دورك": اهتزاز + صوت + توست ===== */
+(function () {
+  if (window.__faTurn) return; window.__faTurn = 1;
+  var LAST = "", ACTX = null;
+  function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+  function meId() { var A = (window.Arena && window.Arena.state) || {}; return (A.me && (A.me.playerId || A.me.id)) || null; }
+
+  function isMyTurn(r) {
+    var st = r.state || {}, me = meId();
+    if (!me || r.status !== "play") return false;
+    if (r.game_key === "whoami") {
+      if (st.ph === "pick") return st.a === me;
+      if (st.ph === "ask") return st.b === me;
+      if (st.ph === "ans") return st.a === me;
+      return false;
+    }
+    if (r.game_key === "thirty") return st.turn === me && st.step !== "ask";
+    if (r.game_key === "friends") return st.sub === me;
+    if (st.turn) return st.turn === me;
+    if (st.t) return st.t === me;
+    return false;
+  }
+  function beep() {
+    try {
+      ACTX = ACTX || new (window.AudioContext || window.webkitAudioContext)();
+      if (ACTX.state === "suspended") ACTX.resume();
+      var o = ACTX.createOscillator(), g = ACTX.createGain();
+      o.type = "sine"; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, ACTX.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.16, ACTX.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ACTX.currentTime + 0.22);
+      o.connect(g); g.connect(ACTX.destination);
+      o.start(); o.stop(ACTX.currentTime + 0.24);
+    } catch (e) {}
+  }
+  function buzz() {
+    try { if (navigator.vibrate) navigator.vibrate([130, 70, 130]); } catch (e) {}
+    window.__faTurnHits = (window.__faTurnHits || 0) + 1;
+    var t = document.getElementById("faTurnToast");
+    if (t) t.remove();
+    t = document.createElement("div");
+    t.id = "faTurnToast";
+    t.textContent = "دورك! 🎯";
+    t.style.cssText = "position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483500;background:#37d39b;color:#04231a;font:inherit;font-size:15px;font-weight:900;padding:9px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.45)";
+    document.body.appendChild(t);
+    setTimeout(function () { if (t && t.parentNode) t.remove(); }, 2600);
+  }
+  setInterval(function () {
+    try {
+      var r = room();
+      if (!r) { LAST = ""; return; }
+      var mine = isMyTurn(r);
+      var key = r.id + ":" + mine + ":" + JSON.stringify((r.state || {}).ph || (r.state || {}).step || "");
+      if (mine && !LAST.startsWith(r.id + ":true")) { buzz(); beep(); }
+      LAST = key;
+    } catch (e) {}
+  }, 900);
+  document.addEventListener("click", function () { try { if (ACTX && ACTX.state === "suspended") ACTX.resume(); } catch (e) {} }, true);
+})();
+</script>
+
+<script>
+/* ===== "فيه غلط؟" — بلاغ عن سؤال، مخزّن في arena_set مفتاح reports ===== */
+(function () {
+  if (window.__faRep) return; window.__faRep = 1;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var ANON = null;
+  try { var m = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/); ANON = m && m[1]; } catch (e) {}
+  function tok() { try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; } }
+  function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+  function meName() { var A = (window.Arena && window.Arena.state) || {}; return (A.me && A.me.name) || "لاعب"; }
+  function H() { var t = tok(); return { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json" }; }
+
+  function currentQ() {
+    var st0 = (room() || {}).state || {};
+    if (st0.log && st0.log.length) {
+      var lastq = st0.log[st0.log.length - 1];
+      if (lastq && lastq.q) return String(lastq.q);
+    }
+    var el = document.querySelector("#gvBody .gv-q");
+    var txt = el ? el.textContent.trim() : "";
+    if (txt) return txt;
+    var st = (room() || {}).state || {};
+    var q = st.q;
+    if (typeof q === "string") { try { q = JSON.parse(q); } catch (e) { return q; } }
+    return (q && (q.q || q.p)) || "";
+  }
+  function send() {
+    var r = room(); if (!r) return;
+    var q = currentQ() || "(سؤال غير معروف)";
+    fetch(SUPA + "/rest/v1/arena_set?room_id=eq." + r.id + "&k=eq.reports&select=v", { headers: H() })
+      .then(function (x) { return x.ok ? x.json() : null; })
+      .then(function (rows) {
+        var arr = [];
+        try { arr = (rows && rows[0] && rows[0].v) ? JSON.parse(rows[0].v) : []; } catch (e) { arr = []; }
+        arr.push({ q: String(q).slice(0, 200), g: r.game_key || "", ts: Date.now(), by: meName() });
+        return fetch(SUPA + "/rest/v1/arena_set?on_conflict=room_id,k", {
+          method: "POST",
+          headers: Object.assign({}, H(), { Prefer: "resolution=merge-duplicates,return=minimal" }),
+          body: JSON.stringify([{ room_id: r.id, k: "reports", v: JSON.stringify(arr.slice(-100)) }])
+        });
+      })
+      .catch(function () {})
+      .then(function () {
+        var b = document.getElementById("faRepBtn");
+        if (b) { b.textContent = "تم — شكراً ✅"; b.disabled = true; setTimeout(function () { if (b) { b.textContent = "⚠ فيه غلط؟"; b.disabled = false; } }, 3000); }
+        window.__faRepSent = (window.__faRepSent || 0) + 1;
+      });
+  }
+  function tick() {
+    var r = room();
+    var b = document.getElementById("faRepBtn");
+    var inGame = r && (r.status === "play" || r.status === "ask");
+    if (!inGame) { if (b) b.remove(); return; }
+    if (b) return;
+    var body = document.getElementById("gvBody");
+    if (!body || !body.parentNode) return;
+    b = document.createElement("button");
+    b.id = "faRepBtn"; b.type = "button"; b.textContent = "⚠ فيه غلط؟";
+    b.style.cssText = "display:inline-block;margin:6px 0 0;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:#ffd479;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:700";
+    b.onclick = send;
+    body.appendChild(b);
   }
   setInterval(function () { try { tick(); } catch (e) {} }, 1000);
 })();
