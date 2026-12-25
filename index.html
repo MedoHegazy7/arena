@@ -2170,8 +2170,8 @@ function playerPhoto(nm, big) {
       var res = st.res || {};
       return {
         tag: tag,
-        body: '<div class="gv-card"><span class="gv-tag">الكسبان</span><div class="gv-big">' + esc(nameOf(res.win)) + "</div>" +
-          '<p class="gv-sub">' + (res.how === "name" ? "عرف الاسم" : "وقت الخصم خلص") + " · اللاعب كان " + esc(st.nm || "") + "</p></div>" +
+        body: '<div class="gv-card"><span class="gv-tag">الكسبان</span><div class="gv-big">' + esc(res.win === "bot" ? "الكمبيوتر" : nameOf(res.win)) + "</div>" +
+          '<p class="gv-sub">' + (res.how === "name" ? "عرف الاسم" : "وقت الخصم خلص") + " · اللاعب كان " + esc(st.nma || st.nm || "") + (st.nmb ? " · وانت كنت " + esc(st.nmb) : "") + "</p></div>" +
           clockBar(st, r),
         foot: host() ? '<button class="primary full" data-g="start">جولة جديدة</button>' : '<p class="gv-wait">المضيف يبدأ جولة جديدة.</p>'
       };
@@ -2221,7 +2221,7 @@ function playerPhoto(nm, big) {
     var box = document.getElementById("gc-mini");
     if (box && MINI_KEY !== r.id) {
       MINI_KEY = r.id;
-      call("arena_guess_card", { r: r.id }).then(function (c) {
+      window.__faCard(r.id).then(function (c) {
         if (!c || !c.nm) return;
         var ph = box.querySelector(".gc-mini-ph"), tx = box.querySelector(".gc-mini-tx");
         if (ph) ph.innerHTML = playerPhoto(c.nm, false).replace(/width:62px;height:62px/, "width:40px;height:40px").replace(/margin:0 auto 8px/, "margin:0");
@@ -2231,7 +2231,7 @@ function playerPhoto(nm, big) {
     if (st.ph === "over" || myId() !== st.a) return;
     var el = document.getElementById("gc-card");
     if (!el || el.getAttribute("data-done")) return;
-    call("arena_guess_card", { r: r.id }).then(function (c) {
+    window.__faCard(r.id).then(function (c) {
       if (!c || !c.nm) return;
       el.setAttribute("data-done", "1");
       var nm = el.querySelector(".nm");
@@ -5392,6 +5392,275 @@ function playerPhoto(nm, big) {
     } catch (e) {}
   }, 400);
   try { history.replaceState({ fa: 0 }, ""); } catch (e) {}
+})();
+
+</script>
+<script>
+/* ===== تحدي التخمين: بوابة قدرات + بطاقة كل لاعب + وقت اللعب ===== */
+(function () {
+  if (window.__faCard) return;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var ANON = null;
+  try { var m = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/); ANON = m && m[1]; } catch (e) {}
+  function tok() { try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; } }
+  function rpc2(name, body) {
+    return fetch(SUPA + "/rest/v1/rpc/" + name, {
+      method: "POST",
+      headers: { apikey: ANON, Authorization: "Bearer " + tok(), "Content-Type": "application/json" },
+      body: JSON.stringify(body || {})
+    }).then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} return { ok: r.ok, status: r.status, body: j }; }); })
+      .catch(function () { return { ok: false, status: 0, body: null }; });
+  }
+  window.__faGuessNew = false;
+  /* البوابة: 404 يعني السيرفر القديم — أي حاجة تانية (400/200) يعني الدوال الجديدة موجودة */
+  rpc2("arena_guess_cards", { r: "00000000-0000-0000-0000-000000000000" }).then(function (x) {
+    window.__faGuessNew = (x.status !== 404 && x.status !== 0);
+    if (window.__faGuessNew) document.documentElement.setAttribute("data-guess", "new");
+  });
+  window.__faCard = function (rid) {
+    return rpc2("arena_guess_cards", { r: rid }).then(function (x) {
+      if (x.ok && x.body && (x.body.nm || x.body.mine)) return x.body;
+      return rpc2("arena_guess_card", { r: rid }).then(function (y) { return y.ok ? y.body : null; });
+    });
+  };
+  /* اختيار وقت اللعب — بيظهر بس على السيرفر الجديد وفي لوبي غرفة التخمين للمضيف */
+  function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+  function host() { var A = (window.Arena && window.Arena.state) || {}; return !!(A.room && A.me && A.room.host_id === A.me.userId); }
+  function chips() {
+    var old = document.getElementById("faGuessTime");
+    var r = room();
+    if (!window.__faGuessNew || !r || r.game_key !== "whoami" || r.status !== "lobby" || !host()) { if (old) old.remove(); return; }
+    if (old) return;
+    var box = document.createElement("div");
+    box.id = "faGuessTime";
+    box.style.cssText = "display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0 6px;flex-wrap:wrap";
+    box.innerHTML = '<span style="font-size:13px;opacity:.8;font-weight:800">وقت كل لاعب</span>' + [5, 10, 15].map(function (m) {
+      var on = (Number(window.__faGuessMins) || 5) === m;
+      return '<button type="button" data-fm="' + m + '" style="border:1px solid ' + (on ? "#37d39b" : "rgba(255,255,255,.2)") + ';background:' + (on ? "rgba(55,211,155,.18)" : "transparent") + ';color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:800">' + m + ' دقايق</button>';
+    }).join("");
+    var hostEl = document.getElementById("rvStart") || document.getElementById("rvLobby");
+    if (hostEl && hostEl.parentNode) hostEl.parentNode.insertBefore(box, hostEl);
+    Array.prototype.forEach.call(box.querySelectorAll("[data-fm]"), function (b) {
+      b.onclick = function () { window.__faGuessMins = Number(b.getAttribute("data-fm")); box.remove(); chips(); };
+    });
+  }
+  setInterval(function () { try { chips(); } catch (e) {} }, 1200);
+})();
+</script>
+<script>
+/* ===== تحدي التخمين: دور A في السؤال (ask2/ans2) ===== */
+(function () {
+  if (window.__faSym) return; window.__faSym = 1;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var ANON = null;
+  try { var m = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/); ANON = m && m[1]; } catch (e) {}
+  function tok() { try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; } }
+  function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+  function myId() { var A = (window.Arena && window.Arena.state) || {}; var m2 = A.me || {}; return m2.userId || m2.user_id || m2.id || ""; }
+  function call(a, d, as) {
+    var body = { r: room().id, a: a, d: d || {} };
+    if (as) body.d = Object.assign({}, body.d, { as: as });
+    return fetch(SUPA + "/rest/v1/rpc/arena_guess_act", {
+      method: "POST",
+      headers: { apikey: ANON, Authorization: "Bearer " + tok(), "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; });
+  }
+  var QS = ["لاعب كورة؟", "بيدافع؟", "بيلعب في إنجلترا؟", "بيلعب في إسبانيا؟", "هو حارس؟", "عمره فوق ٣٠؟", "بيلعب في مصر؟", "لاعب هجومي؟"];
+  var PANEL = null;
+  function panel(html) {
+    if (!PANEL) {
+      PANEL = document.createElement("div");
+      PANEL.id = "faSymPanel";
+      PANEL.style.cssText = "position:fixed;inset-inline:10px;bottom:10px;z-index:2147483450;background:#0b1522;border:1px solid rgba(90,190,255,.4);border-radius:16px;padding:12px;color:#e8eef7;box-shadow:0 10px 30px rgba(0,0,0,.5)";
+      document.body.appendChild(PANEL);
+    }
+    PANEL.innerHTML = html;
+    return PANEL;
+  }
+  function hide() { if (PANEL) { PANEL.remove(); PANEL = null; } }
+  function askPanel() {
+    panel('<div style="font-size:14px;font-weight:900;margin-bottom:8px">دورك تسأل ' + "😈" + ' — اسأل عن بطاقة خصمك</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + QS.map(function (q, i) {
+        return '<button data-q="' + i + '" style="border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;border-radius:999px;padding:7px 10px;font:inherit;font-size:12.5px">' + q + '</button>';
+      }).join("") + '</div>' +
+      '<div style="display:flex;gap:6px"><input id="faSymQ" maxlength="80" placeholder="أو اكتب سؤالك…" style="flex:1;border:1px solid rgba(255,255,255,.2);background:#0e1a2a;color:inherit;border-radius:12px;padding:11px;font:inherit;font-size:14px">' +
+      '<button id="faSymSend" style="border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:900;background:#37d39b;color:#04231a">ابعت</button></div>');
+    Array.prototype.forEach.call(PANEL.querySelectorAll("[data-q]"), function (b) {
+      b.onclick = function () { var i = Number(b.getAttribute("data-q")); var inp = document.getElementById("faSymQ"); if (inp) inp.value = QS[i]; };
+    });
+    var s = document.getElementById("faSymSend");
+    if (s) s.onclick = function () {
+      var v = (document.getElementById("faSymQ") || {}).value || "";
+      if (!v.trim()) return;
+      s.disabled = true;
+      call("ask2", { q: v.trim() }).then(function () { hide(); });
+    };
+  }
+  function ansPanel() {
+    panel('<div style="font-size:14px;font-weight:900;margin-bottom:8px">دورك تجاوب — السؤال عن بطاقتك</div>' +
+      '<div style="display:flex;gap:8px"><button id="faSymY" style="flex:1;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:900;background:#37d39b;color:#04231a">نعم</button>' +
+      '<button id="faSymN" style="flex:1;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:12px;padding:13px;font:inherit;font-weight:900">لا</button></div>');
+    var y = document.getElementById("faSymY"), n = document.getElementById("faSymN");
+    if (y) y.onclick = function () { hide(); call("ans2", { y: true }); };
+    if (n) n.onclick = function () { hide(); call("ans2", { y: false }); };
+  }
+  setInterval(function () {
+    try {
+      if (window.__faGuessNew !== true) { hide(); return; }
+      var r = room();
+      if (!r || r.game_key !== "whoami" || r.status !== "play") { hide(); return; }
+      var st = r.state || {};
+      var me = myId();
+      var isA = me && me === st.a, isB = me && me === st.b;
+      var hasNew = false;
+      if (st.ph === "ask" && st.turn === "a" && isA) { askPanel(); hasNew = true; }
+      else if (st.ph === "ans" && st.turn === "b" && isB) { ansPanel(); hasNew = true; }
+      if (!hasNew) hide();
+    } catch (e) {}
+  }, 1200);
+})();
+
+</script>
+<script>
+/* ===== تحدي التخمين: اللعب ضد الكمبيوتر (سهل / متوسط / صعب) ===== */
+(function () {
+  if (window.__faBot) return; window.__faBot = 1;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var ANON = null;
+  try { var m = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/); ANON = m && m[1]; } catch (e) {}
+  function tok() { try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; } }
+  function H() { return { apikey: ANON, Authorization: "Bearer " + tok(), "Content-Type": "application/json" }; }
+  function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+  function isHost() { var A = (window.Arena && window.Arena.state) || {}; return !!(A.room && A.me && A.room.host_id === A.me.userId); }
+  function act(a, d, as) {
+    var body = { r: room().id, a: a, d: d || {} };
+    if (as) body.d = Object.assign({}, body.d, { as: as });
+    return fetch(SUPA + "/rest/v1/rpc/arena_guess_act", { method: "POST", headers: H(), body: JSON.stringify(body) })
+      .then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; });
+  }
+  var POOL = null, POOLROOM = "", QI = 0, LASTQ = "", BUSY = 0, LIED = 0;
+  function pool() {
+    var r = room(); if (!r) return Promise.resolve(null);
+    if (POOL && POOLROOM === r.id) return Promise.resolve(POOL);
+    return fetch(SUPA + "/rest/v1/rpc/arena_guess_pool_page", { method: "POST", headers: H(), body: JSON.stringify({ r: r.id }) })
+      .then(function (x) { return x.ok ? x.json() : null; })
+      .then(function (j) { if (Array.isArray(j)) { POOL = j; POOLROOM = r.id; } return POOL; })
+      .catch(function () { return null; });
+  }
+  /* ===== اختيار المستوى ===== */
+  function entry() {
+    var r = room();
+    var old = document.getElementById("faBotBtn");
+    if (window.__faGuessNew !== true || !r || r.game_key !== "whoami" || r.status !== "lobby" || !isHost()) { if (old) old.remove(); return; }
+    if (old) return;
+    var host = document.getElementById("faGuessTime") || document.getElementById("rvStart") || document.getElementById("rvLobby");
+    if (!host || !host.parentNode) return;
+    var b = document.createElement("button");
+    b.id = "faBotBtn"; b.type = "button"; b.textContent = "🤖 العب ضد الكمبيوتر";
+    b.style.cssText = "display:block;width:100%;margin:10px 0 6px;border:1px solid rgba(90,190,255,.55);background:rgba(90,190,255,.12);color:#cdeaff;border-radius:14px;padding:12px;font:inherit;font-size:15px;font-weight:800";
+    b.onclick = sheet;
+    host.parentNode.insertBefore(b, host);
+  }
+  function sheet() {
+    var old = document.getElementById("faBotSheet"); if (old) { old.remove(); return; }
+    var box = document.createElement("div");
+    box.id = "faBotSheet";
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483500;background:rgba(4,8,16,.97);color:#e8eef7;padding:20px 16px;text-align:center";
+    box.innerHTML = '<div style="font-size:19px;font-weight:900;margin-bottom:14px">🤖 العب ضد الكمبيوتر</div>' +
+      [["easy", "سهل", "بيسأل عشوائي وبيكدب ساعات"], ["medium", "متوسط", "بيضيّق الاحتمالات وبيسأل صح"], ["hard", "صعب", "أذكى سؤال كل دور وبيلعب بسرعة"]].map(function (l) {
+        return '<button data-b="' + l[0] + '" style="display:block;width:100%;text-align:start;margin-bottom:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:inherit;border-radius:14px;padding:14px;font:inherit"><b style="font-size:16px">' + l[1] + '</b><br><span style="font-size:12.5px;opacity:.75">' + l[2] + '</span></button>';
+      }).join("") +
+      '<button id="faBotX" style="margin-top:8px;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:12px;padding:10px 16px;font:inherit">إغلاق</button>';
+    document.body.appendChild(box);
+    document.getElementById("faBotX").onclick = function () { box.remove(); };
+    Array.prototype.forEach.call(box.querySelectorAll("[data-b]"), function (b) {
+      b.onclick = function () {
+        var lv = b.getAttribute("data-b");
+        box.remove();
+        POOL = null; POOLROOM = ""; QI = 0; LASTQ = ""; LIED = 0;
+        act("start", { bot: lv, secs: (Number(window.__faGuessMins) || 5) * 60 });
+      };
+    });
+  }
+  /* ===== عقل البوت ===== */
+  function attrs(c) {
+    var out = [];
+    Object.keys(c || {}).forEach(function (k) {
+      if (k === "id" || k === "nm") return;
+      var v = c[k];
+      if (typeof v === "string" && v.length > 1 && v.length < 24) out.push([k, v]);
+    });
+    return out;
+  }
+  function narrow(list, key, val) { return list.filter(function (c) { return String(c[key] || "") === String(val); }); }
+  function bestQuestion(list, level) {
+    if (level === "easy") {
+      var a0 = attrs(list[0] || {});
+      if (!a0.length) return null;
+      var pick = a0[Math.floor(Math.random() * a0.length)];
+      return { key: pick[0], val: pick[1], q: "هل " + pick[1] + "؟" };
+    }
+    var best = null, bestScore = 1e9;
+    var keys = {};
+    list.forEach(function (c) { attrs(c).forEach(function (p) { keys[p[0]] = 1; }); });
+    Object.keys(keys).forEach(function (k) {
+      var vals = {};
+      list.forEach(function (c) { var v = c[k]; if (v) vals[v] = (vals[v] || 0) + 1; });
+      Object.keys(vals).forEach(function (v) {
+        var sc = Math.abs(vals[v] - (list.length - vals[v]));
+        if (sc < bestScore && vals[v] < list.length) { bestScore = sc; best = { key: k, val: v, q: "هل " + v + "؟" }; }
+      });
+    });
+    return best;
+  }
+  function drive() {
+    if (window.__faGuessNew !== true || BUSY) return;
+    var r = room();
+    if (!r || r.game_key !== "whoami" || r.status !== "play") return;
+    var st = r.state || {};
+    if (!st.bot || st.ph === "over") return;
+    if (!isHost()) return;
+    var level = st.bot;
+    BUSY = 1;
+    pool().then(function (all) {
+      if (!all || !all.length) { BUSY = 0; return; }
+      var answers = (st.log || []).filter(function (x) { return x && x.y !== null && x.y !== undefined; });
+      var cand = all.slice();
+      /* تضييق باللي اتقال فعلاً — من غير أي قراءة لكارت المضيف */
+      answers.forEach(function (a) {
+        if (a.key && a.val) cand = a.y ? narrow(cand, a.key, a.val) : cand.filter(function (c) { return String(c[a.key] || "") !== String(a.val); });
+      });
+      if (!cand.length) cand = all.slice();
+      if (st.ph === "ask" && st.turn === "b") {
+        var q = bestQuestion(cand, level);
+        if (!q) { BUSY = 0; return; }
+        if (q.q === LASTQ) { BUSY = 0; return; }
+        LASTQ = q.q;
+        act("ask", { q: q.q, key: q.key, val: q.val }, "b").then(function () { BUSY = 0; });
+        return;
+      }
+      if (st.ph === "ans" && st.turn === "b") {
+        var last = (st.log || [])[st.log.length - 1] || {};
+        var yes = true;
+        if (level === "easy") {
+          if (LIED < 1 && Math.random() < 0.3) { yes = !yes; LIED = 1; } else { LIED = 0; }
+        }
+        act("ans2", { y: yes }, "b").then(function () { BUSY = 0; });
+        return;
+      }
+      /* تخمين */
+      var limit = level === "easy" ? 6 : (level === "medium" ? 3 : 1);
+      if (cand.length <= limit && st.ph === "ask") {
+        var pick = cand[Math.floor(Math.random() * cand.length)];
+        act("guess", { nm: pick.nm }, "b").then(function () { BUSY = 0; });
+        return;
+      }
+      BUSY = 0;
+    }).catch(function () { BUSY = 0; });
+  }
+  window.__faBotTest = { bestQuestion: bestQuestion, narrow: narrow, attrs: attrs };
+  setInterval(function () { try { entry(); drive(); } catch (e) {} }, 2000);
 })();
 
 </script>
