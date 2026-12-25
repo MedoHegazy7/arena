@@ -1705,7 +1705,7 @@ setInterval(function(){try{
     var el = document.getElementById("sideCupList");
     if (!el) return;
     call("arena_cup_top", {}).then(function (l) {
-      l = (l || []).filter(function (x) { return x && x.nm; });
+      l = (l || []).filter(function (x) { return x && x.nm && !(window.FATEST && window.FATEST(x.nm)); });
       if (!l.length) { el.innerHTML = '<p class="side-empty">لسه مفيش نقط.</p>'; return; }
       el.innerHTML = l.slice(0, 3).map(function (x, i) {
         return '<div class="side-row"><span>' + (i + 1) + '. ' + esc(x.nm) + '</span><b>' + (Number(x.pts) || 0) + '</b></div>';
@@ -1714,6 +1714,7 @@ setInterval(function(){try{
   }
   function peoplePanel() {
     call("arena_cup_people", {}).then(function (l) {
+      l = (l || []).filter(function (x) { return x && !(window.FATEST && window.FATEST(x.nm)); });
       var box = document.getElementById("faPeople");
       if (!box) {
         box = document.createElement("div");
@@ -1724,7 +1725,7 @@ setInterval(function(){try{
       var names = { domino: "دومينو", trivia: "المعلومات", thirty: "التلاتين", whoami: "التخمين", mafia: "مافيا", quick: "أسرع اجابة", song: "الاغنية", friends: "صحابه", imposter: "الامبوستر" };
       box.innerHTML = '<div style="max-width:560px;margin:0 auto">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 14px;position:sticky;top:0;background:#0b1220;padding:6px 0 10px">' +
-        '<b style="font-size:19px">سجل اللاعبين</b>' +
+        '<b style="font-size:19px">سجل كأس الشلة</b>' +
         '<button id="faPeopleX" style="border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:10px;padding:8px 12px;font:inherit">اغلاق</button></div>' +
         ((!l || !l.length) ? '<p style="opacity:.7">لسه محدش لعب ماتش كامل.</p>' :
           l.map(function (x) {
@@ -1909,7 +1910,6 @@ setInterval(function(){try{
   /* ---------- per-game settings panel (host, in the waiting room) ---------- */
   var SETDEF = {
     trivia: [["nq", "عدد الأسئلة", ["10", "20", "30", "60"]],
-             ["secs", "وقت السؤال", ["15", "20", "30", "45"]],
              ["bonus", "بونص السرعة", ["1", "0"]],
              ["cards", "كروت لكل لاعب", ["0", "2", "3", "4"]],
              ["reveal", "كشف الإجابات", ["1", "0"]],
@@ -1917,8 +1917,7 @@ setInterval(function(){try{
     whoami: [["clock", "وقت كل لاعب", ["180", "300", "420"]],
              ["bot", "مستوى البوت", ["1", "2", "3"]]],
     imposter: [["cat", "الكاتيجوري", ["money","food","drink","animal","place","cloth","brand","game","film","player","job","appl","sport","rand"]],
-               ["tier", "الصعوبة", ["1", "2", "3"]],
-               ["secs", "الوقت", ["300", "600", "900", "1200", "1500"]]],
+               ["tier", "الصعوبة", ["1", "2", "3"]]],
     domino: [["tgt", "هدف الماتش", ["51", "101"]],
              ["bot", "مستوى البوت", ["1", "2", "3"]]]
   };
@@ -4501,6 +4500,7 @@ function playerPhoto(nm, big) {
       rows.forEach(function (p) {
         var uid = p.user_id || p.name_key || p.name || p.id;
         if (!uid || seen[uid]) return;
+        if (window.FATEST && window.FATEST(p.name)) return;
         seen[uid] = 1;
         out.push(p);
       });
@@ -4553,6 +4553,7 @@ function playerPhoto(nm, big) {
       rows.forEach(function (p) {
         var k = p.user_id || p.name;
         if (!k || seen[k]) return;
+        if (window.FATEST && window.FATEST(p.name)) return;
         seen[k] = 1; out.push(p);
       });
       if (!out.length) { el.innerHTML = '<p class="side-empty">لسه محدش دخل.</p>'; return; }
@@ -4892,6 +4893,7 @@ function playerPhoto(nm, big) {
     var by = {};
     (arr || []).forEach(function (e) {
       if (!e || !e.n) return;
+      if (window.FATEST && window.FATEST(e.n)) return;
       var k = String(e.n);
       by[k] = by[k] || { n: k, p: 0, w: 0, g: 0, day: 0, week: 0 };
       by[k].p += Number(e.p) || 0;
@@ -6489,6 +6491,10 @@ function playerPhoto(nm, big) {
   });
 })();
 
+</script>
+<script>
+/* ===== hide test and bot names from every public list ===== */
+window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(String(n == null ? "" : n)); };
 </script>
 </body>
 </html>
