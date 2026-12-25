@@ -5024,5 +5024,39 @@ function playerPhoto(nm, big) {
   setInterval(function () { try { tick(); } catch (e) {} }, 1000);
 })();
 </script>
+
+<script>
+/* ===== مشاركة واتساب بضغطة ===== */
+(function () {
+  if (window.__faWa) return; window.__faWa = 1;
+  var NAMES = { domino: "الدومينو", imposter: "الإمبوستر", friends: "مين يعرف صحابه أكتر", trivia: "تحدي المعلومات", whoami: "تحدي التخمين", mafia: "المافيا", quick: "أسرع إجابة", thirty: "تحدي التلاتين" };
+  function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+  function waUrl(r) {
+    var base = location.origin + location.pathname;
+    var txt = "تعالى نلعب " + (NAMES[r.game_key] || "أرينا") + " على ساحة الأصحاب 🎮\nكود الغرفة: " + (r.code || "") + "\n" + base;
+    return "https://wa.me/?text=" + encodeURIComponent(txt);
+  }
+  function tick() {
+    var r = room();
+    var btn = document.getElementById("faWaBtn");
+    if (!r || r.status !== "lobby") { if (btn) btn.remove(); return; }
+    if (btn) return;
+    var copy = document.getElementById("rvCopy");
+    if (!copy || !copy.parentNode) return;
+    var b = document.createElement("button");
+    b.id = "faWaBtn"; b.type = "button"; b.textContent = "📲 واتساب";
+    b.className = "rv-share";
+    b.style.cssText = "background:#25D366;color:#04231a;border:0;font-weight:900";
+    b.onclick = function () {
+      var rr = room(); if (!rr) return;
+      var u = waUrl(rr);
+      window.__faWaUrl = u;
+      try { window.open(u, "_blank"); } catch (e) { location.href = u; }
+    };
+    copy.parentNode.insertBefore(b, copy.nextSibling);
+  }
+  setInterval(function () { try { tick(); } catch (e) {} }, 800);
+})();
+</script>
 </body>
 </html>
