@@ -840,17 +840,18 @@ setInterval(function(){try{
       here: "النسخة هنا: ٤ اختيارات، ٣٠ ثانية للسؤال، نقطة على الصح. مفيش فئات ولا قيم زي سين جيم، والمباراة هنا بتخلص عند ١٠ نقط (مش قاعدة من اللعبة الأصلية).",
     },
     {
-      name: "مين أنا؟",
-      sub: "الكارت على جبهتك · أسئلة آه أو لا · ٦٠ ثانية",
+      name: "تحدي التخمين",
+      sub: "٢ لاعبين · لاعب كرة سري · أسئلة نعم/لا · ساعة لكل واحد",
       icon: "🎭",
-      real: "من أنا؟ — Who Am I?",
+      real: "Guess Who — نسخة كرة القدم",
       origin:
-        "لعبة الكارت على الجبهة: إنت الشخص اللي مش شايف اسمه، والباقي شايفينه. أصلها لعبة الأسئلة العشرين (Twenty Questions).",
-      players: "٢ وأكتر",
+        "أصلها لعبة «خمّن مين» (Guess Who?) اللي ظهرت ١٩٧٩، وفكرة الأسئلة العشرين قبلها. هنا النسخة كرة قدم: كل واحد شايل لاعب سري وخصمه بيحاول يعرفه.",
+      players: "٢ بالظبط",
       flow:
-        "دور واحد في كل جولة. اللي عليه الدور مش شايف الكلمة، والباقي شايفينها. بيسأل أسئلة إجابتها آه أو لا بس، وفي الآخر بيكتب تخمينه.",
-      score: "نقطة (هنا ٢) لو عرف الشخصية.",
-      here: "النسخة هنا: ٦٠ ثانية للدور، والكلمة بتظهر لباقي اللاعبين بس، واللي عليه الدور بيكتب تخمينه. الكروت هنا كلمات عامة (أماكن وأشياء) مش مشاهير.",
+        "كل لاعب بيجيله لاعب كرة سري ويشوفه هو بس. بالتناوب: اللي عليه الدور بيسأل سؤال إجابته نعم أو لا (من بنك أسئلة مقسّم: النادي/المركز/الجنسية/الدوري/السن، أو سؤال من عنده)، والخصم بيرد نعم أو لا. كل لاعب عنده ساعة ٥ دقايق بتنقص في دوره هو بس.",
+      score: "اللي يعرف اسم لاعب الخصم بيكسب. لو وقت حد خلص، بيخسر. الغلط في الاسم بيخصم ٣٠ ثانية.",
+      here:
+        "كارت أحمر: ٣ أسئلة ورا بعض من غير ما الدور يتنقل. كارت أزرق: بيغيّر لاعب الخصم عشان يخسّر تخمينه. وفيه سجل تحت بكل سؤال ورد الخصم.",
     },
     
     {
@@ -2098,9 +2099,18 @@ setInterval(function(){try{
       '<div class="' + (st.turn === "a" ? "on" : "") + '"><span>' + esc(nameOf(a)) + '</span><b>' + fmt(ta) + "</b></div>" +
       '<div class="' + (st.turn === "b" ? "on" : "") + '"><span>' + esc(nameOf(b)) + '</span><b>' + fmt(tb) + "</b></div></div>";
   }
+  var PLAYER_IMG = {"Abderrazak Hamdallah":"img/players/abderrazak-hamdallah.jpg","Achraf Hakimi":"img/players/achraf-hakimi.jpg","Adriano":"img/players/adriano.jpg","Ahmed Hassan":"img/players/ahmed-hassan.jpg","Alessandro Del Piero":"img/players/alessandro-del-piero.jpg","Ali Al-Bulaihi":"img/players/ali-al-bulaihi.jpg","Ali Maaloul":"img/players/ali-maaloul.jpg","Alisson Becker":"img/players/alisson-becker.jpg","Andres Iniesta":"img/players/andres-iniesta.jpg","Angel Di Maria":"img/players/angel-di-maria.jpg","Antoine Griezmann":"img/players/antoine-griezmann.jpg","Antony":"img/players/antony.jpg","Bafetimbi Gomis":"img/players/bafetimbi-gomis.jpg","Bastian Schweinsteiger":"img/players/bastian-schweinsteiger.jpg","Bobby Charlton":"img/players/bobby-charlton.jpg","Cafu":"img/players/cafu.jpg","Carlos Tevez":"img/players/carlos-tevez.jpg","Casemiro":"img/players/casemiro.jpg","Claude Makelele":"img/players/claude-makelele.jpg","Cristiano Ronaldo":"img/players/cristiano-ronaldo.jpg","David Beckham":"img/players/david-beckham.jpg","Davor Suker":"img/players/davor-suker.jpg","Dejan Stankovic":"img/players/dejan-stankovic.jpg","Didier Drogba":"img/players/didier-drogba.jpg","Dunga":"img/players/dunga.jpg","Ederson":"img/players/ederson.jpg","Edinson Cavani":"img/players/edinson-cavani.jpg","Emiliano Martinez":"img/players/emiliano-martinez.jpg","Enzo Fernandez":"img/players/enzo-fernandez.jpg","Erling Haaland":"img/players/erling-haaland.jpg","Essam El Hadary":"img/players/essam-el-hadary.jpg","Fabinho":"img/players/fabinho.jpg","Fernando Muslera":"img/players/fernando-muslera.jpg","Firas Al-Buraikan":"img/players/firas-al-buraikan.jpg","Franz Beckenbauer":"img/players/franz-beckenbauer.jpg","Gabriel Jesus":"img/players/gabriel-jesus.jpg","Gary Lineker":"img/players/gary-lineker.jpg","George Best":"img/players/george-best.jpg","Gianluigi Buffon":"img/players/gianluigi-buffon.jpg","Gilberto Silva":"img/players/gilberto-silva.jpg","Gonzalo Higuain":"img/players/gonzalo-higuain.jpg","Hossam Ghaly":"img/players/hossam-ghaly.jpg","Houssem Aouar":"img/players/houssem-aouar.jpg","Hugo Lloris":"img/players/hugo-lloris.jpg","Iker Casillas":"img/players/iker-casillas.jpg","Islam Slimani":"img/players/islam-slimani.jpg","James Rodriguez":"img/players/james-rodriguez.jpg","Javier Mascherano":"img/players/javier-mascherano.jpg","Javier Zanetti":"img/players/javier-zanetti.jpg","Jerome Boateng":"img/players/jerome-boateng.jpg","John Terry":"img/players/john-terry.jpg","Joshua Kimmich":"img/players/joshua-kimmich.jpg","Julian Alvarez":"img/players/julian-alvarez.jpg","Kaka":"img/players/kaka.jpg","Kalidou Koulibaly":"img/players/kalidou-koulibaly.jpg","Karim Benzema":"img/players/karim-benzema.jpg","Kevin De Bruyne":"img/players/kevin-de-bruyne.jpg","Kingsley Coman":"img/players/kingsley-coman.jpg","Kylian Mbappe":"img/players/kylian-mbappe.jpg","Lautaro Martinez":"img/players/lautaro-martinez.jpg","Leon Goretzka":"img/players/leon-goretzka.jpg","Lilian Thuram":"img/players/lilian-thuram.jpg","Lionel Messi":"img/players/lionel-messi.jpg","Luis Suarez":"img/players/luis-suarez.jpg","Luka Modric":"img/players/luka-modric.jpg","Manuel Neuer":"img/players/manuel-neuer.jpg","Marcel Desailly":"img/players/marcel-desailly.jpg","Marcelo":"img/players/marcelo.jpg","Marco Reus":"img/players/marco-reus.jpg","Mats Hummels":"img/players/mats-hummels.jpg","Mesut Ozil":"img/players/mesut-ozil.jpg","Michael Essien":"img/players/michael-essien.jpg","Miroslav Klose":"img/players/miroslav-klose.jpg","Mohamed Barakat":"img/players/mohamed-barakat.jpg","Mohamed Salah":"img/players/mohamed-salah.jpg","Mohammed Al-Owais":"img/players/mohammed-al-owais.jpg","Mostafa Mohamed":"img/players/mostafa-mohamed.jpg","N'Golo Kante":"img/players/ngolo-kante.jpg","Naby Keita":"img/players/naby-keita.jpg","Neymar":"img/players/neymar.jpg","Nicolas Otamendi":"img/players/nicolas-otamendi.jpg","Oliver Kahn":"img/players/oliver-kahn.jpg","Omar Marmoush":"img/players/omar-marmoush.jpg","Ousmane Dembele":"img/players/ousmane-dembele.jpg","Paolo Maldini":"img/players/paolo-maldini.jpg","Patrick Vieira":"img/players/patrick-vieira.jpg","Paul Pogba":"img/players/paul-pogba.jpg","Pele":"img/players/pele.jpg","Philipp Lahm":"img/players/philipp-lahm.jpg","Pierre-Emerick Aubameyang":"img/players/pierre-emerick-aubameyang.jpg","Presnel Kimpembe":"img/players/presnel-kimpembe.jpg","Radamel Falcao":"img/players/radamel-falcao.jpg","Raphael Varane":"img/players/raphael-varane.jpg","Raphinha":"img/players/raphinha.jpg","Rio Ferdinand":"img/players/rio-ferdinand.jpg","Riyad Mahrez":"img/players/riyad-mahrez.jpg","Robert Lewandowski":"img/players/robert-lewandowski.jpg","Robert Prosinecki":"img/players/robert-prosinecki.jpg","Roberto Carlos":"img/players/roberto-carlos.jpg","Roberto Firmino":"img/players/roberto-firmino.jpg","Robinho":"img/players/robinho.jpg","Rodrygo":"img/players/rodrygo.jpg","Romario":"img/players/romario.jpg","Ronaldinho":"img/players/ronaldinho.jpg","Ronaldo Nazario":"img/players/ronaldo-nazario.jpg","Sadio Mane":"img/players/sadio-mane.jpg","Salem Al-Dawsari":"img/players/salem-al-dawsari.jpg","Samuel Eto'o":"img/players/samuel-etoo.jpg","Saud Abdulhamid":"img/players/saud-abdulhamid.jpg","Serge Gnabry":"img/players/serge-gnabry.jpg","Sergio Aguero":"img/players/sergio-aguero.jpg","Sergio Ramos":"img/players/sergio-ramos.jpg","Sofyan Amrabat":"img/players/sofyan-amrabat.jpg","Steven Gerrard":"img/players/steven-gerrard.jpg","Thiago Silva":"img/players/thiago-silva.jpg","Thierry Henry":"img/players/thierry-henry.jpg","Thomas Muller":"img/players/thomas-muller.jpg","Toni Kroos":"img/players/toni-kroos.jpg","Vinicius Junior":"img/players/vinicius-junior.jpg","Virgil van Dijk":"img/players/virgil-van-dijk.jpg","Wayne Rooney":"img/players/wayne-rooney.jpg","Yasser Al-Shahrani":"img/players/yasser-al-shahrani.jpg","Yaya Toure":"img/players/yaya-toure.jpg","Youssef En-Nesyri":"img/players/youssef-en-nesyri.jpg","Youssef Msakni":"img/players/youssef-msakni.jpg","Zinedine Zidane":"img/players/zinedine-zidane.jpg"};
+function playerPhoto(nm, big) {
+    var src = PLAYER_IMG[nm] || null;
+    var size = big ? 96 : 62;
+    if (src) return '<img src="' + src + '" alt="" style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;object-position:top center;border:2px solid rgba(124,240,197,.45);display:block;margin:0 auto 8px;background:#0d1a26">';
+    var ch = String(nm || "?").trim().charAt(0) || "?";
+    return '<span style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;background:rgba(124,240,197,.14);border:2px solid rgba(124,240,197,.35);font-weight:900;font-size:' + Math.round(size*0.42) + 'px">' + esc(ch) + '</span>';
+}
   function cardBox(st) {
     var swapped = st.blue ? '<p class="gv-sub">استخدمت الكارت الأزرق — اللاعب اتغير.</p>' : "";
-    return '<div class="gc-card" id="gc-card"><span class="gv-tag">كارتك (يظهر لك بس)</span><div class="nm">…</div></div>' + swapped;
+    var known = st.nm || "";
+    return '<div class="gc-card" id="gc-card"><span class="gv-tag">كارتك (يظهر لك بس)</span><div class="nm">' + (known ? playerPhoto(known, true) + esc(known) : "…") + '</div></div>' + swapped;
   }
   function cards(st, isA) {
     var out = "";
@@ -2190,7 +2200,7 @@ setInterval(function(){try{
       if (!c || !c.nm) return;
       el.setAttribute("data-done", "1");
       var nm = el.querySelector(".nm");
-      if (nm) nm.innerHTML = esc(c.nm) + '<br><span style="font-size:15px;opacity:.85">' + esc(c.cl) + " · " + esc(c.co) + " · " + esc(c.po) + "</span>";
+      if (nm) nm.innerHTML = playerPhoto(c.nm, true) + esc(c.nm) + '<br><span style="font-size:15px;opacity:.85">' + esc(c.cl) + " · " + esc(c.co) + " · " + esc(c.po) + "</span>";
     });
   }, 900);
 })();
