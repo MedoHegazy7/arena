@@ -76,6 +76,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:13px}
 .seglist span.on{color:#04231a;background:var(--mint);border-color:var(--mint);font-weight:800}
 .big{font-size:26px;font-weight:900;text-align:center;margin:10px 0}
 .hist{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
+.jk{font-size:9.5px;font-weight:800;color:var(--gold);border:1px solid rgba(240,180,41,.55);border-radius:6px;padding:0 4px;line-height:1.45;letter-spacing:0}
 .hidden{display:none!important}
 footer{text-align:center;font-size:11px;color:#63758c;margin-top:14px}
 </style>
@@ -107,8 +108,8 @@ footer{text-align:center;font-size:11px;color:#63758c;margin-top:14px}
 
   <div id="game" class="hidden">
     <div class="board">
-      <div class="team" id="tm0"><div class="nm"><span id="nm0">فريق أ</span><span id="jk0">🃏</span></div><div class="pt"><span id="pt0">0</span> <small>نقطة</small></div></div>
-      <div class="team" id="tm1"><div class="nm"><span id="nm1">فريق ب</span><span id="jk1">🃏</span></div><div class="pt"><span id="pt1">0</span> <small>نقطة</small></div></div>
+      <div class="team" id="tm0"><div class="nm"><span id="nm0">فريق أ</span><span id="jk0" class="jk">جوكر</span></div><div class="pt"><span id="pt0">0</span> <small>نقطة</small></div></div>
+      <div class="team" id="tm1"><div class="nm"><span id="nm1">فريق ب</span><span id="jk1" class="jk">جوكر</span></div><div class="pt"><span id="pt1">0</span> <small>نقطة</small></div></div>
     </div>
     <div class="seglist" id="seglist"></div>
     <div class="card" id="stage">
@@ -346,7 +347,7 @@ function startGame(){
 
 function paint(){
   $("pt0").textContent=G.pts[0]; $("pt1").textContent=G.pts[1];
-  $("jk0").textContent=G.joker[0]?"🃏":"·"; $("jk1").textContent=G.joker[1]?"🃏":"·";
+  $("jk0").textContent=G.joker[0]?"جوكر":"·"; $("jk1").textContent=G.joker[1]?"جوكر":"·";
   var list="";
   SEGS.forEach(function(s,i){ list+='<span class="'+(i===G.seg?"on":"")+'">'+s.t+'</span>'; });
   $("seglist").innerHTML=list;
@@ -393,7 +394,7 @@ function askQuestion(q,meta,cb){
     if(meta.joker){
       var can=G.joker[meta.team];
       jkBtn='<div style="margin:0 0 10px"><button class="joker'+(jokerOn?" on":"")+'" '+(can?"":"disabled")+
-        ' onclick="void 0" id="jkbtn">'+(can?(jokerOn?"الجوكر شغال +"+CFG.joker:"🃏 استخدم الجوكر +"+CFG.joker):"الجوكر استُخدم")+'</button></div>';
+        ' onclick="void 0" id="jkbtn">'+(can?(jokerOn?"الجوكر شغال +"+CFG.joker:"★ استخدم الجوكر +"+CFG.joker):"الجوكر استُخدم")+'</button></div>';
     }
     var opts="";
     q.o.forEach(function(o,i){
@@ -625,7 +626,7 @@ function finish(){
   });
   $("game").classList.add("hidden");
   $("end").classList.remove("hidden");
-  $("end").innerHTML='<div class="card"><div class="big">🏆 '+head+'</div>'+
+  $("end").innerHTML='<div class="card"><div class="big">★ '+head+'</div>'+
     '<div class="board" style="margin-top:10px"><div class="team"><div class="nm"><span>'+esc(G.names[0])+
     '</span></div><div class="pt">'+a+' <small>نقطة</small></div></div>'+
     '<div class="team"><div class="nm"><span>'+esc(G.names[1])+'</span></div><div class="pt">'+b+' <small>نقطة</small></div></div></div>'+
