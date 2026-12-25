@@ -5668,7 +5668,9 @@ function playerPhoto(nm, big) {
       }
       /* تخمين */
       var limit = level === "easy" ? 6 : (level === "medium" ? 3 : 1);
-      if (cand.length <= limit && st.ph === "ask") {
+      var lg = (st.log || []).length;
+      var forced = (level === "easy" && lg >= 6) || (level !== "easy" && lg >= 8) || Number(st.tb || 0) < 45;
+      if ((cand.length <= limit || forced) && st.ph === "ask") {
         var pick = cand[Math.floor(Math.random() * cand.length)];
         act("guess", { nm: pick.nm }, "b").then(function () { BUSY = 0; });
         return;
@@ -5930,7 +5932,7 @@ function playerPhoto(nm, big) {
       '<div style="font-size:15px;line-height:2;margin-bottom:16px">' + (rowsOf() || "—") + '</div>' +
       '<div style="font-size:17px;font-weight:900;color:#ffe6ad;margin-bottom:4px">الجاي: ' + esc(NAMES[nextGame] || nextGame) + '</div>' +
       bigBtn("faTourGo2", "يلا 🚀") +
-      '<div id="faTourCd" style="font-size:12.5px;opacity:.8;margin-top:12px">بندخلكم الغرفة الجديدة لوحدنا… ' + n + '</div>' +
+      '<div id="faTourCd" style="font-size:12.5px;opacity:.8;margin-top:12px;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.6">بندخلكم الغرفة الجديدة لوحدنا… ' + n + '</div>' +
       '<div style="font-size:12px;opacity:.55;margin-top:8px">كود الغرفة الجديدة: <b>' + esc(T.next) + '</b></div>');
     var b = document.getElementById("faTourGo2");
     if (b) b.onclick = function () { goTo(T.next); };
