@@ -368,6 +368,62 @@ button.dom-t.picked{outline:2px solid var(--mint);outline-offset:2px}
 .game .solo:active{background:#7cf0c525}
 .solo-no{display:block;flex:1 0 100%;margin-top:6px;text-align:center;font:700 11px Cairo;color:#8fa3b8}
 .rv-bot{font:800 10px Cairo;color:#0b1220;background:#7cf0c5;border-radius:6px;padding:2px 6px}
+
+/* ---------- home side rail: compact lists beside the hero ---------- */
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 246px;gap:14px;align-items:start}
+.side-rail{display:grid;grid-template-columns:1fr;gap:10px;min-width:0}
+.side-card{min-width:0;padding:11px 12px 9px;border:1px solid #ffffff10;border-radius:16px;background:linear-gradient(160deg,#101a2a,#0d1626);color:#93a6bb}
+.side-card h4{margin:0 0 6px;display:flex;align-items:center;justify-content:space-between;gap:6px;font:800 10.5px Cairo,system-ui,sans-serif;color:#7f93a9;letter-spacing:.2px}
+.side-more{border:0;background:none;color:#5c718a;font:700 10px Cairo,system-ui,sans-serif;cursor:pointer;padding:1px 0}
+.side-more:hover,.side-more:active{color:#7cf0c5}
+.side-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0;font-size:11.5px;color:#b9c9da;min-width:0}
+.side-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-row b{color:#7cf0c5;font-weight:700;font-size:11px;flex:none}
+.side-row i{color:#7f93a9;font-style:normal;font-size:10px;flex:none}
+.side-empty{margin:1px 0 3px;font-size:10.5px;color:#5f7389}
+@media(max-width:860px){
+  .hero-grid{grid-template-columns:1fr;gap:10px}
+  .side-rail{grid-template-columns:1fr 1fr;gap:8px}
+  .side-card{padding:8px 9px 7px;border-radius:14px}
+  .side-card h4{font-size:9.5px;margin-bottom:4px}
+  .side-more{font-size:9px}
+  .side-row{font-size:10.5px;padding:2px 0}
+  .side-row:nth-child(n+3){display:none}
+  .side-empty{font-size:9.5px}
+}
+
+/* ---------- compact pass: smaller blocks, games stay the star ---------- */
+@media(min-width:861px){
+  .wrap{padding:22px 22px 56px}
+  .hero{padding:24px 26px 18px;border-radius:24px}
+  .hero h1{font-size:clamp(30px,4.2vw,42px);margin:10px 0}
+  .hero p{font-size:13.5px;margin:0 0 16px}
+  .section-head{margin:26px 0 12px}
+  .game{padding:13px}
+}
+@media(max-width:860px){
+  .topbar{height:54px}
+  .wrap{padding:14px 12px 40px}
+  .hero{padding:18px 16px 14px;border-radius:20px}
+  .hero h1{font-size:27px;margin:8px 0 6px;line-height:1.25}
+  .hero p{font-size:12.5px;margin:0 0 12px}
+  .eyebrow{font-size:11px}
+  .hero-actions{gap:8px}
+  .primary,.secondary{padding:10px 14px;font-size:13px;border-radius:11px}
+  .hero-share{margin-top:8px;font-size:12px;padding:9px}
+  .hero-foot{display:none}
+  .section-head{margin:18px 0 10px}
+  h2{font-size:20px}
+  .games{gap:9px}
+  .game{padding:11px;border-radius:14px;gap:10px}
+  .game-icon{width:42px;height:42px;font-size:21px;border-radius:12px}
+  .game h3{font-size:13.5px}
+  .game p{font-size:9.5px}
+  .game{flex-wrap:wrap;row-gap:8px}
+  .game>div:not(.game-icon){flex:1 1 auto}
+  .game button{flex:1 1 0;margin-right:0;padding:8px 10px;font-size:11px;border-radius:9px}
+  .note{margin-top:14px;font-size:11px}
+}
 `;var bn=`<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -384,6 +440,7 @@ button.dom-t.picked{outline:2px solid var(--mint);outline-offset:2px}
   </header>
 
   <main class="wrap">
+    <div class="hero-grid">
     <section class="hero">
       <div class="eyebrow">\u0627\u0644\u0644\u0639\u0628 \u0623\u062D\u0644\u0649 \u0645\u0639 \u0627\u0644\u0634\u0644\u0629</div>
       <h1>\u062C\u0645\u0651\u0639 \u0623\u0635\u062D\u0627\u0628\u0643\u060C<br><em>\u0648\u0627\u0644\u0639\u0628\u0648\u0627 \u0633\u0648\u0627.</em></h1>
@@ -395,6 +452,26 @@ button.dom-t.picked{outline:2px solid var(--mint);outline-offset:2px}
       <button class="hero-share" id="homeShare">\u{1F517} \u0634\u0627\u0631\u0643 \u0627\u0644\u0644\u0639\u0628\u0629 \u0645\u0639 \u0623\u0635\u062D\u0627\u0628\u0643</button>
       <div class="hero-foot"><span>\u{1F3AE} \u0623\u0644\u0639\u0627\u0628 \u0645\u062A\u0646\u0648\u0639\u0629</span><span>\u{1F3C6} \u0646\u0642\u0627\u0637 \u0648\u062A\u0631\u062A\u064A\u0628</span><span>\u{1F4F1} \u0645\u0646\u0627\u0633\u0628 \u0644\u0644\u0645\u0648\u0628\u0627\u064A\u0644</span></div>
     </section>
+
+    <aside class="side-rail" id="homeSide" aria-label="ملخص الشلة">
+      <section class="side-card">
+        <h4><span>الترتيب</span><button class="side-more" id="sideTopMore" type="button">الكل</button></h4>
+        <div class="side-list" id="sideTopList"><p class="side-empty">بيتحمّل…</p></div>
+      </section>
+      <section class="side-card">
+        <h4><span>كأس الشلة</span><button class="side-more" id="sideCupMore" type="button">السجل</button></h4>
+        <div class="side-list" id="sideCupList"><p class="side-empty">بيتحمّل…</p></div>
+      </section>
+      <section class="side-card">
+        <h4><span>اللاعبين</span><button class="side-more" id="sidePlayersMore" type="button">الكل</button></h4>
+        <div class="side-list" id="sidePlayersList"><p class="side-empty">بيتحمّل…</p></div>
+      </section>
+      <section class="side-card">
+        <h4><span>إعدادات اللعبة</span><button class="side-more" id="sideGearMore" type="button">افتح</button></h4>
+        <p class="side-empty" id="sideGearNote">مفيش إعدادات محفوظة.</p>
+      </section>
+    </aside>
+    </div>
 
     <section class="section-head">
       <div><small>\u0627\u062E\u062A\u0627\u0631\u0648\u0627 \u0627\u0644\u062A\u062D\u062F\u064A</small><h2>\u0627\u0644\u0623\u0644\u0639\u0627\u0628</h2></div>
@@ -1619,26 +1696,17 @@ setInterval(function(){try{
 
   /* ---------- كأس الأصدقاء ---------- */
   function cupBox() {
+    var more = document.getElementById("sideCupMore");
+    if (more && more.onclick !== peoplePanel) more.onclick = peoplePanel;
+    var el = document.getElementById("sideCupList");
+    if (!el) return;
     call("arena_cup_top", {}).then(function (l) {
-      if (!l || !l.length) return;
-      var el = document.getElementById("faCup");
-      if (!el) {
-        var host = document.querySelector("#root .wrap") || document.getElementById("root");
-        if (!host) return;
-        el = document.createElement("div");
-        el.id = "faCup";
-        el.style.cssText = "margin:14px auto;max-width:520px;background:linear-gradient(150deg,#2b1d05,#161006);border:1px solid rgba(240,180,41,.45);border-radius:16px;padding:12px 14px;color:#f6e6c4";
-        host.insertBefore(el, host.firstChild);
-      }
-      el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
-        '<b>كأس الأصدقاء</b><button id="faPeopleBtn" style="border:1px solid rgba(240,180,41,.6);background:transparent;color:#f6e6c4;border-radius:10px;padding:6px 10px;font:inherit;font-size:13px">سجل اللاعبين</button></div>' +
-        l.slice(0, 5).map(function (x, i) {
-          return '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:15px"><span>' +
-            (i + 1) + ". " + esc(x.nm) + '</span><b>' + x.pts + "</b></div>";
-        }).join("");
-      var pb = document.getElementById("faPeopleBtn");
-      if (pb) pb.onclick = peoplePanel;
-    });
+      l = (l || []).filter(function (x) { return x && x.nm; });
+      if (!l.length) { el.innerHTML = '<p class="side-empty">لسه مفيش نقط.</p>'; return; }
+      el.innerHTML = l.slice(0, 3).map(function (x, i) {
+        return '<div class="side-row"><span>' + (i + 1) + '. ' + esc(x.nm) + '</span><b>' + (Number(x.pts) || 0) + '</b></div>';
+      }).join("");
+    }).catch(function () {});
   }
   function peoplePanel() {
     call("arena_cup_people", {}).then(function (l) {
@@ -1813,11 +1881,11 @@ setInterval(function(){try{
     if (cur) return;
     var d = document.createElement("div");
     d.id = "faHero";
-    d.style.cssText = "display:flex;align-items:center;gap:12px;max-width:520px;margin:14px auto 4px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)";
+    d.style.cssText = "display:flex;align-items:center;gap:10px;max-width:520px;margin:8px auto 2px;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)";
     var initial = (HERO.name || "M").trim().charAt(0).toUpperCase();
-    d.innerHTML = '<div id="faAva" style="width:52px;height:52px;border-radius:50%;overflow:hidden;flex:0 0 52px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#37d39b,#1f6f8b);color:#04231a;font-weight:900;font-size:22px">' + esc(initial) + "</div>" +
-      '<div style="min-width:0"><b style="font-size:22px;display:block;font-family:Great Vibes,cursive;letter-spacing:.5px">' + esc(HERO.name) + "</b>" +
-      '<span style="font-size:12px;opacity:.72;display:block;margin-top:2px">' + esc(HERO.line) + "</span></div>";
+    d.innerHTML = '<div id="faAva" style="width:38px;height:38px;border-radius:50%;overflow:hidden;flex:0 0 38px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#37d39b,#1f6f8b);color:#04231a;font-weight:900;font-size:22px">' + esc(initial) + "</div>" +
+      '<div style="min-width:0"><b style="font-size:18px;display:block;font-family:Great Vibes,cursive;letter-spacing:.4px">' + esc(HERO.name) + "</b>" +
+      '<span style="font-size:10.5px;opacity:.66;display:block;margin-top:1px">' + esc(HERO.line) + "</span></div>";
     host.insertBefore(d, host.firstChild);
     if (HERO.photo) {
       var img = new Image();
@@ -1931,7 +1999,7 @@ setInterval(function(){try{
 
   /* ---------- settings before the room exists ---------- */
   var PRE_KEY = "fa.pre";
-  var GNAMES = { trivia: "تحدي المعلومات", whoami: "تحدي التخمين", domino: "الدومينو" };
+  var GNAMES = { trivia: "تحدي المعلومات", whoami: "تحدي التخمين", domino: "الدومينو", imposter: "الإمبوستر" };
   function preRead() {
     try { return JSON.parse(localStorage.getItem(PRE_KEY) || "{}") || {}; } catch (e) { return {}; }
   }
@@ -1970,20 +2038,16 @@ setInterval(function(){try{
     document.getElementById("faSetX").onclick = function () { box.remove(); };
   }
   function preButton() {
-    if (room()) {
-      var b0 = document.getElementById("faPreBtn");
-      if (b0) b0.remove();
-      return;
-    }
-    if (document.getElementById("faPreBtn")) return;
-    var host = document.querySelector("#root .wrap") || document.getElementById("root");
-    if (!host) return;
-    var b = document.createElement("button");
-    b.id = "faPreBtn";
-    b.textContent = "إعدادات اللعبة";
-    b.style.cssText = "display:block;width:100%;max-width:520px;margin:10px auto 0;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:inherit;border-radius:14px;padding:13px;font:inherit;font-size:15px";
-    b.onclick = prePanel;
-    host.appendChild(b);
+    var b0 = document.getElementById("faPreBtn");
+    if (b0) b0.remove();
+    var more = document.getElementById("sideGearMore");
+    if (more && more.onclick !== prePanel) more.onclick = prePanel;
+    var note = document.getElementById("sideGearNote");
+    if (!note) return;
+    var pre = preRead(), names = [];
+    for (var g in pre) { if (pre[g] && Object.keys(pre[g]).length) names.push(GNAMES[g] || g); }
+    var txt = names.length ? "متظبطة: " + names.join(" · ") : "مفيش إعدادات محفوظة.";
+    if (note.textContent !== txt) note.textContent = txt;
   }
   function preApply() {
     var r = room();
@@ -1998,6 +2062,10 @@ setInterval(function(){try{
       delete cur[r.game_key];
       preWrite(cur);
     });
+    if (r.game_key === "whoami" && mine.clock) {
+      var cm = Math.round((Number(mine.clock) || 0) / 60);
+      if (cm > 0) window.__faGuessMins = cm;
+    }
   }
   setInterval(function () { preButton(); preApply(); }, 1500);
 
@@ -4405,7 +4473,7 @@ function playerPhoto(nm, big) {
     box = document.createElement("div");
     box.id = "faPeople2";
     box.style.cssText = "position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#0b1220;color:#e8eef7;padding:18px 14px 40px";
-    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:19px">مين دخل</b>' +
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:19px">اللاعبين</b>' +
       '<button id="faPeople2X" style="border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:10px;padding:8px 12px;font:inherit">إغلاق</button></div>' +
       '<p style="font-size:12px;opacity:.7;margin:0 0 12px">القايمة دي بتظهر لكل اللي بيفتحوا اللعبة، وبتتسجل أول ما حد يدخل غرفة باسمه.</p>' +
       '<div id="faPeople2List" style="font-size:15px">بيتحمّل…</div>';
@@ -4458,19 +4526,37 @@ function playerPhoto(nm, big) {
       }).catch(function () { if (document.getElementById("faPeople2List")) draw(); });
     });
   }
-  function peopleButton() {
-    if (document.getElementById("faPeople2Btn")) return;
-    var host = document.getElementById("homeNote") || document.getElementById("games");
-    if (!host || !host.parentNode) return;
-    var b = document.createElement("button");
-    b.id = "faPeople2Btn";
-    b.type = "button";
-    b.textContent = "\u0645\u064A\u0646 \u062F\u062E\u0644 \u{1F465}";
-    b.style.cssText = "display:block;width:100%;margin:12px 0;border:1px solid rgba(240,180,41,.6);background:rgba(240,180,41,.12);color:#f6e6c4;border-radius:14px;padding:13px;font:inherit;font-size:16px;font-weight:800";
-    b.onclick = peopleList;
-    host.parentNode.insertBefore(b, host);
+  var sidePeopleAt = 0;
+  function sideWhen(raw) {
+    var t = new Date(raw || 0).getTime() || 0;
+    if (!t) return "";
+    var d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    if (t >= d0.getTime()) return "النهاردة";
+    var dd = Math.floor((Date.now() - t) / 864e5);
+    if (dd < 2) return "أمبارح";
+    return dd + " يوم";
   }
-
+  function peopleButton() {
+    var more = document.getElementById("sidePlayersMore");
+    if (more && more.onclick !== peopleList) more.onclick = peopleList;
+    var el = document.getElementById("sidePlayersList");
+    if (!el || Date.now() - sidePeopleAt < 60000) return;
+    sidePeopleAt = Date.now();
+    api("players?select=*&limit=200").then(function (rows) {
+      rows = (rows || []).slice();
+      rows.sort(function (a, b) { return (new Date(b.joined_at || 0).getTime() || 0) - (new Date(a.joined_at || 0).getTime() || 0); });
+      var seen = {}, out = [];
+      rows.forEach(function (p) {
+        var k = p.user_id || p.name;
+        if (!k || seen[k]) return;
+        seen[k] = 1; out.push(p);
+      });
+      if (!out.length) { el.innerHTML = '<p class="side-empty">لسه محدش دخل.</p>'; return; }
+      el.innerHTML = out.slice(0, 3).map(function (p) {
+        return '<div class="side-row"><span>' + esc(p.name || "بدون اسم") + '</span><i>' + sideWhen(p.joined_at) + '</i></div>';
+      }).join("");
+    }).catch(function () { el.innerHTML = '<p class="side-empty">تعذر التحميل.</p>'; });
+  }
   setInterval(function () { try { paint(); } catch (e) {} try { domRule(); } catch (e) {} try { autoPass(); } catch (e) {} try { scoreFix(); } catch (e) {} try { matchTick(); } catch (e) {} try { targetPicker(); } catch (e) {} try { photoButton(); } catch (e) {} try { loadPhotos(room()); } catch (e) {} try { paintPhotos(); } catch (e) {} try { peopleButton(); } catch (e) {} }, 400);
   document.addEventListener("DOMContentLoaded", paint);
   window.FAIMG = { paint: paint, manifest: function () { return MAN; }, load: load };
@@ -4821,7 +4907,7 @@ function playerPhoto(nm, big) {
     var box = document.createElement("div");
     box.id = "faLBBox";
     box.style.cssText = "position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#0b1220;color:#e8eef7;padding:18px 14px 40px";
-    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:19px">🏆 المتصدرين</b>' +
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:19px">الترتيب</b>' +
       '<button id="faLBX" style="border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:10px;padding:8px 12px;font:inherit">إغلاق</button></div>' +
       '<p style="font-size:12px;opacity:.7;margin:0 0 12px">النقط بتتسجل في نهاية كل ماتش: الكسبان ٣ نقط واللي معاه نقطة. الشارات لصاحب أعلى نقط النهاردة والأسبوع ده.</p>' +
       '<div id="faLBList" style="font-size:15px">بيتحمّل…</div>';
@@ -4847,16 +4933,22 @@ function playerPhoto(nm, big) {
     });
   }
 
+  var sideLbAt = 0;
   function button() {
-    if (document.getElementById("faLBBtn")) return;
-    var host = document.getElementById("homeNote") || document.getElementById("games");
-    if (!host || !host.parentNode) return;
-    var b = document.createElement("button");
-    b.id = "faLBBtn"; b.type = "button"; b.textContent = "🏆 المتصدرين";
-    b.style.cssText = "display:block;width:100%;margin:0 0 12px;border:1px solid rgba(124,240,197,.55);background:rgba(124,240,197,.12);color:#eafff6;border-radius:14px;padding:13px;font:inherit;font-size:16px;font-weight:800";
-    b.onclick = panel;
-    host.parentNode.insertBefore(b, host);
+    var more = document.getElementById("sideTopMore");
+    if (more && more.onclick !== panel) more.onclick = panel;
+    var el = document.getElementById("sideTopList");
+    if (!el || Date.now() - sideLbAt < 20000) return;
+    sideLbAt = Date.now();
+    readLB().then(function (arr) {
+      var rows = agg(arr);
+      if (!rows.length) { el.innerHTML = '<p class="side-empty">لسه مفيش ماتشات.</p>'; return; }
+      el.innerHTML = rows.slice(0, 3).map(function (r, i) {
+        return '<div class="side-row"><span>' + (i + 1) + '. ' + esc(r.n) + '</span><b>' + r.p + '</b></div>';
+      }).join("");
+    });
   }
+
   setInterval(function () { try { button(); } catch (e) {} }, 1200);
 })();
 </script>
