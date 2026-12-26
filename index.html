@@ -2070,7 +2070,7 @@ setInterval(function(){try{
              ["cards", "كروت لكل لاعب", ["0", "2", "3", "4"]],
              ["reveal", "كشف الإجابات", ["1", "0"]],
              ["bot", "مستوى البوت", ["1", "2", "3"]]],
-    whoami: [["clock", "وقت كل لاعب", ["180", "300", "420"]],
+    whoami: [["clock", "مدة الجولة", ["300", "600", "900", "1200"]],
              ["bot", "مستوى البوت", ["1", "2", "3"]]],
     imposter: [["cat", "الكاتيجوري", ["money","food","drink","animal","place","cloth","brand","game","film","player","job","appl","sport","rand"]],
                ["tier", "الصعوبة", ["1", "2", "3"]]],
@@ -2083,6 +2083,7 @@ setInterval(function(){try{
   var SECL = { "300": "٥ دقائق", "600": "١٠ دقائق", "900": "١٥ دقيقة", "1200": "٢٠ دقيقة", "1500": "٢٥ دقيقة", "60": "60 ثانية", "90": "90 ثانية", "120": "120 ثانية", "180": "180 ثانية" };
   function chipLabel(k, o) {
     if (k === "bot") return BOTL[o] || o;
+    if (k === "clock") return (Number(o) / 60) + " دقايق";
     if (k === "cat") return CATL[o] || (o === "rand" ? "عشوائي" : o);
     if (k === "tier") return TIERL[o] || o;
     if (k === "secs") return SECL[o] || o;
@@ -2371,7 +2372,7 @@ function playerPhoto(nm, big) {
   function guessMins(r) {
     var v = 0;
     try { v = Number(localStorage.getItem("fa.gt." + (r && r.id)) || 0); } catch (e) { v = 0; }
-    if (v !== 5 && v !== 10 && v !== 15) v = 5;
+    if (v !== 5 && v !== 10 && v !== 15 && v !== 20) v = 5;
     return v;
   }
   function guessSetMins(r, m) {
@@ -2386,7 +2387,7 @@ function playerPhoto(nm, big) {
         tag: tag,
         body: '<div class="gv-card"><p class="gv-q">لاعب سرّي + ساعة لكل واحد. اللي يعرف اسم اللاعب بيكسب، واللي وقته يخلص بيخسر.</p>' +
           (host() ? '<div style="margin-top:12px"><div style="font-size:13px;opacity:.75;margin-bottom:6px">وقت كل لاعب</div>' +
-            [5, 10, 15].map(function (m) {
+            [5, 10, 15, 20].map(function (m) {
               var cur = guessMins(r) === m;
               return '<button class="gc-tab' + (cur ? " on" : "") + '" data-g="gtime" data-m="' + m + '" style="margin:0 6px 6px 0">' + m + ' \u062F\u0642\u0627\u064A\u0642</button>';
             }).join("") + '</div>' : '') + '</div>',
@@ -7296,5 +7297,74 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   window.ArenaSideMenu = { open: open, close: close, pick: pick };
 })();
 </script>
+
+<script>
+/* ===== تحدي التخمين: مدة الجولة في غرفة الانتظار (5 / 10 / 15 / 20) =====
+   المضيف بس هو اللي بيختار، والاختيار بيتحفظ للغرفة الواحدة في المتصفح،
+   والقيمة الافتراضية 5 دقايق. نفس المفتاح اللي بيقراه زرار البدء. */
+(function () {
+  "use strict";
+  var OPTS = [5, 10, 15, 20];
+  var inited = {};
+  function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+  function key(r) { return "fa.gt." + (r && r.id); }
+  function getMins(r) {
+    var v = 0;
+    try { v = Number(localStorage.getItem(key(r)) || 0); } catch (e) { v = 0; }
+    return OPTS.indexOf(v) >= 0 ? v : 5;
+  }
+  function setMins(r, m) {
+    try { localStorage.setItem(key(r), String(m)); } catch (e) {}
+    window.__faGuessMins = m;
+  }
+  function paint() {
+    var r = room();
+    var lobby = document.getElementById("rvLobby");
+    var box = document.getElementById("faGtBox");
+    var showing = !!(lobby && lobby.classList.contains("on") && r && r.game_key === "whoami");
+    if (!showing) { if (box && box.parentNode) box.parentNode.removeChild(box); return; }
+    var start = document.getElementById("rvStart");
+    var isHost = !!(start && start.offsetParent !== null);
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "faGtBox";
+      box.className = "fa-gt";
+      var anchor = start || document.getElementById("rvWaitHost");
+      if (!anchor || !anchor.parentNode) return;
+      anchor.parentNode.insertBefore(box, anchor);
+      box.onclick = function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest("[data-gt]") : null;
+        if (!b) return;
+        ev.preventDefault();
+        var m = Number(b.getAttribute("data-gt")) || 5;
+        if (OPTS.indexOf(m) < 0) m = 5;
+        setMins(room(), m);
+        paint();
+      };
+    }
+    var cur = getMins(r);
+    if (!inited[r.id]) { inited[r.id] = 1; window.__faGuessMins = cur; }
+    var chips = isHost
+      ? OPTS.map(function (m) {
+          return '<button type="button" class="fa-gt-chip' + (m === cur ? " on" : "") + '" data-gt="' + m + '">' + m + ' دقايق</button>';
+        }).join("")
+      : '<div class="fa-gt-val" style="font-size:12.5px;color:#9db1c7">هيحددها المضيف قبل ما تبدأ</div>';
+    box.innerHTML = '<div class="fa-gt-h">مدة الجولة</div>' +
+      '<div class="fa-gt-row">' + chips + '</div>' +
+      '<div class="fa-gt-n">' + (isHost ? "وقت كل لاعب في تحدي التخمين — اختار قبل ما تبدأ." : "المضيف هو اللي بيحدد مدة الجولة.") + '</div>';
+  }
+  setInterval(function () { try { paint(); } catch (e) {} }, 700);
+})();
+</script>
+
+<style>
+.fa-gt{margin:10px 0 12px;padding:11px 12px;border:1px solid #ffffff14;border-radius:14px;background:linear-gradient(160deg,#101a2a,#0d1626)}
+.fa-gt-h{font:800 11.5px Cairo,system-ui,sans-serif;color:#8ea3ba;margin-bottom:8px;letter-spacing:.2px}
+.fa-gt-row{display:flex;gap:6px;flex-wrap:wrap}
+.fa-gt-chip{flex:1 1 0;min-width:64px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:#9db1c7;border-radius:11px;padding:9px 4px;font:800 11.5px Cairo,system-ui,sans-serif;cursor:pointer}
+.fa-gt-chip.on{background:rgba(124,240,197,.16);border-color:rgba(124,240,197,.55);color:#eafff6}
+.fa-gt-val{font:900 15px Cairo,system-ui,sans-serif;color:#eafff6}
+.fa-gt-n{font-size:10.5px;color:#6f8399;margin-top:8px}
+</style>
 </body>
 </html>
