@@ -12,6 +12,132 @@
 <body>
 <div id="root"></div>
 <script>
+/* FRIENDS ARENA — الغرفة المحفوظة: مش بنفتح على غرفة ميتة
+   على التحميل: بنشيل الغرفة المحفوظة قبل أي رسم، فالصفحة تفتح على الرئيسية.
+   لو المفتاح فضل موجود بعد المحاولة، أو حصل أي خطأ غير متوقع: البلك ده بيعمل لا حاجة خالص،
+   والصفحة بتشتغل زي ما هي النهاردة. */
+(function () {
+  "use strict";
+  try {
+    var KEY = "arena.room.v1";
+    var AUTH = "sb-wpxoblesxjfbwlcwkmiy-auth-token";
+    var FRESH = 300000;   /* الغرفة جديدة لو اتعملت أو اتحدثت في آخر 5 دقايق */
+    var LIVE = 180000;    /* لاعب تاني حي لو ظهر في آخر 3 دقايق */
+    var saved = null;
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) saved = JSON.parse(raw);
+    } catch (e) { saved = null; }
+    if (!saved || !saved.code || !saved.name) return;
+    if (!/^\d{6}$/.test(String(saved.code))) return;
+
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    /* المفتاح لسه موجود؟ يبقى منلمسش حاجة ونرجع للسلوك القديم */
+    var leftover = null;
+    try { leftover = localStorage.getItem(KEY); } catch (e) { leftover = "?"; }
+    if (leftover) return;
+
+    function restore() {
+      try { localStorage.setItem(KEY, JSON.stringify({ code: saved.code, name: saved.name })); } catch (e) {}
+    }
+    function myUid() {
+      try {
+        var o = JSON.parse(localStorage.getItem(AUTH) || "null");
+        if (!o) return null;
+        if (o.user && o.user.id) return String(o.user.id);
+        if (o.currentSession && o.currentSession.user && o.currentSession.user.id) return String(o.currentSession.user.id);
+      } catch (e) {}
+      return null;
+    }
+    function when(v) {
+      var t = v ? new Date(v).getTime() : 0;
+      return isFinite(t) ? t : 0;
+    }
+
+    var done = false, waited = 0;
+    function closeIfOpen() {
+      try {
+        var a = window.Arena, st = a && a.state, r = st && st.room;
+        if (!r || String(r.code) !== String(saved.code)) return;
+        if (typeof a.leaveRoom === "function") a.leaveRoom(true);
+      } catch (e) {}
+    }
+    function finish(resume) {
+      if (done) return;
+      done = true;
+      if (resume) {
+        restore();
+        try {
+          if (window.Arena && typeof window.Arena.resumeRoom === "function") {
+            var r = window.Arena.resumeRoom();
+            if (r && r.catch) r.catch(function () {});
+          }
+        } catch (e) {}
+        return;
+      }
+      closeIfOpen();
+      setTimeout(closeIfOpen, 700);
+      setTimeout(closeIfOpen, 1600);
+      setTimeout(closeIfOpen, 3000);
+    }
+    function client() {
+      var a = window.Arena, st = a && a.state;
+      return (st && st.client) || null;
+    }
+    function check(c) {
+      var code = String(saved.code);
+      var uid = myUid();
+      c.from("rooms").select("id,code,status,game_key,created_at,updated_at").eq("code", code).limit(1).then(function (res) {
+        var room = res && res.data && res.data[0];
+        if (!room) return finish(false);
+        var stt = String(room.status || "");
+        if (stt === "ended" || stt === "over") return finish(false);
+        var now = Date.now();
+        var born = Math.max(when(room.created_at), when(room.updated_at));
+        var fresh = born > 0 && now - born < FRESH;
+        c.from("players").select("id,user_id,name,left_at,last_seen_at,is_bot").eq("room_id", room.id).then(function (pres) {
+          var rows = (pres && pres.data) || [], me = null, i, q;
+          for (i = 0; i < rows.length; i++) {
+            q = rows[i];
+            if (q.left_at || q.is_bot) continue;
+            if (uid && q.user_id && String(q.user_id) === uid) { me = q; break; }
+          }
+          if (!me) {
+            for (i = 0; i < rows.length; i++) {
+              q = rows[i];
+              if (q.left_at || q.is_bot) continue;
+              if (String(q.name) === String(saved.name)) { me = q; break; }
+            }
+          }
+          if (!me) return finish(false);
+          var live = 0, others = 0;
+          for (i = 0; i < rows.length; i++) {
+            q = rows[i];
+            if (q.id === me.id) continue;
+            others++;
+            if (q.left_at) continue;
+            if (q.is_bot) { live++; continue; }
+            var seen = when(q.last_seen_at);
+            if (seen && now - seen < LIVE) live++;
+          }
+          finish(live > 0 || (fresh && others === 0));
+        }).catch(function () { finish(true); });
+      }).catch(function () { finish(true); });
+    }
+    function tick() {
+      if (done) return;
+      var c = client();
+      if (c) { check(c); return; }
+      waited += 250;
+      if (waited > 9000) { finish(true); return; }
+      setTimeout(tick, 250);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(tick, 0); });
+    else setTimeout(tick, 0);
+  } catch (e) {}
+})();
+</script>
+<script>
 /* ===== boot guard: supabase.js must be present ===== */
 window.__arenaBootFail = function (detail) {
   if (document.getElementById('faBootFail')) return;
