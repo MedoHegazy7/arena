@@ -2324,10 +2324,10 @@ function playerPhoto(nm, big) {
     var out = "";
     if (isA) {
       out += '<div class="gc-clock" style="margin-top:8px"><div class="' + (st.blue ? "" : "on") + '">' +
-        (st.blue ? "الكارت الأزرق اتستخدم" : '<button class="dom-mini" data-g="blue">🔵 بدّل اللاعب</button>') + "</div></div>";
+        (st.blue ? "الكارت الأزرق اتستخدم" : '<button class="dom-mini" data-g="blue">بدّل اللاعب</button>') + "</div></div>";
     } else {
       out += '<div class="gc-clock" style="margin-top:8px"><div class="' + (st.red ? "" : "on") + '">' +
-        (st.red ? "الكارت الأحمر شغال" : '<button class="dom-mini" data-g="red">🔴 ٣ أسئلة ورا بعض</button>') + "</div></div>";
+        (st.red ? "الكارت الأحمر شغال" : '<button class="dom-mini" data-g="red">٣ أسئلة ورا بعض</button>') + "</div></div>";
     }
     return out;
   }
@@ -5149,12 +5149,12 @@ function playerPhoto(nm, big) {
     var wrap = document.getElementById("gvBody");
     if (!wrap || !wrap.parentNode) return;
     var b = document.createElement("button");
-    b.id = "faAgainBtn"; b.type = "button"; b.textContent = "🔁 العب تاني — نفس الغرفة والشلة";
+    b.id = "faAgainBtn"; b.type = "button"; b.textContent = "العب تاني — نفس الغرفة والشلة";
     b.style.cssText = "display:block;width:100%;margin:10px 0 4px;border:0;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:800;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a";
     b.onclick = function () {
       b.disabled = true; b.textContent = "بنبدأ من جديد…";
       restart(r).then(function (ok) {
-        if (!ok) { b.disabled = false; b.textContent = "🔁 العب تاني — نفس الغرفة والشلة"; }
+        if (!ok) { b.disabled = false; b.textContent = "العب تاني — نفس الغرفة والشلة"; }
         else { setTimeout(function () { try { window.Arena && window.Arena.sync && window.Arena.sync(); } catch (e) {} }, 600); }
       });
     };
@@ -5207,7 +5207,7 @@ function playerPhoto(nm, big) {
     if (t) t.remove();
     t = document.createElement("div");
     t.id = "faTurnToast";
-    t.textContent = "دورك! 🎯";
+    t.textContent = "دورك!";
     t.style.cssText = "position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483500;background:#37d39b;color:#04231a;font:inherit;font-size:15px;font-weight:900;padding:9px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.45)";
     document.body.appendChild(t);
     setTimeout(function () { if (t && t.parentNode) t.remove(); }, 2600);
@@ -5270,7 +5270,7 @@ function playerPhoto(nm, big) {
       .catch(function () {})
       .then(function () {
         var b = document.getElementById("faRepBtn");
-        if (b) { b.textContent = "تم — شكراً ✅"; b.disabled = true; setTimeout(function () { if (b) { b.textContent = "⚠ فيه غلط؟"; b.disabled = false; } }, 3000); }
+        if (b) { b.textContent = "تم — شكراً ✅"; b.disabled = true; setTimeout(function () { if (b) { b.textContent = "فيه غلط؟"; b.disabled = false; } }, 3000); }
         window.__faRepSent = (window.__faRepSent || 0) + 1;
       });
   }
@@ -5283,7 +5283,7 @@ function playerPhoto(nm, big) {
     var body = document.getElementById("gvBody");
     if (!body || !body.parentNode) return;
     b = document.createElement("button");
-    b.id = "faRepBtn"; b.type = "button"; b.textContent = "⚠ فيه غلط؟";
+    b.id = "faRepBtn"; b.type = "button"; b.textContent = "فيه غلط؟";
     b.style.cssText = "display:inline-block;margin:6px 0 0;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:#ffd479;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:700";
     b.onclick = send;
     body.appendChild(b);
@@ -5497,7 +5497,7 @@ function playerPhoto(nm, big) {
     }
     if (TQ.ph === "end") {
       var rk = Object.keys(TQ.sc || {}).map(function (n) { return { n: n, p: TQ.sc[n] }; }).sort(function (a, b) { return b.p - a.p; });
-      overlay('<div style="font-size:24px;font-weight:900;text-align:center;margin:20px 0 14px">🏁 خلصت الأسئلة</div>' +
+      overlay('<div style="font-size:24px;font-weight:900;text-align:center;margin:20px 0 14px">خلصت الأسئلة</div>' +
         '<div style="font-size:15px;line-height:2.1;text-align:center">' + (rk.length ? rk.map(function (x, i) { return (i + 1) + ". " + esc(x.n) + " — " + x.p; }).join("<br>") : "—") + '</div>' +
         '<div style="font-size:19px;font-weight:900;color:#7cf0c5;text-align:center;margin-top:14px">الفايز: ' + esc(rk[0] ? rk[0].n : "—") + '</div>' +
         '<button id="faTvClose" style="display:block;width:100%;margin-top:20px;border:0;border-radius:16px;padding:16px;font:inherit;font-size:17px;font-weight:900;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a">تمام</button>');
@@ -5747,7 +5747,7 @@ function playerPhoto(nm, big) {
   }
   function hide() { if (PANEL) { PANEL.remove(); PANEL = null; } }
   function askPanel() {
-    panel('<div style="font-size:14px;font-weight:900;margin-bottom:8px">دورك تسأل ' + "😈" + ' — اسأل عن بطاقة خصمك</div>' +
+    panel('<div style="font-size:14px;font-weight:900;margin-bottom:8px">دورك تسأل — اسأل عن بطاقة خصمك</div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + QS.map(function (q, i) {
         return '<button data-q="' + i + '" style="border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;border-radius:999px;padding:7px 10px;font:inherit;font-size:12.5px">' + q + '</button>';
       }).join("") + '</div>' +
@@ -6755,7 +6755,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     var row = box.querySelector("#gc-in-row");
     if (!row) { row = document.createElement("div"); row.id = "gc-in-row"; }
     var hint = box.querySelector("#gc-ask-hint");
-    if (!hint) { hint = document.createElement("p"); hint.id = "gc-ask-hint"; hint.textContent = "اكتب سؤالك هنا، أو دوس على سؤال جاهز تحت 👇"; }
+    if (!hint) { hint = document.createElement("p"); hint.id = "gc-ask-hint"; hint.textContent = "اكتب سؤالك هنا، أو دوس على سؤال جاهز تحت"; }
     place(box, row, hint);
     place(box, hint, tabs || secs[0] || null);
     place(box, tabs, secs[0] || null);
@@ -7075,6 +7075,103 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
 
   setInterval(function () { try { paint(); } catch (e) {} }, 450);
   window.addEventListener("arena:ready", function () { try { paint(); } catch (e) {} });
+
+  /* ===== كارت اللاعب: نعرض الاسم والصورة اللي موجودين بالفعل، من غير أي طلبات زايدة ===== */
+  var __CARD = { key: "", nm: "", tries: 0, busy: 0, dead: 0 }, __timer = null;
+  function __cardKey(r) {
+    var st = (r && r.state) || {};
+    return String(r.id || "") + ":" + String(r.round || 1) + ":" + (st.blue ? 1 : 0);
+  }
+  function __phaseOf(r) { return (r && r.state && r.state.ph) || ""; }
+  function __phaseOK(r) { var p = __phaseOf(r); return p === "pick" || p === "ask" || p === "ans"; }
+  function __cardImg(nm, size) {
+    var src = (typeof PLAYER_IMG !== "undefined" && PLAYER_IMG[nm]) || null;
+    if (!src) return null;
+    return '<img src="' + src + '" alt="" style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;object-position:top center;display:block">';
+  }
+  function __localName() {
+    var big = document.querySelector("#gc-card .nm");
+    if (big) {
+      var t = (big.textContent || "").trim();
+      if (t && t !== "…" && !/كارتك/.test(t)) return t;
+    }
+    return "";
+  }
+  function __vis(el) {
+    if (!el) return false;
+    try { if (el.offsetParent !== null) return true; } catch (e) {}
+    try { return !!(el.getClientRects && el.getClientRects().length); } catch (e) { return false; }
+  }
+  function __stop() { if (__timer) { clearInterval(__timer); __timer = null; } }
+  function __needsCard() {
+    var big = document.querySelector("#gc-card .nm");
+    if (__vis(big) && (big.textContent || "").trim() === "…") return true;
+    var mini = document.getElementById("gc-mini");
+    if (__vis(mini)) {
+      var tx = mini.querySelector(".gc-mini-tx"), ph = mini.querySelector(".gc-mini-ph") || mini.firstElementChild;
+      if (tx && /كارتك/.test(tx.textContent || "")) return true;
+      if (ph && !ph.querySelector("img") && __CARD.nm && __cardImg(__CARD.nm, 40)) return true;
+    }
+    return false;
+  }
+  function __applyCard() {
+    try {
+      var nm = __CARD.nm; if (!nm) return;
+      var big = document.querySelector("#gc-card .nm");
+      if (big && (big.textContent || "").trim() === "…") big.innerHTML = playerPhoto(nm, true) + esc(nm);
+      var mini = document.getElementById("gc-mini");
+      if (!mini) return;
+      var tx = mini.querySelector(".gc-mini-tx"), ph = mini.querySelector(".gc-mini-ph") || mini.firstElementChild;
+      if (tx && /كارتك/.test(tx.textContent || "")) tx.textContent = nm;
+      if (ph) {
+        var img = __cardImg(nm, 40);
+        if (img && !ph.querySelector("img")) ph.innerHTML = img;
+        else if (!img && (!ph.textContent || ph.textContent.trim() === "·")) ph.textContent = String(nm).charAt(0);
+      }
+    } catch (e) {}
+  }
+  function __tick() {
+    try {
+      var r = room();
+      if (!r) { __stop(); return; }
+      var key = __cardKey(r);
+      if (__CARD.key !== key) { __CARD.key = key; __CARD.nm = ""; __CARD.tries = 0; __CARD.busy = 0; __CARD.dead = 0; }
+      if (!__phaseOK(r)) { __stop(); return; }
+      if (__CARD.dead) { __applyCard(); __stop(); return; }
+      if (!__needsCard()) { __stop(); return; }
+      if (__CARD.nm) { __applyCard(); __stop(); return; }
+      var local = __localName();
+      if (local) { __CARD.nm = local; __applyCard(); __stop(); return; }
+      if (__CARD.busy) return;
+      if (__CARD.tries >= 3) { __stop(); return; }
+      __CARD.tries++;
+      __CARD.busy = 1;
+      Promise.resolve(window.__faCard(r.id)).then(function (c) {
+        __CARD.busy = 0;
+        if (c && c.nm) { __CARD.nm = String(c.nm); __applyCard(); }
+        else if (__CARD.tries >= 3) { __CARD.dead = 1; }
+      }).catch(function () {
+        __CARD.busy = 0;
+        if (__CARD.tries >= 3) { __CARD.dead = 1; }
+      });
+    } catch (e) {}
+  }
+  function __arm() {
+    if (__timer) return;
+    __timer = setInterval(function () {
+      var r = room();
+      if (!r || __phaseOf(r) === "over") { clearInterval(__timer); __timer = null; return; }
+      __tick();
+    }, 400);
+  }
+  setInterval(function () {
+    try {
+      var r = room();
+      if (!r || !__phaseOK(r)) return;
+      if (__CARD.dead && __CARD.key === __cardKey(r)) return;
+      if (__needsCard()) __arm();
+    } catch (e) {}
+  }, 800);
 })();
 </script>
 </body>
