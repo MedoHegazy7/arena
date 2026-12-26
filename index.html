@@ -6870,5 +6870,86 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
 })();
 
 </script>
+<script>
+/* FRIENDS ARENA — المافيا: كمّل المقاعد الفاضية ببوتات (للمضيف بس) */
+(function () {
+  "use strict";
+  var MIN = { mafia: 5 };
+  var BUSY = false, LASTERR = "";
+  function S() { return (window.Arena && window.Arena.state) || {}; }
+  function room() { return S().room || null; }
+  function seats() {
+    var ps = S().players || [], n = 0, i;
+    for (i = 0; i < ps.length; i++) if (!ps[i].left_at) n++;
+    return n;
+  }
+  function isHost() {
+    var s = S(), r = s.room, me = s.me || {}, ps = s.players || [], i;
+    if (!r || !r.host_id) return false;
+    if (me.userId) return String(me.userId) === String(r.host_id);
+    for (i = 0; i < ps.length; i++) if (ps[i].id === me.playerId) return String(ps[i].user_id) === String(r.host_id);
+    return false;
+  }
+  function minFor(gk) { return MIN[gk] || 0; }
+
+  function build() {
+    var box = document.createElement("div");
+    box.id = "faBotFill";
+    box.setAttribute("dir", "rtl");
+    box.style.cssText = "display:flex;flex-direction:column;gap:6px;margin:10px 0 2px";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.id = "faBotFillBtn";
+    b.className = "secondary full";
+    b.addEventListener("click", function (ev) { ev.preventDefault(); fill(); });
+    var note = document.createElement("p");
+    note.id = "faBotFillNote";
+    note.style.cssText = "margin:0;text-align:center;font-size:13px;line-height:1.5;opacity:.8";
+    box.appendChild(b);
+    box.appendChild(note);
+    return box;
+  }
+
+  function paint() {
+    var r = room(), gk = r && r.game_key, min = gk && minFor(gk);
+    var box = document.getElementById("faBotFill");
+    var want = !!(min && r.status === "lobby" && isHost());
+    if (!want) { if (box) box.remove(); return; }
+    var n = seats(), left = Math.max(0, min - n);
+    if (!left && !BUSY) { if (box) box.remove(); return; }
+    if (!box) {
+      box = build();
+      var start = document.getElementById("rvStart");
+      if (start && start.parentNode) start.parentNode.insertBefore(box, start);
+      else return;
+    }
+    var btn = document.getElementById("faBotFillBtn"), note = document.getElementById("faBotFillNote");
+    if (btn) {
+      btn.disabled = BUSY;
+      btn.textContent = BUSY ? "بضيف بوتات…" : "كمّل المقاعد الفاضية ببوتات";
+    }
+    if (note) {
+      note.textContent = "المقاعد: " + n + " من " + min + (left ? " — فاضل " + left : " — كاملة");
+      if (LASTERR) note.textContent = note.textContent + " · " + LASTERR;
+    }
+  }
+
+  function fill() {
+    if (BUSY) return;
+    var r = room(), gk = r && r.game_key, min = gk && minFor(gk);
+    if (!min || seats() >= min) return;
+    if (!window.Arena || typeof window.Arena.fillWithBots !== "function") { LASTERR = "مش متاح"; paint(); return; }
+    BUSY = true; LASTERR = ""; paint();
+    Promise.resolve(window.Arena.fillWithBots()).then(function (added) {
+      BUSY = false;
+      if (!added) LASTERR = "مقدرتش أضيف";
+      paint();
+    }).catch(function () { BUSY = false; LASTERR = "حصلت مشكلة — جرّب تاني"; paint(); });
+  }
+
+  setInterval(function () { try { paint(); } catch (e) {} }, 450);
+  window.addEventListener("arena:ready", function () { try { paint(); } catch (e) {} });
+})();
+</script>
 </body>
 </html>
