@@ -1802,9 +1802,9 @@ setInterval(function(){try{
     for (var k in sc) if (Number(sc[k]) > top) top = Number(sc[k]);
     var pick = "";
     if (host()) {
-      pick = '<span>الهدف: <button class="dom-mini' + (tgt === 51 ? " on" : "") + '" data-g="dt" data-n="51">51</button> ' +
+      pick = '<span class="fa-tgt">الهدف: <button class="dom-mini' + (tgt === 51 ? " on" : "") + '" data-g="dt" data-n="51">51</button> ' +
         '<button class="dom-mini' + (tgt === 101 ? " on" : "") + '" data-g="dt" data-n="101">101</button></span>';
-    } else { pick = "<span>الهدف: " + tgt + "</span>"; }
+    } else { pick = '<span class="fa-tgt">الهدف: ' + tgt + "</span>"; }
     var over = "";
     if (top >= tgt) {
       over = '<div class="dom-bar" style="border-color:#f0b429">خلصت الماتش - الهدف ' + tgt + "</div>";
@@ -1814,7 +1814,7 @@ setInterval(function(){try{
         call("arena_cup_add", { r: r.id }).then(function () { cupBox(); });
       }
     }
-    return over + '<div class="dom-bar"><span>الماتش: ' + line + "</span>" + pick + "</div>";
+    return over + '<div class="dom-bar"><span class="fa-mscore">الماتش: ' + line + "</span>" + pick + "</div>";
   }
   function paintBar(force) {
     var r = room(); if (!r || r.game_key !== "domino") return;
@@ -3769,82 +3769,9 @@ function playerPhoto(nm, big) {
     return "—";
   }
   function dominoPanel() {
-    var r = room();
-    if (!r || r.game_key !== "domino") { var zb0 = $("faDomTop"); if (zb0) zb0.remove(); return; }
-    if (r.status !== "play" && r.status !== "reveal") { var zb1 = $("faDomTop"); if (zb1) zb1.remove(); return; }
-    var st = domState(r);
-    var board = st.brd || st.board || [];
-    var ends = endsOf(st);
-    var stock = Number(st.bny || 0);
-    var turn = st.t;
-    var mine = me().playerId || me().id;
-    var myTurn = turn && turn === mine;
-    var hand = myHand();
-    var playable = canPlay(hand, ends);
-
-    var host = document.querySelector("#roomView");
-    if (!host) return;
-    var box = $("faDomTop");
-    if (!box) { box = mk("div", "faDomTop"); box.className = "fa-domtop"; }
-    /* اللوحة لازم تفضل جوه كارت اللعبة — القاعدة اللي بترسم بتمسح المكان، فبنرجعها كل مرة */
-    var anchor = document.querySelector(".dom-board") || document.querySelector(".gv-wait") ||
-      document.querySelector(".dom-hand") || host.firstChild;
-    var want = (anchor && anchor.parentNode) || host;
-    if (box.parentNode !== want) {
-      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor);
-      else host.appendChild(box);
-    }
-
-    var score = live().map(function (p) {
-      var n = (st.cnt || {})[p.playerId || p.id];
-      return esc(p.name) + " <b>" + (n == null ? "؟" : n) + "</b>";
-    }).join(" · ");
-    score = "ورق في الإيد: " + score;
-
-    var endTxt = ends.length
-      ? ends.map(function (v) { return '<b class="fa-end">' + esc(v) + "</b>"; }).join('<span class="fa-dash">—</span>')
-      : '<span class="fa-end-none">الطاولة لسه فاضية</span>';
-
-    var hint;
-    if (board.length === 0) hint = "أول حجر — أي حجر من إيدك ينفع";
-    else if (!myTurn) hint = "مستنيين " + esc(nameOf(turn));
-    else if (!playable.length) hint = stock ? "مفيش حجر ينفع — اسحب من المخزن" : "مفيش حجر ينفع — دور عدّى";
-    else hint = "ينفع تنزّل " + playable.length + (playable.length === 1 ? " حجر" : " أحجار") + " — المضيء في إيدك";
-
-    var html = '<div class="fa-dom-row"><span class="fa-dom-lab">الأطراف المتاحة</span>' + endTxt +
-      '<span class="fa-dom-stock">في المخزن: <b>' + esc(stock) + "</b></span></div>" +
-      '<div class="fa-dom-row fa-dom-score"><span>' + score + "</span>" +
-      '<span class="fa-dom-tgt">الهدف: <b>' + esc(st["tgt"] || window.__faTgt || 51) + "</b></span></div>" +
-      '<p class="fa-dom-hint' + (myTurn && playable.length ? " on" : "") + '">' + hint + "</p>";
-    if (box.getAttribute("data-html") !== html) {
-      box.innerHTML = html;
-      box.setAttribute("data-html", html);
-    }
-    /* light the tiles that actually play, dim the rest */
-    var tiles = document.querySelectorAll(".dom-hand .dom-t");
-    for (var i = 0; i < tiles.length; i++) {
-      var t = tiles[i];
-      var txt = t.getAttribute("data-fa-v") || (t.textContent || "").replace(/[^0-9]/g, "");
-      var ok = board.length === 0 || (ends.length && (txt.indexOf(String(ends[0])) >= 0 || (ends[1] != null && txt.indexOf(String(ends[1])) >= 0)));
-      if (myTurn) t.classList.toggle("fa-ok", !!ok);
-      else t.classList.remove("fa-ok");
-      t.classList.toggle("fa-off", myTurn && !ok);
-    }
-    /* السطر يتحسب من نفس الحجر اللي اتظلل فوق ده بالظبط */
-    if (myTurn) {
-      var okN = document.querySelectorAll(".dom-hand .dom-t.fa-ok").length;
-      var hintEl = box.querySelector(".fa-dom-hint");
-      if (hintEl) {
-        var newHint = board.length === 0
-          ? "أول حجر — أي حجر من إيدك ينفع"
-          : (okN ? "ينفع تنزّل " + okN + (okN === 1 ? " حجر" : " أحجار") + " — المضيء في إيدك"
-                 : (stock ? "مفيش حجر ينفع — اسحب من المخزن" : "مفيش حجر ينفع — دور عدّى"));
-        if (hintEl.textContent !== newHint) {
-          hintEl.textContent = newHint;
-          hintEl.className = "fa-dom-hint" + (okN ? " on" : "");
-        }
-      }
-    }
+    /* retired: the domino edge layout is rendered by the faDomEdge script below */
+    var zb = $("faDomTop");
+    if (zb) zb.remove();
   }
 
   /* ============================================================
@@ -7366,5 +7293,160 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
 .fa-gt-val{font:900 15px Cairo,system-ui,sans-serif;color:#eafff6}
 .fa-gt-n{font-size:10.5px;color:#6f8399;margin-top:8px}
 </style>
+
+<script>
+/* ===== domino edge layout — one layout for the table, the info at the edges =====
+   Replaces the faDomTop panel and takes over faDomBar's placement.
+   Does not touch the bundle: it hides the duplicated lines for domino only,
+   gives the board the room, and renders turn / ends / stock / counts / staging at the edges. */
+(function () {
+  if (window.__faDomEdge) return;
+  window.__faDomEdge = 1;
+  var CSS = [
+    "#gvStage.fa-dom #faChat{display:none!important}",
+    "#gvStage.fa-dom #gvTag{display:none!important}",
+    "#gvStage.fa-dom .gv-body>p.gv-sub:not(.dom-rule){display:none!important}",
+    "#gvStage.fa-dom .gv-chips{display:none!important}",
+    "#gvStage.fa-dom #gvBody .gv-card{padding:10px!important;gap:6px!important}",
+    "#gvStage.fa-dom .dom-board.chain{min-height:38vh!important;max-height:54vh!important}",
+    ".fa-edge{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;line-height:1.35;color:#cfe9df}",
+    ".fa-edge b{font-weight:800;color:#eafff6}",
+    ".fa-edge .fa-turn{font-weight:800;color:#7cf0c5;white-space:nowrap}",
+    ".fa-edge2{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#cfe9df;opacity:.9}",
+    ".fa-counts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}",
+    ".fa-counts span{white-space:nowrap}",
+    ".fa-stage{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:#cfe9df;opacity:.9}",
+    ".fa-stage .dom-t{pointer-events:none!important}",
+    "#faChatFab{position:fixed;inset-inline-start:10px;top:86px;z-index:9997;width:38px;height:38px;border-radius:50%;border:1px solid rgba(124,240,197,.5);background:rgba(12,34,28,.92);color:#eafff6;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}",
+    "#faDomBar .dom-bar{font-size:11px!important;padding:4px 8px!important;margin:0 0 4px!important;background:transparent!important;border:0!important}",
+    "#faDomBar .dom-mini{font-size:11px!important;padding:2px 6px!important}",
+    "#faDomEdge .fa-tgt{margin-inline-start:10px;font-size:11px;color:#cfe9df;opacity:.95;white-space:nowrap}",
+    "#faDomEdge .fa-tgt .dom-mini{font-size:11px!important;padding:1px 6px!important;margin:0 2px!important}",
+    ".fa-dom-board-ph{min-height:38vh;border-radius:16px;background:radial-gradient(circle at 50% 0,#0f3b2e,#06201a);border:1px solid rgba(255,255,255,.12);margin:2px 0}",
+    "#faDomSlot{display:block}"
+  ].join("");
+  var st = document.createElement("style");
+  st.id = "faDomEdgeCss";
+  st.textContent = CSS;
+  document.head.appendChild(st);
+
+  function $(id) { return document.getElementById(id); }
+  function A() { return window.__arena || {}; }
+  function room() { return A().room || null; }
+  function players() { return A().players || []; }
+  function meId() { return (A().me && A().me.id) || null; }
+  function num(v) { return Number(v || 0); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function nameOf(id) {
+    var l = players(), i;
+    for (i = 0; i < l.length; i++) if (l[i].id === id || l[i].playerId === id) return l[i].name || "";
+    return "";
+  }
+
+  function build() {
+    var stage = $("gvStage");
+    if (!stage) return;
+    var r = room();
+    var on = r && r.game_key === "domino" && (r.status === "play" || r.status === "reveal");
+    if (!on) {
+      stage.classList.remove("fa-dom");
+      var a = $("faDomEdge"), b = $("faDomStage"), f = $("faChatFab"), sl = $("faDomSlot");
+      if (a) a.remove(); if (b) b.remove(); if (f) f.remove(); if (sl) sl.remove(); var p2 = $("faDomBoard"); if (p2) p2.remove();
+      return;
+    }
+    stage.classList.add("fa-dom");
+    var card = document.querySelector("#gvBody .gv-card");
+    if (!card) return;
+    var s = r.state || {}, op = s.op || [], cnt = s.cnt || {}, t = s.t;
+    var mine = meId(), myTurn = !!(t && t === mine);
+
+    var edge = $("faDomEdge");
+    if (!edge) { edge = document.createElement("div"); edge.id = "faDomEdge"; card.insertBefore(edge, card.firstChild); }
+    var ends = op.length >= 2 ? "<b>" + esc(op[0]) + "</b> — <b>" + esc(op[1]) + "</b>" : "<span>الطاولة لسه فاضية</span>";
+    var turnTxt = t ? (myTurn ? "دورك" : "دور " + esc(nameOf(t))) : "";
+    var counts = players().map(function (p) {
+      return "<span>" + esc(p.name || "") + " <b>" + num(cnt[p.id]) + " ورقة</b></span>";
+    }).join("");
+    var html = '<div class="fa-edge"><span>الأطراف المتاحة ' + ends + '</span><span class="fa-turn">' + turnTxt + "</span></div>" +
+      '<div class="fa-edge2"><span>الخزن <b>' + num(s.bny) + '</b></span><span class="fa-counts">' + counts + "</span></div>";
+    if (edge.getAttribute("data-h") !== html) { edge.innerHTML = html; edge.setAttribute("data-h", html); }
+
+    /* الهدف rides on the top edge; the bar keeps the match score and its cup call */
+    var tgtEl = document.querySelector("#faDomBar .fa-tgt");
+    if (tgtEl) {
+      var turnSlot = edge.querySelector(".fa-turn");
+      if (turnSlot && tgtEl.parentNode !== turnSlot) turnSlot.appendChild(tgtEl);
+    }
+
+    /* the match bar keeps its own content (score, target picker, cup call) — it just moves to the bottom edge */
+    /* the table keeps its footprint even when it is empty, so the screen does not jump on the first tile */
+    var boardEl = document.querySelector("#gvBody .dom-board");
+    var phEl = $("faDomBoard");
+    if (boardEl) { if (phEl) phEl.remove(); }
+    else if (!phEl) {
+      phEl = document.createElement("div");
+      phEl.id = "faDomBoard";
+      phEl.className = "fa-dom-board-ph";
+      var waitEl = document.querySelector("#gvBody .gv-wait");
+      if (waitEl && waitEl.parentNode) waitEl.parentNode.insertBefore(phEl, waitEl);
+      else card.appendChild(phEl);
+    }
+
+    /* the bundle prints the ends and the stock again under the board — hide that copy, the edges carry it now */
+    var subs = document.querySelectorAll("#gvStage .gv-sub");
+    for (var si = 0; si < subs.length; si++) {
+      var tx = subs[si].textContent || "";
+      if (tx.indexOf("\u0627\u0644\u0623\u0637\u0631\u0627\u0641") === 0) subs[si].style.display = "none";
+    }
+
+    var bar = $("faDomBar");
+    var hand = document.querySelector("#gvBody .dom-hand");
+    var slot = $("faDomSlot");
+    if (hand) {
+      if (!slot) { slot = document.createElement("div"); slot.id = "faDomSlot"; hand.parentNode.insertBefore(slot, hand); }
+      if (bar && bar.parentNode !== slot) slot.appendChild(bar);
+    }
+
+    /* staging: the tile about to be played, display only, never a second action */
+    var picked = document.querySelector("#gvBody .dom-hand .dom-t.picked");
+    var stg = $("faDomStage");
+    if (!hand) { if (stg) stg.remove(); return; }
+    if (!stg) { stg = document.createElement("div"); stg.id = "faDomStage"; stg.className = "fa-stage"; hand.parentNode.insertBefore(stg, hand); }
+    var key = picked ? (picked.getAttribute("data-i") || picked.textContent || "") : "";
+    if (stg.getAttribute("data-k") !== key) {
+      stg.setAttribute("data-k", key);
+      if (!picked) { stg.innerHTML = ""; stg.style.display = "none"; }
+      else {
+        var c = picked.cloneNode(true);
+        c.removeAttribute("data-a"); c.removeAttribute("data-i"); c.removeAttribute("data-s");
+        c.classList.remove("can", "picked");
+        c.setAttribute("aria-hidden", "true");
+        c.style.pointerEvents = "none";
+        stg.innerHTML = "<span>هتنزل</span>";
+        stg.appendChild(c);
+        stg.style.display = "flex";
+      }
+    }
+
+    var fab = $("faChatFab");
+    if (!fab) {
+      fab = document.createElement("button");
+      fab.id = "faChatFab"; fab.type = "button"; fab.textContent = "\u{1F4AC}";
+      fab.setAttribute("aria-label", "الشات");
+      fab.onclick = function () { var b = $("faChatOpen"); if (b) b.click(); };
+      document.body.appendChild(fab);
+    }
+  }
+
+  setInterval(function () { try { build(); } catch (e) {} }, 700);
+  window.addEventListener("arena:ready", function () { setTimeout(function () { try { build(); } catch (e) {} }, 600); });
+  if (document.readyState !== "loading") { try { build(); } catch (e) {} }
+})();
+
+</script>
 </body>
 </html>
