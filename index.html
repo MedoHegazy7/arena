@@ -1916,7 +1916,7 @@ setInterval(function(){try{
           : (mine ? '<button id="faPunOk" style="width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-size:17px;font-weight:800;background:linear-gradient(135deg,#f472b6,#c026d3);color:#fff;cursor:pointer">عملتها</button>'
                   : '<div style="font-size:14px;opacity:.8">مستنيينه يعملها…</div>')) +
         '<button id="faPunImg" style="margin-top:10px;width:100%;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:12px;padding:11px;font:inherit;font-size:14px">صورة النتيجة</button>' +
-        (p.ack ? '<button id="faPunX" style="margin-top:10px;width:100%;border:0;background:transparent;color:#9fb3c8;border-radius:12px;padding:10px;font:inherit;font-size:14px">تمام</button>' : "") +
+        (!(mine && !p.ack) ? '<button id="faPunX" style="margin-top:10px;width:100%;border:0;background:transparent;color:#9fb3c8;border-radius:12px;padding:10px;font:inherit;font-size:14px">تمام</button>' : "") +
         (host() ? '<button id="faRematch" style="margin-top:10px;width:100%;border:0;border-radius:14px;padding:13px;font:inherit;font-size:16px;font-weight:800;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a;cursor:pointer">ريماتش — نفس الغرفة</button>' : "") +
         "</div>";
       var ok = document.getElementById("faPunOk");
@@ -1926,7 +1926,7 @@ setInterval(function(){try{
       var im = document.getElementById("faPunImg");
       if (im) im.onclick = function () { scoreImage(r); };
       var xx = document.getElementById("faPunX");
-      if (xx) xx.onclick = function () { PUN_OFF = key; el.remove(); };
+      if (xx) xx.onclick = function () { PUN_OFF = key; PUN_KEY = ""; el.remove(); };
       var rm = document.getElementById("faRematch");
       if (rm) rm.onclick = function () {
         rm.disabled = true;
