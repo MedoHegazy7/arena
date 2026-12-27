@@ -7448,5 +7448,525 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
 })();
 
 </script>
+
+<script>
+/* ===== guess game v2 (تحدي التخمين) ===== */
+/* ===== guess game v2 — alternating turns, both cards for both players =====
+   State lives in the room's own key-value store (arena_set, key "g2").
+   No SQL, no migration: the room already carries this blob. */
+(function () {
+  if (window.__g2) return;
+  window.__g2 = 1;
+
+  var KEY = "g2";
+  window.__g2dbg = { tick: 0, load: 0, loaded: 0, save: 0, err: null, seat: null, init: 0 };
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var ANON = (function () {
+    try {
+      var m = document.documentElement.innerHTML.match(/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);
+      return m ? m[0] : "";
+    } catch (e) { return ""; }
+  })();
+  function tok() {
+    try {
+      var raw = localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token");
+      var o = raw ? JSON.parse(raw) : null;
+      return o && (o.access_token || (o.currentSession && o.currentSession.access_token)) || null;
+    } catch (e) { return null; }
+  }
+  function A() { return window.__arena || {}; }
+  function room() { return A().room || null; }
+  function players() { return (A().players || []).filter(function (p) { return !p.left_at; }); }
+  function myId() { var m = A().me || {}; return m.playerId || m.id || null; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function nameOf(id) {
+    var l = players(), i;
+    for (i = 0; i < l.length; i++) if (l[i].id === id) return l[i].name || "";
+    return "—";
+  }
+  function call(fn, body) {
+    var t = tok(); if (!t) return Promise.resolve(null);
+    var ctl = null, timer = null;
+    try { if (window.AbortController) { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 7000); } } catch (e) {}
+    function done() { if (timer) clearTimeout(timer); }
+    return fetch(SUPA + "/rest/v1/rpc/" + fn, {
+      method: "POST",
+      headers: { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json" },
+      body: JSON.stringify(body || {}),
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (r) {
+      done();
+      if (!r.ok) {
+        window.__g2dbg.h = r.status;
+        try { r.text().then(function (t) { window.__g2dbg.hb = String(t).slice(0, 140); }); } catch (e) {}
+        return null;
+      }
+      /* arena_set_put answers with an empty body; that is a success, not a failure */
+      return r.text().then(function (t) {
+        if (!t) return {};
+        try { return JSON.parse(t); } catch (e) { return {}; }
+      });
+    }).catch(function (e) { done(); window.__g2dbg.net = String(e && e.message || e).slice(0, 80); return null; });
+  }
+
+  /* ---------- seats ---------- */
+  function seats() {
+    var l = players();
+    if (l.length < 2) return null;
+    var ids = l.map(function (p) { return p.id; }).sort();
+    return { a: ids[0], b: ids[1] };
+  }
+  function mySeat() {
+    var s = seats(); if (!s) return null;
+    var me = myId();
+    return me === s.a ? "a" : (me === s.b ? "b" : null);
+  }
+  function other(x) { return x === "a" ? "b" : "a"; }
+
+  /* ---------- state ---------- */
+  var S = null, SIG = "", INPUT = "", BUSY = false, SWAP_SEEN = "";
+  function fresh() {
+    return {
+      v: 2, rid: ((room() || {}).id || ""), t: "a", ph: "ask", q: "", by: null, y: null, guess: "", gy: null,
+      log: [], swaps: { a: 0, b: 0 }, blue: { a: 0, b: 0 }, red: { a: 0, b: 0 }, chain: 0,
+      swapReq: "", over: null, ts: Date.now()
+    };
+  }
+  function norm(s) {
+    var f = fresh();
+    if (!s || typeof s !== "object") return f;
+    for (var k in f) if (s[k] === undefined) s[k] = f[k];
+    return s;
+  }
+  function sigOf(s) {
+    var c = cardOf(mySeat(), s.swaps ? s.swaps[mySeat()] : 0);
+    return JSON.stringify([s.t, s.ph, s.q, s.by, s.y, s.chain, s.blue, s.red, s.swaps, s.over, s.guess, (s.log || []).length, c ? c.nm : ""]);
+  }
+  function loadOnce() {
+    window.__g2dbg.load++;
+    return call("arena_set_get", { r: room().id }).then(function (o) {
+      window.__g2dbg.loaded++;
+      var raw = o && o[KEY];
+      var s = null;
+      try { s = raw ? (typeof raw === "string" ? JSON.parse(raw) : raw) : null; } catch (e) { s = null; }
+      return s ? norm(s) : null;
+    });
+  }
+  function load() {
+    return loadOnce();
+  }
+  function save(s) {
+    window.__g2dbg.save++;
+    s.ts = Date.now();
+    return call("arena_set_put", { r: room().id, d: (function () { var d = {}; d[KEY] = JSON.stringify(s); return d; })() });
+  }
+  /* paint the new state immediately, then persist; a refused write is retried once */
+  function commit(s) {
+    S = s; lastSig = sigOf(s); repaint();
+    function attempt(n) {
+      return save(s).then(function (r) {
+        if (r) return r;
+        window.__g2dbg.retry = (window.__g2dbg.retry || 0) + 1;
+        if (n <= 1) return null;
+        return new Promise(function (res) { setTimeout(res, 600); }).then(function () { return attempt(n - 1); });
+      });
+    }
+    return attempt(3);
+  }
+
+  /* ---------- cards (local + deterministic: same card on both phones, survives reload) ---------- */
+  var PEOPLE = [
+    { nm: "محمد صلاح", co: "مصر", po: "مهاجم" },
+    { nm: "ليونيل ميسي", co: "الأرجنتين", po: "مهاجم" },
+    { nm: "كريستيانو رونالدو", co: "البرتغال", po: "مهاجم" },
+    { nm: "كيليان مبابي", co: "فرنسا", po: "مهاجم" },
+    { nm: "فينيسيوس جونيور", co: "البرازيل", po: "جناح" },
+    { nm: "نيمار", co: "البرازيل", po: "مهاجم" },
+    { nm: "إيرلينغ هالاند", co: "النرويج", po: "مهاجم" },
+    { nm: "كيفين دي بروين", co: "بلجيكا", po: "وسط" },
+    { nm: "لوكا مودريتش", co: "كرواتيا", po: "وسط" },
+    { nm: "تيبو كورتوا", co: "بلجيكا", po: "حارس" },
+    { nm: "أليسون بيكر", co: "البرازيل", po: "حارس" },
+    { nm: "مانويل نوير", co: "ألمانيا", po: "حارس" },
+    { nm: "سيرجيو راموس", co: "إسبانيا", po: "مدافع" },
+    { nm: "فيرجيل فان دايك", co: "هولندا", po: "مدافع" },
+    { nm: "روبن دياز", co: "البرتغال", po: "مدافع" },
+    { nm: "أشرف حكيمي", co: "المغرب", po: "ظهير" },
+    { nm: "محمد النني", co: "مصر", po: "وسط" },
+    { nm: "عمر مرموش", co: "مصر", po: "مهاجم" },
+    { nm: "محمود تريزيجيه", co: "مصر", po: "جناح" },
+    { nm: "رمضان صبحي", co: "مصر", po: "جناح" },
+    { nm: "إمام عاشور", co: "مصر", po: "وسط" },
+    { nm: "سون هيونغ مين", co: "كوريا الجنوبية", po: "مهاجم" },
+    { nm: "تاكيفوسا كوبو", co: "اليابان", po: "جناح" },
+    { nm: "بوكايو ساكا", co: "إنجلترا", po: "جناح" },
+    { nm: "جود بيلينغهام", co: "إنجلترا", po: "وسط" },
+    { nm: "فيل فودين", co: "إنجلترا", po: "وسط" },
+    { nm: "هاري كين", co: "إنجلترا", po: "مهاجم" },
+    { nm: "أنطوان جريزمان", co: "فرنسا", po: "مهاجم" },
+    { nm: "عثمان ديمبيلي", co: "فرنسا", po: "جناح" },
+    { nm: "رودري", co: "إسبانيا", po: "وسط" },
+    { nm: "بيدري", co: "إسبانيا", po: "وسط" },
+    { nm: "لامين يامال", co: "إسبانيا", po: "جناح" },
+    { nm: "رافينيا", co: "البرازيل", po: "جناح" },
+    { nm: "رودريغو", co: "البرازيل", po: "جناح" },
+    { nm: "كاسيميرو", co: "البرازيل", po: "وسط" },
+    { nm: "ماركينيوس", co: "البرازيل", po: "مدافع" },
+    { nm: "أنخيل دي ماريا", co: "الأرجنتين", po: "جناح" },
+    { nm: "إيميليانو مارتينيز", co: "الأرجنتين", po: "حارس" },
+    { nm: "لاوتارو مارتينيز", co: "الأرجنتين", po: "مهاجم" },
+    { nm: "خوليان ألفاريز", co: "الأرجنتين", po: "مهاجم" },
+    { nm: "فيديريكو فالفيردي", co: "أوروغواي", po: "وسط" },
+    { nm: "دارون نونيز", co: "أوروغواي", po: "مهاجم" },
+    { nm: "حكيم زياش", co: "المغرب", po: "جناح" },
+    { nm: "ياسين بونو", co: "المغرب", po: "حارس" },
+    { nm: "سفيان أمرابط", co: "المغرب", po: "وسط" },
+    { nm: "رياض محرز", co: "الجزائر", po: "جناح" },
+    { nm: "يوسف النصيري", co: "المغرب", po: "مهاجم" },
+    { nm: "سالم الدوسري", co: "السعودية", po: "جناح" },
+    { nm: "ساديو ماني", co: "السنغال", po: "جناح" },
+    { nm: "كاليدو كوليبالي", co: "السنغال", po: "مدافع" },
+    { nm: "فيكتور أوسيمين", co: "نيجيريا", po: "مهاجم" },
+    { nm: "توماس مولر", co: "ألمانيا", po: "وسط" },
+    { nm: "جمال موسيالا", co: "ألمانيا", po: "وسط" },
+    { nm: "فلوريان فيرتز", co: "ألمانيا", po: "وسط" },
+    { nm: "روبرت ليفاندوفسكي", co: "بولندا", po: "مهاجم" },
+    { nm: "نيكولو باريلا", co: "إيطاليا", po: "وسط" },
+    { nm: "جيانلويجي دوناروما", co: "إيطاليا", po: "حارس" },
+    { nm: "رافائيل لياو", co: "البرتغال", po: "جناح" },
+    { nm: "برناردو سيلفا", co: "البرتغال", po: "وسط" },
+    { nm: "برونو فيرنانديز", co: "البرتغال", po: "وسط" },
+    { nm: "ديكلان رايس", co: "إنجلترا", po: "وسط" },
+    { nm: "كول بالمر", co: "إنجلترا", po: "جناح" },
+    { nm: "ترينت ألكسندر أرنولد", co: "إنجلترا", po: "ظهير" }
+  ];
+  function hashStr(s) {
+    var h = 2166136261, i;
+    for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    return h;
+  }
+  function cardOf(seat, swaps) {
+    var r = room() || {};
+    var k = String(r.id || r.code || "x") + "|" + String(seat) + "|" + String(swaps || 0);
+    return PEOPLE[hashStr(k) % PEOPLE.length];
+  }
+
+  /* ---------- render ---------- */
+  function clockBox() {
+    return "";
+  }
+  function qbank() {
+    var B = QBANK;
+    if (!B.length) return "";
+    var tabs = "", secs = "";
+    B.forEach(function (g, i) {
+      tabs += '<button class="g2-tab' + (i === 0 ? " on" : "") + '" data-g2tab="' + i + '">' + esc(g[0]) + "</button>";
+      secs += '<div class="g2-sec" data-g2sec="' + i + '"' + (i === 0 ? "" : ' style="display:none"') + ">" +
+        g[1].map(function (q) { return '<button class="g2-chip" data-g2ask="' + esc(q) + '">' + esc(q) + "</button>"; }).join("") + "</div>";
+    });
+    return '<div class="g2-tabs">' + tabs + "</div>" + secs;
+  }
+  function logBox(s) {
+    if (!s.log || !s.log.length) return "";
+    return '<div class="g2-log">' + s.log.map(function (x) {
+      if (x.y !== true && x.y !== false) {
+        /* a card action, not a question: no yes/no badge at all */
+        return '<div class="g2-line g2-act"><span>' + esc(x.q) + "</span></div>";
+      }
+      var y = x.y === true ? '<b class="yes">نعم</b>' : '<b class="no">لا</b>';
+      return '<div class="g2-line"><span>' + esc(x.q) + "</span>" + y + "</div>";
+    }).join("") + "</div>";
+  }
+  function myCardOf(s, seat) { return seat ? cardOf(seat, s && s.swaps ? s.swaps[seat] : 0) : null; }
+  function cardBox(c, mine) {
+    if (!c || !c.nm) return '<div class="g2-card"><span class="g2-lab">' + (mine ? "كارتك" : "كارت خصمك") + '</span><div class="g2-nm">…</div></div>';
+    return '<div class="g2-card"><span class="g2-lab">' + (mine ? "كارتك — هو بيحاول يعرفه" : "كارت خصمك — انت بتحاول تعرفه") + "</span>" +
+      '<div class="g2-nm">' + esc(c.nm) + '</div><div class="g2-sub">' + esc(c.cl) + " · " + esc(c.co) + " · " + esc(c.po) + "</div></div>";
+  }
+  function cardsRow(s, seat) {
+    var blueOn = !s.blue[seat], redOn = !s.red[seat] && s.chain === 0;
+    return '<div class="g2-cards">' +
+      '<button class="g2-cd blue' + (blueOn ? "" : " used") + '"' + (blueOn ? ' data-g2blue="1"' : " disabled") + ">🔵<span>" + (blueOn ? "بدّل كارت خصمك" : "الأزرق اتستخدم") + "</span></button>" +
+      '<button class="g2-cd red' + (redOn ? "" : " used") + '"' + (redOn ? ' data-g2red="1"' : " disabled") + ">🔴<span>" + (redOn ? "٣ أسئلة ورا بعض" : (s.red[seat] ? "الأحمر اتستخدم" : "شغال")) + "</span></button>" +
+      "</div>";
+  }
+
+  window.GuessUI = function (r, st) {
+    var s = S;
+    if (!s) return { tag: "تحدي التخمين", body: '<div class="g2-wrap"><p class="g2-q">بنجهّز الطاولة…</p></div>', foot: "" };
+    var seat = mySeat();
+    var otherSeat = seat ? other(seat) : null;
+    var otherId = seat ? (seat === "a" ? seats().b : seats().a) : null;
+    var myTurn = s.t === seat && s.ph === "ask";
+    var myCard = myCardOf(s, seat);
+
+    if (s.over) {
+      return {
+        tag: "تحدي التخمين",
+        body: '<div class="g2-wrap">' + cardBox(myCard, true) +
+          '<div class="g2-banner">' + esc(s.over.txt || "خلصت") + "</div>" + logBox(s) + "</div>",
+        foot: ""
+      };
+    }
+
+    var head = '<div class="g2-head"><span>' + (myTurn ? "دورك تسأل" : "دور " + esc(nameOf(otherId))) + "</span></div>";
+    var body = "";
+
+    if (s.ph === "ans" && s.by !== seat) {
+      /* I answer */
+      body = '<div class="g2-wrap">' + head + cardBox(myCard, true) +
+        '<div class="g2-ask">' + esc(s.q) + "</div>" +
+        '<div class="g2-yesno"><button class="g2-yes" data-g2ans="1">نعم</button><button class="g2-no" data-g2ans="0">لا</button></div>' +
+        logBox(s) + "</div>";
+      return { tag: "تحدي التخمين", body: body, foot: "" };
+    }
+    if (s.ph === "guess" && s.by !== seat) {
+      body = '<div class="g2-wrap">' + head + cardBox(myCard, true) +
+        '<div class="g2-ask">تخمين: ' + esc(s.guess) + "</div>" +
+        '<div class="g2-wait">بنتأكد…</div>' + logBox(s) + "</div>";
+      return { tag: "تحدي التخمين", body: body, foot: "" };
+    }
+    if (s.ph === "guess") {
+      body = '<div class="g2-wrap">' + head + cardBox(myCard, true) +
+        '<div class="g2-wait">بعت تخمينك: ' + esc(s.guess) + " — مستني التأكيد…</div>" + logBox(s) + "</div>";
+      return { tag: "تحدي التخمين", body: body, foot: "" };
+    }
+    if (s.ph === "ans") {
+      body = '<div class="g2-wrap">' + head + cardBox(myCard, true) +
+        '<div class="g2-wait">سؤالك: ' + esc(s.q) + " — مستني الرد…</div>" + logBox(s) + "</div>";
+      return { tag: "تحدي التخمين", body: body, foot: "" };
+    }
+
+    /* ask phase */
+    if (!myTurn) {
+      body = '<div class="g2-wrap">' + head + cardBox(myCard, true) +
+        '<div class="g2-wait">مستني سؤال ' + esc(nameOf(otherId)) + "…</div>" + logBox(s) + "</div>";
+      return { tag: "تحدي التخمين", body: body, foot: "" };
+    }
+    body = '<div class="g2-wrap">' + head + cardBox(myCard, true) +
+      '<div class="g2-askbox"><input class="g2-in" id="g2-q" placeholder="اكتب سؤالك…" maxlength="90" value="' + esc(INPUT) + '">' +
+      '<button class="g2-send" data-g2send="1">ابعت</button></div>' +
+      qbank() +
+      '<div class="g2-guess"><input class="g2-in" id="g2-g" placeholder="عرفت اسمه؟ اكتبه" maxlength="40"><button class="g2-send" data-g2guess="1">قول الاسم</button></div>' +
+      cardsRow(s, seat) + logBox(s) + "</div>";
+    return { tag: "تحدي التخمين", body: body, foot: "" };
+  };
+
+  /* ---------- actions ----------
+     Every tap writes straight from the state we already hold. A slow or failed read must
+     never swallow a tap: that is exactly how "نعم" used to vanish on a weak mobile link. */
+  function act(fn) {
+    if (!S) { load().then(function (s) { if (s) { S = s; act(fn); } }); return; }
+    var s = JSON.parse(JSON.stringify(S));
+    if (fn(s) === false) return;
+    commit(s);
+  }
+  function doAsk(q) {
+    q = String(q || "").trim();
+    if (!q) return;
+    act(function (s) {
+      if (s.ph !== "ask" || s.t !== mySeat()) return false;
+      s.q = q; s.by = s.t; s.ph = "ans"; s.y = null;
+    });
+  }
+  function doAns(y) {
+    window.__g2dbg.ans = (window.__g2dbg.ans || 0) + 1;
+    act(function (s) {
+      if (s.ph !== "ans" || s.by === mySeat()) return false;
+      s.log.push({ q: s.q, y: !!y, by: s.by });
+      var asker = s.by;
+      if (s.chain > 0) { s.chain--; s.t = asker; } else { s.t = other(asker); }
+      s.ph = "ask"; s.q = ""; s.by = null; s.y = null;
+    });
+  }
+  function doBlue() {
+    act(function (s) {
+      var seat = mySeat();
+      if (s.blue[seat]) return false;
+      s.blue[seat] = 1;
+      s.swaps[other(seat)] = (s.swaps[other(seat)] || 0) + 1;   /* his card changes */
+      s.log.push({ q: nameOf(seats()[seat]) + " رمى الأزرق: كارت " + nameOf(seats()[other(seat)]) + " اتغيّر", y: null, by: seat });
+    });
+  }
+  function doRed() {
+    act(function (s) {
+      var seat = mySeat();
+      if (s.red[seat] || s.chain > 0) return false;
+      s.red[seat] = 1; s.chain = 3;
+      s.log.push({ q: nameOf(seats()[seat]) + " رمى الأحمر: ٣ أسئلة ورا بعض", y: null, by: seat });
+    });
+  }
+  function doGuess(nm) {
+    nm = String(nm || "").trim();
+    if (!nm) return;
+    act(function (s) {
+      if (s.ph !== "ask" || s.t !== mySeat()) return false;
+      /* the opponent holds that card, so the opponent judges the guess */
+      s.ph = "guess"; s.guess = nm; s.by = mySeat(); s.gy = null;
+    });
+  }
+
+  /* I judge a guess aimed at my own card */
+  function judgeGuess(s) {
+    var c = myCardOf(s, mySeat());
+    if (!c || !c.nm) return;
+    var guesser = s.by;
+    var ok = String(c.nm).trim().toLowerCase() === String(s.guess || "").trim().toLowerCase();
+    s.log.push({ q: "تخمين " + nameOf(guesser) + ": " + s.guess, y: !!ok, by: guesser });
+    if (ok) s.over = { txt: nameOf(guesser) + " عرف الاسم — " + c.nm };
+    s.ph = "ask"; s.q = ""; s.gy = ok; s.guess = ""; s.by = null;
+    if (!ok) s.t = other(guesser);   /* a wrong guess passes the turn */
+    commit(s);
+  }
+
+  /* ---------- poll ---------- */
+  var lastSig = "", INIT_DONE = false;
+  var LOADING = false;
+  function refresh() {
+    if (LOADING) { window.__g2dbg.skip = (window.__g2dbg.skip || 0) + 1; return; }
+    LOADING = true;
+    try { window.__g2dbg.seat = mySeat(); } catch (e) {}
+    load().then(function (s) {
+      if (!s) {
+        /* only one client may create the state, and only once — a failed read must never wipe a live game */
+        if (S || INIT_DONE || mySeat() !== "a") return;
+        INIT_DONE = true;
+        window.__g2dbg.init++;
+        s = fresh();
+        save(s);
+      }
+      if (s && s.rid !== ((room() || {}).id || "") && mySeat() === "a") {
+        /* the room changed: start a clean table (the store can outlive a room) */
+        s = fresh();
+        commit(s);
+      }
+      S = s;
+      var sg = sigOf(s);
+      if (sg !== lastSig) { lastSig = sg; repaint(); }
+      /* if the opponent asked me to swap, I do it on my own card */
+      if (s.ph === "guess" && s.by && s.by !== mySeat()) judgeGuess(s);
+    }).then(function () { LOADING = false; }, function () { LOADING = false; });
+  }
+  function repaint() {
+    var inp = document.getElementById("g2-q");
+    if (inp) INPUT = inp.value;
+    /* the old guess UI leaves its own yes/no buttons and clock in the foot bar; clear them */
+    var ft = document.getElementById("gvFoot"); if (ft) ft.innerHTML = "";
+    var nt = document.getElementById("gvNote"); if (nt) nt.textContent = "";
+    try {
+      if (window.Games && window.Games.paint && window.__arena && window.__arena.room) {
+        window.Games.reset();
+        window.Games.paint(window.__arena.room, window.__arena.players, window.__arena.me, window.__arena.host);
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener("click", function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest("[data-g2ask],[data-g2send],[data-g2ans],[data-g2blue],[data-g2red],[data-g2guess],[data-g2tab]") : null;
+    if (!el) return;
+    window.__g2dbg.click = (window.__g2dbg.click || 0) + 1;
+    window.__g2dbg.lastEl = el.className + "|" + (el.getAttribute("data-g2ans") || "");
+    ev.preventDefault(); ev.stopPropagation();
+    if (el.hasAttribute("data-g2tab")) {
+      var i = el.getAttribute("data-g2tab");
+      var box = el.closest(".g2-tabs");
+      if (box) {
+        [].forEach.call(box.querySelectorAll("[data-g2tab]"), function (b) { b.classList.toggle("on", b === el); });
+        [].forEach.call(document.querySelectorAll(".g2-sec"), function (sec) { sec.style.display = sec.getAttribute("data-g2sec") === i ? "" : "none"; });
+      }
+      return;
+    }
+    if (el.hasAttribute("data-g2ask")) { doAsk(el.getAttribute("data-g2ask")); return; }
+    if (el.hasAttribute("data-g2send")) {
+      var v = (document.getElementById("g2-q") || {}).value || "";
+      doAsk(v.trim()); return;
+    }
+    if (el.hasAttribute("data-g2ans")) { doAns(el.getAttribute("data-g2ans") === "1"); return; }
+    if (el.hasAttribute("data-g2blue")) { doBlue(); return; }
+    if (el.hasAttribute("data-g2red")) { doRed(); return; }
+    if (el.hasAttribute("data-g2guess")) {
+      var g = (document.getElementById("g2-g") || {}).value || "";
+      doGuess(g.trim()); return;
+    }
+  }, true);
+
+  /* ---------- css ---------- */
+  var st = document.createElement("style");
+  st.textContent = [
+    ".g2-wrap{display:flex;flex-direction:column;gap:9px}",
+    ".g2-head{display:flex;justify-content:space-between;font-size:12.5px;opacity:.9}",
+    ".g2-card{background:linear-gradient(150deg,#12324a,#0b1f2e);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:10px 12px;text-align:center}",
+    ".g2-lab{font-size:11px;opacity:.8}",".g2-nm{font-size:20px;font-weight:800;margin:3px 0}",".g2-sub{font-size:12.5px;opacity:.85}",
+    ".g2-ask{font-size:16px;font-weight:700;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07)}",
+    ".g2-yesno{display:flex;gap:8px}.g2-yes,.g2-no{flex:1;padding:12px;border-radius:12px;border:0;font:inherit;font-weight:800;font-size:16px}",
+    ".g2-yes{background:#1f9d6b;color:#eafff6}.g2-no{background:#a33;color:#ffeaea}",
+    ".g2-wait{font-size:13px;opacity:.85;padding:8px 0}",
+    ".g2-askbox{display:flex;gap:7px}.g2-in{flex:1;min-width:0;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.25);color:inherit;font:inherit}",
+    ".g2-send{padding:10px 12px;border-radius:12px;border:0;background:#7cf0c5;color:#06231b;font:inherit;font-weight:800}",
+    ".g2-tabs{display:flex;gap:6px;flex-wrap:wrap}.g2-tab{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:inherit;border-radius:999px;padding:6px 10px;font:inherit;font-size:12.5px}",
+    ".g2-tab.on{border-color:#7cf0c5;background:rgba(124,240,197,.18)}",
+    ".g2-sec{display:flex;flex-wrap:wrap;gap:6px;max-height:172px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:6px;padding:8px 8px 10px;border:1px solid rgba(255,255,255,.10);border-radius:14px;background:rgba(255,255,255,.035);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.30) transparent}",
+    ".g2-sec::-webkit-scrollbar{width:6px}.g2-sec::-webkit-scrollbar-track{background:transparent}.g2-sec::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:99px}",
+    ".g2-line.g2-act{justify-content:flex-start;background:rgba(124,240,197,.08);border:1px solid rgba(124,240,197,.22);font-size:12.5px}",
+    ".g2-chip{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:inherit;border-radius:10px;padding:6px 9px;font:inherit;font-size:12px}",
+    ".g2-guess{display:flex;gap:7px;margin-top:4px}",
+    ".g2-cards{display:flex;gap:8px}.g2-cd{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:12.5px}",
+    ".g2-cd.blue{border-color:#3f7bd6}.g2-cd.red{border-color:#d64545}",
+    ".g2-cd.used{opacity:.45}",
+    ".g2-log{max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:5px}",
+    ".g2-line{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.05)}",
+    ".g2-line .yes{color:#37d39b}.g2-line .no{color:#ef4444}",
+    ".g2-banner{padding:12px;border-radius:14px;background:rgba(124,240,197,.14);border:1px solid rgba(124,240,197,.4);font-weight:800;text-align:center}"
+  ].join("");
+  document.head.appendChild(st);
+
+  /* ---------- boot ---------- */
+  var QBANK = [
+    ["النادي",["هل يلعب في ريال مدريد؟","هل يلعب في برشلونة؟","هل يلعب في مانشستر سيتي؟","هل يلعب في مانشستر يونايتد؟","هل يلعب في ليفربول؟","هل يلعب في أرسنال؟","هل يلعب في تشيلسي؟","هل يلعب في توتنهام؟","هل يلعب في بايرن ميونخ؟","هل يلعب في دورتموند؟","هل يلعب في باريس سان جيرمان؟","هل يلعب في يوفنتوس؟","هل يلعب في إنتر؟","هل يلعب في ميلان؟","هل يلعب في نابولي؟","هل يلعب في أتلتيكو مدريد؟","هل يلعب في إشبيلية؟","هل يلعب في أياكس؟","هل يلعب في بنفيكا؟","هل يلعب في بورتو؟","هل يلعب في الأهلي؟","هل يلعب في الزمالك؟","هل يلعب في الهلال؟","هل يلعب في النصر؟","هل يلعب في الاتحاد؟","هل يلعب في مارسيليا؟","هل يلعب في ليون؟","هل يلعب في لايبزيغ؟","هل يلعب في فالنسيا؟","هل يلعب في فياريال؟","هل يلعب في روما؟","هل يلعب في لاتسيو؟"]],
+    ["المركز",["هل مركزه حارس مرمى؟","هل مركزه قلب دفاع؟","هل مركزه ظهير أيمن؟","هل مركزه ظهير أيسر؟","هل مركزه مدافع؟","هل مركزه وسط مدافع؟","هل مركزه وسط ملعب؟","هل مركزه صانع ألعاب؟","هل مركزه جناح أيمن؟","هل مركزه جناح أيسر؟","هل مركزه مهاجم؟","هل مركزه رأس حربة؟","هل مركزه ظهير؟","هل مركزه لاعب بيغيّر مراكزه؟"]],
+    ["الجنسية",["هل هو مصري؟","هل هو برازيلي؟","هل هو أرجنتيني؟","هل هو فرنسي؟","هل هو إنجليزي؟","هل هو إسباني؟","هل هو ألماني؟","هل هو إيطالي؟","هل هو برتغالي؟","هل هو هولندي؟","هل هو بلجيكي؟","هل هو كرواتي؟","هل هو أوروغواياني؟","هل هو كولومبي؟","هل هو مغربي؟","هل هو جزائري؟","هل هو تونسي؟","هل هو سعودي؟","هل هو نيجيري؟","هل هو سنغالي؟","هل هو غاني؟","هل هو كاميروني؟","هل هو أمريكي؟","هل هو مكسيكي؟","هل هو ياباني؟","هل هو كوري؟","هل هو أسترالي؟","هل هو دنماركي؟","هل هو سويدي؟","هل هو نرويجي؟"]],
+    ["الدوري",["هل يلعب في الدوري الإنجليزي؟","هل يلعب في الدوري الإسباني؟","هل يلعب في الدوري الإيطالي؟","هل يلعب في الدوري الألماني؟","هل يلعب في الدوري الفرنسي؟","هل يلعب في الدوري البرتغالي؟","هل يلعب في الدوري الهولندي؟","هل يلعب في الدوري السعودي؟","هل يلعب في الدوري المصري؟","هل يلعب في الدوري التركي؟","هل يلعب في الدوري الأمريكي؟","هل يلعب في الدوري البرازيلي؟","هل يلعب في الدوري اليوناني؟","هل يلعب في الدوري الروسي؟"]],
+    ["السن",["هل عمره تحت 21 سنة؟","هل عمره تحت 23 سنة؟","هل عمره تحت 25 سنة؟","هل عمره بين 25 و28 سنة؟","هل عمره بين 28 و31 سنة؟","هل عمره فوق 31 سنة؟","هل عمره فوق 34 سنة؟","هل عمره فوق 36 سنة؟","هل هو من مواليد التسعينات؟","هل هو من مواليد 2000 أو بعد؟","هل هو لسه بيلعب؟","هل هو اعتزل؟","هل عمره في بداية مسيرته سنة؟"]]
+  ];
+  var READY_DONE = "";
+  window.__g2api = {
+    room: function () { return room(); },
+    seat: function () { return mySeat(); },
+    players: function () { return players().length; },
+    load: function () { return load(); },
+    save: function (o) { return save(o); },
+    refresh: function () { return refresh(); },
+    state: function () { return S; },
+    ask: function (q) { return doAsk(q); },
+    ans: function (y) { return doAns(y); },
+    blue: function () { return doBlue(); },
+    red: function () { return doRed(); },
+    guess: function (n) { return doGuess(n); },
+    dbg: function () { return window.__g2dbg; }
+  };
+  setInterval(function () {
+    window.__g2dbg.tick++;
+    window.__g2dbg.tk = !!tok();
+    var r = room();
+    window.__g2dbg.r = r ? (r.game_key + "/" + r.status) : "none";
+    var ck = document.getElementById("gvClock");
+    if (ck) ck.style.display = (r && r.game_key === "whoami") ? "none" : "";   /* old engine's timer */
+    if (!r || r.game_key !== "whoami" || r.status === "ended") { S = null; lastSig = ""; return; }
+    if (r.status === "lobby") return;   /* keep the table on screen; a stale lobby must not blank it */
+    var sv = r.state || {};
+    if (sv.ph === "pick" && sv.a === myId() && READY_DONE !== r.id) {
+      READY_DONE = r.id;
+      call("arena_guess_act", { r: r.id, a: "ready", d: {} });
+    }
+    refresh();
+  }, 1000);
+})();
+
+</script>
 </body>
 </html>
