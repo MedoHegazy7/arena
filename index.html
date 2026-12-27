@@ -5285,7 +5285,11 @@ function playerPhoto(nm, big) {
 <script>
 /* ===== تحدي المعلومات بالفئات — بنك data/trivia.json ===== */
 (function () {
-  if (window.__faTrivBank) return; window.__faTrivBank = 1;
+  /* نسخة واحدة بس هي اللي بتشتغل: أي نسخة قديمة بتسكت */
+  window.__faTrivEpoch = (window.__faTrivEpoch || 0) + 1;
+  var MY_EPOCH = window.__faTrivEpoch;
+  if (window.__faTrivBank === 2) return;
+  window.__faTrivBank = 2;
   var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
   var ANON = null;
   try { var m = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/); ANON = m && m[1]; } catch (e) {}
@@ -5373,7 +5377,7 @@ function playerPhoto(nm, big) {
       '<div style="font-size:13px;opacity:.8;margin:0 0 6px">طريقة اللعب</div>' +
       '<div style="display:flex;gap:8px;margin:0 0 4px">' +
       '<button data-m="turn" style="flex:1;border:1px solid ' + (mode === "turn" ? "#37d39b" : "rgba(255,255,255,.2)") + ';background:' + (mode === "turn" ? "rgba(55,211,155,.18)" : "rgba(255,255,255,.04)") + ';color:inherit;border-radius:12px;padding:11px;font:inherit;font-size:13.5px;font-weight:800">🎯 بالتناوب</button>' +
-      '<button disabled style="flex:1;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:inherit;border-radius:12px;padding:11px;font:inherit;font-size:13.5px;font-weight:800;opacity:.45">🔔 الجرس — قريب</button>' +
+      '<button data-m="bell" style="flex:1;border:1px solid ' + (mode === "bell" ? "#ffd166" : "rgba(255,255,255,.2)") + ';background:' + (mode === "bell" ? "rgba(255,209,102,.18)" : "rgba(255,255,255,.04)") + ';color:inherit;border-radius:12px;padding:11px;font:inherit;font-size:13.5px;font-weight:800">🔔 الجرس</button>' +
       '</div>' +
       '<p style="font-size:11.5px;opacity:.6;margin:0 0 6px">بالتناوب: كل واحد بياخد سؤال لوحده. الجرس: السؤال للكل وأول واحد يدق بيجاوب.</p>' +
       '<button id="faTvGo" style="width:100%;margin-top:10px;border:0;border-radius:14px;padding:15px;font:inherit;font-size:16px;font-weight:900;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a">ابدأ الماتش</button>';
@@ -5408,7 +5412,7 @@ function playerPhoto(nm, big) {
     document.getElementById("faTvGo").onclick = function () {
       if (!picked.length) { alert("اختار فئة واحدة على الأقل"); return; }
       box.remove();
-      startMatch(count, picked, "turn");
+      startMatch(count, picked, mode);
     };
   }
 
@@ -5468,7 +5472,14 @@ function playerPhoto(nm, big) {
   function correctDisp() { var q = curQ(); if (!q) return -1; return curPerm().indexOf(q.c); }
   function turnPid() { if (!TQ || !TQ.order || !TQ.order.length) return null; return TQ.order[TQ.ti % TQ.order.length]; }
   function ansOf(who) { var k = "ta:" + TQ.qi + ":" + who; for (var i = 0; i < ANSROWS.length; i++) if (ANSROWS[i].k === k) return Number(ANSROWS[i].v); return null; }
-  function allOut(t) { t = t || TQ; var o = t.out || {}; return (t.order || []).length > 0 && t.order.every(function (p) { return !!o[p]; }); }
+  function allOut(t) {
+    t = t || TQ;
+    var o = t.out || {};
+    /* فقط اللاعبين اللي لسه موجودين فعلًا — لاعب قديم مالوش صف في الغرفة مينفعش يقفل السؤال */
+    var here = (t.order || []).filter(function (id) { return players().some(function (p) { return pid(p) === id; }); });
+    if (!here.length) return false;
+    return here.every(function (p) { return !!o[p]; });
+  }
   function myOff() { var o = (TQ.off || {})[meId()]; return o || []; }
   function myLv() { return (TQ.lv || {})[meId()] || { fifty: 0, swap: 0, poll: 0 }; }
   function canAnswer() { if (!TQ) return false; if (TQ.mode === "bell") return TQ.owner === meId(); return turnPid() === meId(); }
@@ -5558,7 +5569,6 @@ function playerPhoto(nm, big) {
 
   /* ===== الوسائل المساعدة ===== */
   function lifeBar(canA) {
-    return "";   /* الوسائل المساعدة متقفلة لحد ما تتثبت */
     if (!canA) return "";
     var lv = myLv();
     function btn(k, label, on) {
@@ -5571,7 +5581,6 @@ function playerPhoto(nm, big) {
       '</div>';
   }
   function wireLife(canA) {
-    return;      /* الوسائل المساعدة متقفلة */
     if (!canA) return;
     var f = document.querySelector('[data-l="fifty"]');
     var s = document.querySelector('[data-l="swap"]');
@@ -5640,8 +5649,9 @@ function playerPhoto(nm, big) {
           if (allOut(t2)) return doReveal(t2, null, false);
           TQ = t2; SEENQ = ""; put(room().id, "tq2", t2); return;
         }
-      } else if (allOut(TQ)) {
-        return doReveal(clone(), null, false);
+      } else {
+        if (allOut(TQ)) return doReveal(clone(), null, false);
+        if (expired) return doReveal(clone(), null, false);   /* محدش دق: السؤال بيتقفل والماتش بيكمل */
       }
       return;
     }
@@ -5664,6 +5674,7 @@ function playerPhoto(nm, big) {
 
   setInterval(function () {
     try {
+      if (window.__faTrivEpoch !== MY_EPOCH) return;
       lobbyBtn();
       var r = room();
       if (!r || r.game_key !== "trivia") { if (TQ) { TQ = null; closeOv(); } return; }
