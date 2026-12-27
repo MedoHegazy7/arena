@@ -5295,8 +5295,12 @@ function playerPhoto(nm, big) {
   function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
   function ME() { var A = (window.Arena && window.Arena.state) || {}; return A.me || {}; }
   function meName() { var m = ME(); return m.name || m.userId || "لاعب"; }
-  function meId() { var m = ME(); return m.playerId || m.userId || m.user_id || m.id || m.name || "me"; }
-  function pid(p) { return p.playerId || p.userId || p.user_id || p.id || p.name || ""; }
+  function meId() {
+    var m = ME(), ids = [m.playerId, m.userId, m.user_id].filter(Boolean), found = null;
+    players().forEach(function (p) { var id = pid(p); if (ids.indexOf(id) >= 0) found = id; });
+    return found || ids[0] || "me";
+  }
+  function pid(p) { return p.id || p.playerId || p.userId || p.user_id || p.name || ""; }
   function isHost() {
     var A = (window.Arena && window.Arena.state) || {}; var r = A.room || {}; var m = ME();
     var ids = [m.playerId, m.userId, m.user_id].filter(Boolean);
