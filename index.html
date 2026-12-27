@@ -5289,16 +5289,28 @@ function playerPhoto(nm, big) {
   var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
   var ANON = null;
   try { var m = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/); ANON = m && m[1]; } catch (e) {}
-  var BANK = null, TQ = null, TKEY = "", OV = null, PH = "", SEENQ = "", SEENT = 0, MYQ = "", LOCK = 0, QSTART = 0, MYANS = {}, CURQ = -1;
+  var BANK = null, TQ = null, TKEY = "", OV = null, SEENQ = "", SEENT = 0, MYANS = {}, CURQ = -1, QSTART = 0, ANSROWS = [], LASTPH = "";
   function tok() { try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; } }
   function H() { return { apikey: ANON, Authorization: "Bearer " + tok(), "Content-Type": "application/json" }; }
   function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
-  function meName() { var A = (window.Arena && window.Arena.state) || {}; return (A.me && (A.me.name || A.me.userId)) || "لاعب"; }
-  function meId() { var A = (window.Arena && window.Arena.state) || {}; var m = A.me || {}; return m.userId || m.user_id || m.id || m.name || "me"; }
-  function pid(p) { return p.userId || p.user_id || p.id || p.name || ""; }
-  function isHost() { var A = (window.Arena && window.Arena.state) || {}; var r = A.room || {}; return !!(r.host_id && A.me && r.host_id === A.me.userId); }
+  function ME() { var A = (window.Arena && window.Arena.state) || {}; return A.me || {}; }
+  function meName() { var m = ME(); return m.name || m.userId || "لاعب"; }
+  function meId() { var m = ME(); return m.playerId || m.userId || m.user_id || m.id || m.name || "me"; }
+  function pid(p) { return p.playerId || p.userId || p.user_id || p.id || p.name || ""; }
+  function isHost() {
+    var A = (window.Arena && window.Arena.state) || {}; var r = A.room || {}; var m = ME();
+    var ids = [m.playerId, m.userId, m.user_id].filter(Boolean);
+    return !!(r.host_id && ids.indexOf(r.host_id) >= 0);
+  }
   function players() { var A = (window.Arena && window.Arena.state) || {}; return (A.players || []).filter(function (p) { return !p.left_at; }); }
   function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function nameOfId(id) {
+    var n = "";
+    players().forEach(function (p) {
+      if (pid(p) === id || p.userId === id || p.playerId === id || p.id === id) n = p.name || n;
+    });
+    return n || String(id || "").slice(0, 6);
+  }
 
   fetch("data/trivia.json", { cache: "no-store" })
     .then(function (r) { return r.ok ? r.json() : null; })
@@ -5319,16 +5331,18 @@ function playerPhoto(nm, big) {
   function qOf(ref) { var c = catOf(ref.c); if (!c) return null; return c.q[ref.i] || null; }
 
   /* ===== شاشة اختيار الفئات (المضيف في اللوبي) ===== */
-  var picked = [], count = 12;
+  var picked = [], count = 20, mode = "turn";
+  function allCats() { return (BANK ? BANK.cats : []).map(function (c) { return c.id; }); }
   function lobbyBtn() {
     var r = room();
     var old = document.getElementById("faTvBtn");
-    if (!BANK || !r || r.game_key !== "trivia" || r.status !== "lobby" || !isHost() || TQ) { if (old) old.remove(); return; }
-    if (old) return;
+    if (!BANK || !r || r.game_key !== "trivia" || r.status !== "lobby" || !isHost() || TQ) { if (old && old.getAttribute("data-fa") === "2") old.remove(); return; }
+    if (old && old.getAttribute("data-fa") === "2") return;
+    if (old) old.remove();
     var host = document.getElementById("homeNote") || document.getElementById("games");
     if (!host || !host.parentNode) return;
     var b = document.createElement("button");
-    b.id = "faTvBtn"; b.type = "button"; b.textContent = "🏷️ اختار الفئات وابدأ";
+    b.id = "faTvBtn"; b.setAttribute("data-fa", "2"); b.type = "button"; b.textContent = "🏷️ اختار الفئات وابدأ";
     b.style.cssText = "display:block;width:100%;margin:0 0 10px;border:1px solid rgba(90,190,255,.55);background:rgba(90,190,255,.12);color:#cdeaff;border-radius:14px;padding:12px;font:inherit;font-size:15px;font-weight:800";
     b.onclick = picker;
     host.parentNode.insertBefore(b, host);
@@ -5336,16 +5350,28 @@ function playerPhoto(nm, big) {
   function picker() {
     if (!BANK) return;
     var old = document.getElementById("faTvPick"); if (old) { old.remove(); return; }
+    if (!picked.length) picked = allCats();          /* كل العشرة مختارين افتراضيًا */
     var box = document.createElement("div");
     box.id = "faTvPick";
     box.style.cssText = "position:fixed;inset:0;z-index:2147483500;background:rgba(4,8,16,.97);color:#e8eef7;padding:16px 13px;overflow:auto";
     box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:19px">🏷️ تحدي المعلومات</b>' +
       '<button id="faTvX" style="border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:10px;padding:8px 12px;font:inherit">إغلاق</button></div>' +
-      '<p style="font-size:12.5px;opacity:.75;margin:0 0 12px">اختار فئة أو أكتر، وعدد الأسئلة. البنك فيه ' + BANK.cats.reduce(function (a, c) { return a + c.q.length; }, 0) + ' سؤال.</p>' +
+      '<p style="font-size:12.5px;opacity:.75;margin:0 0 10px">اختار فئة أو أكتر، وعدد الأسئلة، والطريقة. البنك فيه ' + BANK.cats.reduce(function (a, c) { return a + c.q.length; }, 0) + ' سؤال.</p>' +
+      '<div style="display:flex;gap:8px;margin:0 0 12px">' +
+      '<button data-s="all" style="flex:1;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:inherit;border-radius:11px;padding:9px;font:inherit;font-size:13px;font-weight:800">كل الفئات</button>' +
+      '<button data-s="none" style="flex:1;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:inherit;border-radius:11px;padding:9px;font:inherit;font-size:13px;font-weight:800">ولا حاجة</button>' +
+      '</div>' +
       '<div id="faTvCats"></div>' +
-      '<div style="display:flex;gap:8px;margin:14px 0 6px">' + [12, 24, 36].map(function (n) {
-        return '<button data-n="' + n + '" style="flex:1;border:1px solid ' + (count === n ? "#5abeff" : "rgba(255,255,255,.2)") + ';background:' + (count === n ? "rgba(90,190,255,.2)" : "rgba(255,255,255,.04)") + ';color:inherit;border-radius:12px;padding:11px;font:inherit;font-weight:800">' + n + ' سؤال</button>';
+      '<div style="font-size:13px;opacity:.8;margin:14px 0 6px">عدد الأسئلة</div>' +
+      '<div style="display:flex;gap:8px;margin:0 0 12px">' + [10, 20, 30, 60].map(function (n) {
+        return '<button data-n="' + n + '" style="flex:1;border:1px solid ' + (count === n ? "#5abeff" : "rgba(255,255,255,.2)") + ';background:' + (count === n ? "rgba(90,190,255,.2)" : "rgba(255,255,255,.04)") + ';color:inherit;border-radius:12px;padding:11px;font:inherit;font-weight:800">' + n + '</button>';
       }).join("") + '</div>' +
+      '<div style="font-size:13px;opacity:.8;margin:0 0 6px">طريقة اللعب</div>' +
+      '<div style="display:flex;gap:8px;margin:0 0 4px">' +
+      '<button data-m="turn" style="flex:1;border:1px solid ' + (mode === "turn" ? "#37d39b" : "rgba(255,255,255,.2)") + ';background:' + (mode === "turn" ? "rgba(55,211,155,.18)" : "rgba(255,255,255,.04)") + ';color:inherit;border-radius:12px;padding:11px;font:inherit;font-size:13.5px;font-weight:800">🎯 بالتناوب</button>' +
+      '<button disabled style="flex:1;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:inherit;border-radius:12px;padding:11px;font:inherit;font-size:13.5px;font-weight:800;opacity:.45">🔔 الجرس — قريب</button>' +
+      '</div>' +
+      '<p style="font-size:11.5px;opacity:.6;margin:0 0 6px">بالتناوب: كل واحد بياخد سؤال لوحده. الجرس: السؤال للكل وأول واحد يدق بيجاوب.</p>' +
       '<button id="faTvGo" style="width:100%;margin-top:10px;border:0;border-radius:14px;padding:15px;font:inherit;font-size:16px;font-weight:900;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a">ابدأ الماتش</button>';
     document.body.appendChild(box);
     document.getElementById("faTvX").onclick = function () { box.remove(); };
@@ -5366,33 +5392,57 @@ function playerPhoto(nm, big) {
       });
     }
     cats();
+    Array.prototype.forEach.call(box.querySelectorAll("[data-s]"), function (b) {
+      b.onclick = function () { picked = b.getAttribute("data-s") === "all" ? allCats() : []; cats(); };
+    });
     Array.prototype.forEach.call(box.querySelectorAll("[data-n]"), function (b) {
       b.onclick = function () { count = Number(b.getAttribute("data-n")); box.remove(); picker(); };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll("[data-m]"), function (b) {
+      b.onclick = function () { mode = b.getAttribute("data-m"); box.remove(); picker(); };
     });
     document.getElementById("faTvGo").onclick = function () {
       if (!picked.length) { alert("اختار فئة واحدة على الأقل"); return; }
       box.remove();
-      startMatch(count, picked);
+      startMatch(count, picked, "turn");
     };
   }
 
-  /* ===== بدء الماتش: سحب بدون تكرار وكتابة qs في arena_set ===== */
+  /* ===== بدء الماتش: سحب بدون تكرار + خلط الاختيارات ===== */
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function sample(n, cats) {
     var pool = [];
-    (cats || picked).forEach(function (cid) {
+    var list = (cats && cats.length) ? cats : (picked.length ? picked : allCats());
+    list.forEach(function (cid) {
       var c = catOf(cid); if (!c) return;
       c.q.forEach(function (_, i) { pool.push({ c: cid, i: i }); });
     });
-    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
-    return pool.slice(0, Math.min(n, pool.length));
+    shuffle(pool);
+    return pool;
   }
-  function startMatch(n, cats) {
+  function startMatch(n, cats, md) {
     var r = room(); if (!r || !BANK) return;
-    var qs = sample(n, cats);
-    var t = { n: qs.length, qs: qs, qi: 0, ph: "ask", sc: {}, ts: Date.now() };
-    TQ = t; put(r.id, "tq", t);
+    var pool = sample(n, cats);
+    var take = Math.min(n, pool.length);
+    var qs = pool.slice(0, take).map(function (ref) {
+      var q = qOf(ref);
+      var perm = [0, 1, 2, 3];
+      if (q && q.o && q.o.length !== 4) perm = (q.o || []).map(function (_, i) { return i; });
+      shuffle(perm);
+      return { c: ref.c, i: ref.i, perm: perm };
+    });
+    var order = players().map(pid).filter(Boolean);
+    var lv = {};
+    order.forEach(function (p) { lv[p] = { fifty: 1, swap: 1, poll: 1 }; });
+    var t = {
+      n: qs.length, qs: qs, pool: pool.slice(take), qi: 0, ph: "ask", sc: {}, ts: Date.now(),
+      mode: md || "turn", order: order, ti: 0, owner: null, out: {}, off: {}, lv: lv, qts: Date.now(), limit: 25000
+    };
+    TQ = t; put(r.id, "tq2", t);
   }
-  window.__faTrivStart = function (n, cats) { if (!BANK) return "NOBANK"; startMatch(n, cats); return "OK"; };
+  window.__faTrivStart = function (n, cats, md) { if (!BANK) return "NOBANK"; startMatch(n, cats, md); return "OK"; };
+  window.__faTrivPicker = function () { picker(); };
+  window.__faTrivState = function () { return TQ; };
 
   function overlay(html) {
     if (!OV) {
@@ -5406,99 +5456,206 @@ function playerPhoto(nm, big) {
   }
   function closeOv() { var o = document.getElementById("faTvOv"); if (o) o.remove(); OV = null; }
 
+  /* ===== مساعدات الحالة ===== */
+  function clone() { return JSON.parse(JSON.stringify(TQ)); }
+  function curRef() { return TQ && TQ.qs ? TQ.qs[TQ.qi] : null; }
+  function curQ() { var r = curRef(); return r ? qOf(r) : null; }
+  function curPerm() { var r = curRef(); return (r && r.perm) || [0, 1, 2, 3]; }
+  function correctDisp() { var q = curQ(); if (!q) return -1; return curPerm().indexOf(q.c); }
+  function turnPid() { if (!TQ || !TQ.order || !TQ.order.length) return null; return TQ.order[TQ.ti % TQ.order.length]; }
+  function ansOf(who) { var k = "ta:" + TQ.qi + ":" + who; for (var i = 0; i < ANSROWS.length; i++) if (ANSROWS[i].k === k) return Number(ANSROWS[i].v); return null; }
+  function allOut(t) { t = t || TQ; var o = t.out || {}; return (t.order || []).length > 0 && t.order.every(function (p) { return !!o[p]; }); }
+  function myOff() { var o = (TQ.off || {})[meId()]; return o || []; }
+  function myLv() { return (TQ.lv || {})[meId()] || { fifty: 0, swap: 0, poll: 0 }; }
+  function canAnswer() { if (!TQ) return false; if (TQ.mode === "bell") return TQ.owner === meId(); return turnPid() === meId(); }
+
   /* ===== شاشة السؤال ===== */
+  var POLLSHOW = { qi: -1, text: "" };
   function render() {
     var r = room();
     if (!TQ || !r || r.game_key !== "trivia") { closeOv(); return; }
-    var key = TQ.qi + ":" + TQ.ph + ":" + (TQ.n || 0);
+    var key = TQ.qi + ":" + TQ.ph + ":" + (TQ.owner || "") + ":" + (TQ.ti || 0) + ":" + JSON.stringify(myOff()) + ":" + (myLv().fifty) + (myLv().swap) + (myLv().poll);
     if (key === SEENQ && TQ.ph !== "rev") return;
     SEENQ = key;
-    var q = qOf(TQ.qs[TQ.qi]);
+    var q = curQ();
     if (!q) { closeOv(); return; }
-    var cat = catOf(TQ.qs[TQ.qi].c);
-    var head = '<div style="display:flex;justify-content:space-between;font-size:12.5px;opacity:.8;margin-bottom:10px"><span>' + (cat ? cat.icon + " " + esc(cat.name) : "") + '</span><span>سؤال ' + (TQ.qi + 1) + ' من ' + TQ.n + '</span></div>';
+    var ref = curRef(), cat = catOf(ref.c), perm = curPerm(), cd = correctDisp();
+    var who = TQ.mode === "bell" ? (TQ.owner ? nameOfId(TQ.owner) : "") : nameOfId(turnPid());
+    var head = '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;opacity:.85;margin-bottom:10px">' +
+      '<span>' + (cat ? cat.icon + " " + esc(cat.name) : "") + '</span>' +
+      '<span>' + (TQ.mode === "bell" ? "🔔 جرس" : "🎯 بالتناوب") + ' · سؤال ' + (TQ.qi + 1) + ' من ' + TQ.n + '</span></div>';
+    var qtext = '<div style="font-size:19px;font-weight:900;line-height:1.6;margin:6px 0 14px">' + esc(q.q) + '</div>';
+    var bar = '<div style="display:flex;justify-content:space-between;font-size:13px;margin:10px 0 0;opacity:.9"><span>' +
+      (TQ.mode === "bell" ? (who ? "دق الجرس: " + esc(who) : "محدش دق لسه") : "دور " + esc(who)) + '</span><span>' + scoreRows(TQ.sc) + '</span></div>';
+
     if (TQ.ph === "ask") {
-      var myAns = MYANS[TQ.qi];
-      overlay(head +
-        '<div style="font-size:19px;font-weight:900;line-height:1.6;margin:6px 0 16px">' + esc(q.q) + '</div>' +
-        '<div id="faTvOpts">' + q.o.map(function (o, i) {
-          var on = myAns === i;
-          return '<button data-o="' + i + '" style="display:block;width:100%;text-align:start;margin-bottom:9px;border:1px solid ' + (on ? "#5abeff" : "rgba(255,255,255,.2)") + ';background:' + (on ? "rgba(90,190,255,.2)" : "rgba(255,255,255,.05)") + ';color:inherit;border-radius:14px;padding:14px;font:inherit;font-size:15.5px;font-weight:800">' + esc(o) + '</button>';
-        }).join("") + '</div>' +
-        '<div id="faTvSt" style="margin-top:12px;font-size:13.5px;opacity:.85;text-align:center">' + (myAns != null ? "إجابتك اتسجلت — مستني الباقي" : "اختار إجابة") + '</div>');
-      Array.prototype.forEach.call(document.querySelectorAll("[data-o]"), function (b) {
-        b.onclick = function () {
-          var i = Number(b.getAttribute("data-o"));
-          var rid = room().id;
-          MYANS[TQ.qi] = i;
-          put(rid, "ta:" + TQ.qi + ":" + meId(), String(i));
-          SEENQ = "";
-          render();
-        };
-      });
+      var off = myOff();
+      var canA = canAnswer();
+      var opts = "";
+      if (canA) {
+        opts = '<div id="faTvOpts">' + perm.map(function (oi, j) {
+          if (off.indexOf(j) >= 0) return "";
+          var on = MYANS[TQ.qi] === j;
+          return '<button data-o="' + j + '" style="display:block;width:100%;text-align:start;margin-bottom:9px;border:1px solid ' + (on ? "#5abeff" : "rgba(255,255,255,.2)") + ';background:' + (on ? "rgba(90,190,255,.2)" : "rgba(255,255,255,.05)") + ';color:inherit;border-radius:14px;padding:14px;font:inherit;font-size:15.5px;font-weight:800">' + esc(q.o[oi]) + '</button>';
+        }).join("") + '</div>';
+      }
+      var bell = "";
+      if (TQ.mode === "bell" && !TQ.owner) {
+        var mineOut = (TQ.out || {})[meId()];
+        bell = mineOut
+          ? '<div style="text-align:center;font-size:14px;opacity:.75;margin:12px 0">جاوبت غلط في السؤال ده — مستني الباقي</div>'
+          : '<button id="faTvBell" style="display:block;width:100%;margin:14px 0 6px;border:0;border-radius:18px;padding:20px;font:inherit;font-size:20px;font-weight:900;background:linear-gradient(135deg,#ffd166,#f0a500);color:#2a1a00">🔔 دق الجرس</button>';
+      }
+      var wait = "";
+      if (!canA && TQ.mode === "turn") wait = '<div style="text-align:center;font-size:15px;font-weight:800;opacity:.85;margin:16px 0">دور ' + esc(who) + ' — استنى سؤاله</div>';
+      if (!canA && TQ.mode === "bell" && TQ.owner) wait = '<div style="text-align:center;font-size:15px;font-weight:800;opacity:.85;margin:16px 0">' + esc(who) + ' بيفكر…</div>';
+      overlay(head + qtext + opts + bell + wait + lifeBar(canA) + (POLLSHOW.qi === TQ.qi && POLLSHOW.text ? '<div style="margin-top:12px;padding:11px;border-radius:12px;background:rgba(90,190,255,.12);border:1px solid rgba(90,190,255,.35);font-size:13px;line-height:1.8">' + POLLSHOW.text + '</div>' : "") + bar);
+      if (canA) {
+        Array.prototype.forEach.call(document.querySelectorAll("[data-o]"), function (b) {
+          b.onclick = function () {
+            var i = Number(b.getAttribute("data-o"));
+            MYANS[TQ.qi] = i; SEENQ = "";
+            put(room().id, "ta:" + TQ.qi + ":" + meId(), String(i));
+            render();
+          };
+        });
+      }
+      var bb = document.getElementById("faTvBell");
+      if (bb) bb.onclick = function () { var t = clone(); t.owner = meId(); t.qts = Date.now(); TQ = t; SEENQ = ""; put(room().id, "tq2", t); render(); };
+      wireLife(canA);
       return;
     }
+
     if (TQ.ph === "rev") {
-      var c = TQ.c;
-      overlay(head +
-        '<div style="font-size:19px;font-weight:900;line-height:1.6;margin:6px 0 16px">' + esc(q.q) + '</div>' +
-        q.o.map(function (o, i) {
-          var ok = i === c, mine = MYANS[TQ.qi] === i;
+      overlay(head + qtext +
+        perm.map(function (oi, j) {
+          var ok = j === cd, mine = MYANS[TQ.qi] === j;
           var bg = ok ? "rgba(55,211,155,.22)" : (mine ? "rgba(255,90,90,.18)" : "rgba(255,255,255,.04)");
           var bd = ok ? "#37d39b" : (mine ? "#ff5a5a" : "rgba(255,255,255,.15)");
-          return '<div style="margin-bottom:9px;border:1px solid ' + bd + ';background:' + bg + ';border-radius:14px;padding:14px;font-size:15.5px;font-weight:800">' + (ok ? "✅ " : (mine ? "❌ " : "")) + esc(o) + '</div>';
+          return '<div style="margin-bottom:9px;border:1px solid ' + bd + ';background:' + bg + ';border-radius:14px;padding:14px;font-size:15.5px;font-weight:800">' + (ok ? "✅ " : (mine ? "❌ " : "")) + esc(q.o[oi]) + '</div>';
         }).join("") +
-        '<div style="margin-top:12px;font-size:13.5px;opacity:.85;text-align:center">' + (MYANS[TQ.qi] === c ? "إجابة صح 🎉" : "الإجابة الصح متعلمة بالأخضر") + '</div>' +
-        '<div style="margin-top:14px;font-size:13px;line-height:1.9;opacity:.9">' + scoreRows(TQ.sc) + '</div>');
+        '<div style="margin-top:12px;font-size:13.5px;opacity:.9;text-align:center">' +
+        (TQ.who ? (TQ.ok ? esc(nameOfId(TQ.who)) + " جاوب صح +1" : esc(nameOfId(TQ.who)) + " جاوب غلط") : "محدش جاوب صح — مفيش نقاط") + '</div>' +
+        '<div style="margin-top:14px;font-size:13px;line-height:1.9;opacity:.9;text-align:center">' + scoreRows(TQ.sc) + '</div>');
       return;
     }
+
     if (TQ.ph === "end") {
-      var rk = Object.keys(TQ.sc || {}).map(function (n) { return { n: n, p: TQ.sc[n] }; }).sort(function (a, b) { return b.p - a.p; });
+      var rk = Object.keys(TQ.sc || {}).map(function (k) { return { k: k, n: nameOfId(k), p: TQ.sc[k] }; }).sort(function (a, b) { return b.p - a.p; });
       overlay('<div style="font-size:24px;font-weight:900;text-align:center;margin:20px 0 14px">خلصت الأسئلة</div>' +
-        '<div style="font-size:15px;line-height:2.1;text-align:center">' + (rk.length ? rk.map(function (x, i) { return (i + 1) + ". " + esc(x.n) + " — " + x.p; }).join("<br>") : "—") + '</div>' +
+        '<div style="font-size:15px;line-height:2.1;text-align:center">' + (rk.length ? rk.map(function (x, i) { return (i + 1) + ". " + esc(x.n) + " — " + x.p; }).join("<br>") : "محدش سجل نقطة") + '</div>' +
         '<div style="font-size:19px;font-weight:900;color:#7cf0c5;text-align:center;margin-top:14px">الفايز: ' + esc(rk[0] ? rk[0].n : "—") + '</div>' +
         '<button id="faTvClose" style="display:block;width:100%;margin-top:20px;border:0;border-radius:16px;padding:16px;font:inherit;font-size:17px;font-weight:900;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a">تمام</button>');
       var cb = document.getElementById("faTvClose");
-      if (cb) cb.onclick = function () { closeOv(); if (isHost()) { var rr = room(); if (rr) put(rr.id, "tq", ""); } TQ = null; SEENQ = ""; };
+      if (cb) cb.onclick = function () { closeOv(); if (isHost()) { var rr = room(); if (rr) put(rr.id, "tq2", ""); } TQ = null; SEENQ = ""; };
       return;
     }
   }
+
+  /* ===== الوسائل المساعدة ===== */
+  function lifeBar(canA) {
+    return "";   /* الوسائل المساعدة متقفلة لحد ما تتثبت */
+    if (!canA) return "";
+    var lv = myLv();
+    function btn(k, label, on) {
+      return '<button data-l="' + k + '"' + (on ? "" : " disabled") + ' style="flex:1;border:1px solid ' + (on ? "rgba(124,240,197,.55)" : "rgba(255,255,255,.14)") + ';background:' + (on ? "rgba(124,240,197,.14)" : "rgba(255,255,255,.03)") + ';color:inherit;border-radius:12px;padding:10px 6px;font:inherit;font-size:12.5px;font-weight:800;' + (on ? "" : "opacity:.45") + '">' + label + '</button>';
+    }
+    return '<div style="display:flex;gap:7px;margin:14px 0 0">' +
+      btn("fifty", "50/50" + (lv.fifty ? "" : " ✕"), !!lv.fifty) +
+      btn("swap", "تغيير السؤال" + (lv.swap ? "" : " ✕"), !!lv.swap) +
+      btn("poll", "اسأل الصالة" + (lv.poll ? "" : " ✕"), !!lv.poll) +
+      '</div>';
+  }
+  function wireLife(canA) {
+    return;      /* الوسائل المساعدة متقفلة */
+    if (!canA) return;
+    var f = document.querySelector('[data-l="fifty"]');
+    var s = document.querySelector('[data-l="swap"]');
+    var p = document.querySelector('[data-l="poll"]');
+    if (f) f.onclick = function () {
+      if (!myLv().fifty) return;
+      var cd = correctDisp(), perm = curPerm(), off = myOff().slice(), pool = [];
+      for (var j = 0; j < perm.length; j++) if (j !== cd && off.indexOf(j) < 0) pool.push(j);
+      shuffle(pool);
+      pool.slice(0, 2).forEach(function (j) { off.push(j); });
+      var t = clone(); t.off = t.off || {}; t.off[meId()] = off; t.lv[meId()].fifty = 0; TQ = t; SEENQ = "";
+      put(room().id, "tq2", t); render();
+    };
+    if (s) s.onclick = function () {
+      if (!myLv().swap) return;
+      var t = clone();
+      if (!t.pool || !t.pool.length) { POLLSHOW = { qi: TQ.qi, text: "مفيش سؤال بديل متاح" }; render(); return; }
+      var ref = t.pool.shift();
+      var q2 = qOf(ref);
+      var perm = (q2.o || []).map(function (_, i) { return i; }); shuffle(perm);
+      t.qs[t.qi] = { c: ref.c, i: ref.i, perm: perm };
+      t.lv[meId()].swap = 0; t.qts = Date.now(); t.off = {}; MYANS[t.qi] = undefined;
+      TQ = t; SEENQ = ""; put(room().id, "tq2", t); render();
+    };
+    if (p) p.onclick = function () {
+      if (!myLv().poll) return;
+      var rows = ANSROWS.filter(function (r) { return String(r.k).indexOf("ta:" + TQ.qi + ":") === 0; });
+      var cnt = {}; rows.forEach(function (r) { var i = Number(r.v); cnt[i] = (cnt[i] || 0) + 1; });
+      var perm = curPerm(), parts = [];
+      perm.forEach(function (oi, j) { if (cnt[j]) parts.push(esc(curQ().o[oi]) + ": " + cnt[j]); });
+      var t = clone(); t.lv[meId()].poll = 0; TQ = t; put(room().id, "tq2", t);
+      POLLSHOW = { qi: TQ.qi, text: parts.length ? "الصالة اختارت — " + parts.join(" · ") : "لسه محدش جاوب في السؤال ده" };
+      SEENQ = ""; render();
+    };
+  }
+
   function scoreRows(sc) {
-    var rk = Object.keys(sc || {}).map(function (n) { return { n: n, p: sc[n] }; }).sort(function (a, b) { return b.p - a.p; });
+    var rk = Object.keys(sc || {}).map(function (k) { return { n: nameOfId(k), p: sc[k] }; }).sort(function (a, b) { return b.p - a.p; });
     if (!rk.length) return "";
     return rk.map(function (x) { return esc(x.n) + ": " + x.p; }).join(" · ");
   }
 
-  /* ===== المضيف: يقفل السؤال ويكشف الإجابة ويحسب النقط ===== */
-  var ANSROWS = [];
+  /* ===== المضيف: كشف وحساب ونقل الدور ===== */
+  function doReveal(t, who, ok) {
+    t.ph = "rev"; t.c = correctDisp(); t.who = who || null; t.ok = !!ok;
+    if (ok && who) { t.sc = t.sc || {}; t.sc[who] = (t.sc[who] || 0) + 1; }
+    TQ = t; SEENT = 0; SEENQ = ""; put(room().id, "tq2", t);
+  }
   function hostTick() {
     if (!TQ || TQ.ph !== "ask" || !isHost()) return;
-    var ps = players().map(pid).filter(Boolean);
-    var pre = "ta:" + TQ.qi + ":";
-    var got = ANSROWS.filter(function (r) { return r.k.indexOf(pre) === 0; });
-    var elapsed = Date.now() - (QSTART || Date.now());
-    if (got.length < ps.length && elapsed < 20000) return;
-    var q = qOf(TQ.qs[TQ.qi]); if (!q) return;
-    var t = JSON.parse(JSON.stringify(TQ));
-    t.ph = "rev"; t.c = q.c;
-    var sc = t.sc || {};
-    got.forEach(function (r) {
-      var idp = r.k.slice(pre.length);
-      var nm = idp;
-      players().forEach(function (p) { if (pid(p) === idp) nm = p.name || idp; });
-      if (Number(r.v) === q.c) sc[nm] = (sc[nm] || 0) + 1;
-    });
-    t.sc = sc;
-    t.got = got.length;
-    TQ = t; put(room().id, "tq", t);
+    var q = curQ(); if (!q) return;
+    var expired = Date.now() - (TQ.qts || Date.now()) > (TQ.limit || 25000);
+    if (TQ.mode === "bell") {
+      if (TQ.owner) {
+        var a = ansOf(TQ.owner);
+        if (a != null) {
+          var t = clone();
+          if (a === correctDisp()) return doReveal(t, TQ.owner, true);
+          t.out = t.out || {}; t.out[TQ.owner] = 1; t.owner = null; t.qts = Date.now();
+          if (allOut(t)) return doReveal(t, null, false);
+          TQ = t; SEENQ = ""; put(room().id, "tq2", t); return;
+        }
+        if (expired) {
+          var t2 = clone();
+          t2.out = t2.out || {}; t2.out[TQ.owner] = 1; t2.owner = null; t2.qts = Date.now();
+          if (allOut(t2)) return doReveal(t2, null, false);
+          TQ = t2; SEENQ = ""; put(room().id, "tq2", t2); return;
+        }
+      } else if (allOut(TQ)) {
+        return doReveal(clone(), null, false);
+      }
+      return;
+    }
+    var owner = turnPid(); if (!owner) return;
+    var mine = ansOf(owner);
+    if (mine != null) return doReveal(clone(), owner, mine === correctDisp());
+    if (expired) return doReveal(clone(), owner, false);   /* الوقت خلص = غلط والدور بيعدي */
   }
   function hostNext() {
     if (!TQ || TQ.ph !== "rev" || !isHost()) return;
-    if (Date.now() - (SEENT || 0) < 2600) return;
-    var t = JSON.parse(JSON.stringify(TQ));
+    if (Date.now() - (SEENT || Date.now()) < 2600) return;
+    var t = clone();
     if (t.qi + 1 >= t.n) { t.ph = "end"; }
-    else { t.qi = t.qi + 1; t.ph = "ask"; t.ans = {}; t.qts = Date.now(); }
-    TQ = t; put(room().id, "tq", t);
+    else {
+      t.qi = t.qi + 1; t.ph = "ask"; t.owner = null; t.out = {}; t.off = {}; t.qts = Date.now();
+      if (t.mode === "turn") t.ti = (t.ti + 1) % Math.max(1, (t.order || []).length);
+    }
+    TQ = t; SEENQ = ""; put(room().id, "tq2", t);
   }
 
   setInterval(function () {
@@ -5508,14 +5665,15 @@ function playerPhoto(nm, big) {
       if (!r || r.game_key !== "trivia") { if (TQ) { TQ = null; closeOv(); } return; }
       if (TKEY !== r.id) { TKEY = r.id; TQ = null; SEENQ = ""; closeOv(); }
       rows(r.id).then(function (list) {
-        var row = (list || []).filter(function (x) { return x.k === "tq"; })[0];
+        var row = (list || []).filter(function (x) { return x.k === "tq2"; })[0];
         var v = row ? row.v : "";
         if (!v) { if (TQ) { TQ = null; closeOv(); } return; }
         try { var t = typeof v === "string" ? JSON.parse(v) : v; } catch (e) { return; }
         if (!t || !t.qs) { if (TQ) { TQ = null; closeOv(); } return; }
         ANSROWS = (list || []).filter(function (x) { return String(x.k).indexOf("ta:") === 0; });
-        if (CURQ !== t.qi) { CURQ = t.qi; QSTART = Date.now(); MYANS[t.qi] = undefined; }
-        if (t.ph === "rev" && TQ_ph() !== "rev") SEENT = Date.now();
+        if (CURQ !== t.qi) { CURQ = t.qi; QSTART = Date.now(); MYANS[t.qi] = undefined; POLLSHOW = { qi: -1, text: "" }; }
+        if (t.ph === "rev" && LASTPH !== "rev") SEENT = Date.now();
+        LASTPH = t.ph;
         TQ = t;
         render();
         hostTick();
@@ -5523,9 +5681,7 @@ function playerPhoto(nm, big) {
       });
     } catch (e) {}
   }, 1200);
-  function TQ_ph() { return TQ ? TQ.ph : ""; }
 })();
-
 </script>
 <script>
 /* ===== زرار الرجوع: يرجع خطوة جوه اللعبة بدل ما يطلع منها ===== */
