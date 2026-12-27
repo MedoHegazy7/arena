@@ -1859,8 +1859,9 @@ setInterval(function(){try{
     if (more && more.onclick !== peoplePanel) more.onclick = peoplePanel;
     var el = document.getElementById("sideCupList");
     if (!el) return;
-    call("arena_cup_top", {}).then(function (l) {
+    call("arena_cup_people", {}).then(function (l) {
       l = (l || []).filter(function (x) { return x && x.nm  && !(window.FATEST && window.FATEST(x.nm)); });
+      l.sort(function (a, b) { return (Number(b.pts) || 0) - (Number(a.pts) || 0); });
       if (!l.length) { el.innerHTML = '<p class="side-empty">لسه مفيش نقط.</p>'; return; }
       el.innerHTML = l.slice(0, 3).map(function (x, i) {
         return '<div class="side-row"><span>' + (i + 1) + '. ' + esc(x.nm) + '</span><b>' + (Number(x.pts) || 0) + '</b></div>';
@@ -8200,6 +8201,315 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   }, 1000);
 })();
 
+</script>
+<script>
+/* ===== كأس كل الألعاب + كوينز + شوب (كل حاجة في arena_set، من غير أي SQL جديد) ===== */
+(function () {
+  if (window.__faCoin) return; window.__faCoin = 1;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var ANON = null;
+  try { var mm = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/); ANON = mm && mm[1]; } catch (e) {}
+  var GID = "00000000-0000-0000-0000-000000000000";
+
+  function tok() {
+    try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; }
+  }
+  function uid() {
+    try {
+      var t = tok(); if (!t) return null;
+      var p = String(t).split(".")[1]; if (!p) return null;
+      p = p.replace(/-/g, "+").replace(/_/g, "/");
+      while (p.length % 4) p += "=";
+      var j = JSON.parse(decodeURIComponent(escape(atob(p))));
+      return (j && j.sub) || null;
+    } catch (e) { return null; }
+  }
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function st() { return (window.Arena && window.Arena.state) || {}; }
+  function room() { return st().room || null; }
+  function me() { return st().me || {}; }
+  function isHost() { var r = room(); var m = me(); return !!(r && r.host_id && m && r.host_id === m.userId); }
+  function myName() { try { return JSON.parse(localStorage.getItem("arena.name.v1") || '""') || ""; } catch (e) { return ""; } }
+
+  function getRow(key) {
+    var t = tok(); if (!t) return Promise.resolve(null);
+    return fetch(SUPA + "/rest/v1/arena_set?room_id=eq." + GID + "&k=eq." + encodeURIComponent(key) + "&select=v",
+      { headers: { apikey: ANON, Authorization: "Bearer " + t } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) { return rows && rows[0] ? rows[0].v : null; })
+      .catch(function () { return null; });
+  }
+  function putRow(key, val) {
+    var t = tok(); if (!t) return Promise.resolve();
+    return fetch(SUPA + "/rest/v1/arena_set?on_conflict=room_id,k", {
+      method: "POST",
+      headers: { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify([{ room_id: GID, k: key, v: String(val) }])
+    }).catch(function () {});
+  }
+  function jget(key) { return getRow(key).then(function (v) { try { return v ? JSON.parse(v) : null; } catch (e) { return null; } }); }
+
+  var ME = { uid: null, coins: 0, own: [], fr: "", ti: "", r: {} };
+
+  var FRAMES = {
+    gold: "0 0 0 3px #f0b429",
+    neon: "0 0 0 3px #7cf0c5, 0 0 12px rgba(124,240,197,.55)",
+    fire: "0 0 0 3px #ff7a45, 0 0 14px rgba(255,122,69,.75)",
+    violet: "0 0 0 3px #a78bfa, 0 0 14px rgba(167,139,250,.7)",
+    royal: "0 0 0 3px #f0b429, 0 0 0 6px #a78bfa"
+  };
+  var TITLES = { legend: "الأسطورة", domking: "ملك الدومينو", quiz: "عبقري المعلومات", star: "نجم الشلة" };
+  var ITEMS = [
+    { id: "fr_gold", k: "fr", v: "gold", nm: "إطار دهبي", p: 30 },
+    { id: "fr_neon", k: "fr", v: "neon", nm: "إطار نيون", p: 40 },
+    { id: "fr_violet", k: "fr", v: "violet", nm: "إطار بنفسجي", p: 50 },
+    { id: "fr_fire", k: "fr", v: "fire", nm: "إطار نار", p: 60 },
+    { id: "ti_star", k: "ti", v: "star", nm: "لقب: نجم الشلة", p: 20 },
+    { id: "ti_legend", k: "ti", v: "legend", nm: "لقب: الأسطورة", p: 25 },
+    { id: "ti_dom", k: "ti", v: "domking", nm: "لقب: ملك الدومينو", p: 35 },
+    { id: "ti_quiz", k: "ti", v: "quiz", nm: "لقب: عبقري المعلومات", p: 35 }
+  ];
+  function itemById(id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; }
+  function isEquipped(it) { return it.k === "fr" ? ME.fr === it.v : ME.ti === it.v; }
+  function isOwned(it) { return ME.own.indexOf(it.id) >= 0; }
+
+  /* ---------- toast ---------- */
+  var TOASTT = 0;
+  function toast(msg) {
+    var el = document.getElementById("faCoinToast");
+    if (!el) {
+      el = document.createElement("div"); el.id = "faCoinToast";
+      el.style.cssText = "position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:2147483600;background:#10203a;color:#e8eef7;border:1px solid rgba(124,240,197,.5);border-radius:14px;padding:11px 18px;font-size:14.5px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.45)";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(TOASTT);
+    TOASTT = setTimeout(function () { el.style.display = "none"; }, 3200);
+  }
+
+  /* ---------- تحميل حسابي ---------- */
+  function loadMe() {
+    var u = uid(); if (!u) return Promise.resolve(false);
+    ME.uid = u;
+    return Promise.all([jget("coin:" + u), jget("own:" + u), jget("prof:" + u)]).then(function (a) {
+      var c = a[0] || {}; ME.coins = Number(c.c) || 0; ME.r = c.r || {};
+      ME.own = Array.isArray(a[1]) ? a[1] : [];
+      var p = a[2] || {}; ME.fr = p.fr || ""; ME.ti = p.ti || "";
+      if (ME._seen && ME.coins > ME._last) toast("+" + (ME.coins - ME._last) + " 🪙");
+      ME._seen = 1; ME._last = ME.coins;
+      paint(); return true;
+    });
+  }
+
+  /* ---------- الشريحة جنب الاسم ---------- */
+  function paint() {
+    var hero = document.getElementById("faHero");
+    if (hero) {
+      var chip = document.getElementById("faCoinChip");
+      if (!chip) {
+        chip = document.createElement("div");
+        chip.id = "faCoinChip";
+        chip.style.cssText = "margin-inline-start:auto;display:flex;align-items:center;gap:6px";
+        chip.innerHTML = '<button id="faCoinBtn" type="button" style="display:flex;align-items:center;gap:6px;border:1px solid rgba(240,180,41,.5);background:rgba(240,180,41,.12);color:#f0b429;border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:900;cursor:pointer">🪙 <b id="faCoinVal">0</b></button>';
+        hero.appendChild(chip);
+        var b0 = document.getElementById("faCoinBtn");
+        if (b0) b0.onclick = function (e) { e.preventDefault(); shop(); };
+      }
+      var v = document.getElementById("faCoinVal");
+      if (v && v.textContent !== String(ME.coins)) v.textContent = String(ME.coins);
+
+      var ava = document.getElementById("faAva");
+      if (ava) {
+        var want = FRAMES[ME.fr] || "";
+        if (ava.getAttribute("data-fr") !== String(ME.fr || "")) {
+          ava.setAttribute("data-fr", String(ME.fr || ""));
+          ava.style.boxShadow = want;
+          ava.style.borderRadius = "50%";
+        }
+      }
+
+      var badge = document.getElementById("faTitleBadge");
+      var nmEl = hero.querySelector("b");
+      if (ME.ti && TITLES[ME.ti] && nmEl && nmEl.parentNode) {
+        if (!badge) {
+          badge = document.createElement("span"); badge.id = "faTitleBadge";
+          nmEl.parentNode.insertBefore(badge, nmEl.nextSibling);
+        }
+        if (badge.textContent !== TITLES[ME.ti]) badge.textContent = TITLES[ME.ti];
+        badge.style.cssText = "display:inline-block;margin-inline-start:8px;font-size:10.5px;font-weight:900;color:#1b1200;background:#f0b429;border-radius:999px;padding:2px 9px;vertical-align:middle;font-family:inherit;letter-spacing:0";
+      } else if (badge) { badge.remove(); }
+    }
+  }
+
+  /* ---------- الشوب ---------- */
+  function shop() {
+    var old = document.getElementById("faShop");
+    if (old) { old.remove(); return; }
+    var box = document.createElement("div");
+    box.id = "faShop";
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#0b1220;color:#e8eef7;padding:18px 14px 44px";
+    document.body.appendChild(box);
+    shopPaint();
+  }
+  function shopPaint() {
+    var box = document.getElementById("faShop");
+    if (!box) return;
+    var cards = ITEMS.map(function (it) {
+      var owned = isOwned(it), eq = isEquipped(it);
+      var ring = it.k === "fr" ? FRAMES[it.v] : "";
+      var label = eq ? "متلبس ✓" : (owned ? "إلبسه" : "اشتري · " + it.p + " 🪙");
+      var bg = eq ? "rgba(124,240,197,.18)" : "rgba(255,255,255,.06)";
+      return '<div style="background:' + bg + ';border:1px solid ' + (eq ? "rgba(124,240,197,.55)" : "rgba(255,255,255,.12)") + ';border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:9px">' +
+        '<div style="display:flex;align-items:center;gap:10px">' +
+        (it.k === "fr"
+          ? '<span style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#37d39b,#1f6f8b);box-shadow:' + ring + ';flex:0 0 34px"></span>'
+          : '<span style="font-size:19px">🏅</span>') +
+        '<b style="font-size:14.5px">' + esc(it.nm) + '</b></div>' +
+        '<button data-buy="' + it.id + '" type="button" style="border:0;border-radius:11px;padding:9px;font:inherit;font-size:13px;font-weight:900;cursor:pointer;' +
+        (eq ? "background:rgba(124,240,197,.22);color:#7cf0c5" : (owned ? "background:#37d39b;color:#04231a" : "background:#f0b429;color:#1b1200")) + '">' + label + '</button>' +
+        '</div>';
+    }).join("");
+    box.innerHTML = '<div style="max-width:560px;margin:0 auto">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+      '<b style="font-size:20px">المتجر</b>' +
+      '<button id="faShopX" type="button" style="border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:10px;padding:8px 12px;font:inherit">إغلاق</button></div>' +
+      '<div style="font-size:13px;opacity:.75;margin:0 0 14px">رصيدك: <b style="color:#f0b429;font-size:15px">' + ME.coins + ' 🪙</b> — الكوينز بتتجمع ١ لكل ماتش و٣ زيادة لو كسبت. الحاجات دي شكل بس ومش بتأثر على اللعب.</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">' + cards + '</div>' +
+      '<p style="font-size:11.5px;opacity:.55;margin-top:16px;line-height:1.8">الإطار بيتحط حوالين صورتك في الهيدر، واللقب بيظهر جنب اسمك.</p></div>';
+    var x = document.getElementById("faShopX");
+    if (x) x.onclick = function () { box.remove(); };
+    var btns = box.querySelectorAll("[data-buy]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].onclick = function () {
+        var it = itemById(this.getAttribute("data-buy"));
+        if (!it) return;
+        if (isEquipped(it)) unequip(it); else if (isOwned(it)) equip(it); else buy(it);
+      };
+    }
+  }
+  function saveProfile() {
+    var u = ME.uid || uid(); if (!u) return Promise.resolve();
+    return putRow("prof:" + u, JSON.stringify({ nm: myName() || "", fr: ME.fr, ti: ME.ti }));
+  }
+  function buy(it) {
+    var u = ME.uid || uid(); if (!u) return;
+    jget("coin:" + u).then(function (c) {
+      c = c || {}; c.c = Number(c.c) || 0; c.r = c.r || {};
+      if (ME.own.indexOf(it.id) >= 0) { equip(it); return; }
+      if (c.c < it.p) { toast("محتاج " + (it.p - c.c) + " كوينز كمان"); return; }
+      c.c -= it.p; ME.coins = c.c; ME.r = c.r;
+      ME.own = ME.own.concat([it.id]);
+      if (it.k === "fr") ME.fr = it.v; else ME.ti = it.v;
+      return Promise.all([putRow("coin:" + u, JSON.stringify(c)), putRow("own:" + u, JSON.stringify(ME.own)), saveProfile()])
+        .then(function () { toast("اتفتح: " + it.nm); paint(); shopPaint(); });
+    });
+  }
+  function equip(it) {
+    if (it.k === "fr") ME.fr = it.v; else ME.ti = it.v;
+    saveProfile(); paint(); shopPaint();
+  }
+  function unequip(it) {
+    if (it.k === "fr") ME.fr = ""; else ME.ti = "";
+    saveProfile(); paint(); shopPaint();
+  }
+
+  /* ---------- مين كسب ---------- */
+  function winnerOf(r, tq) {
+    if (tq && tq.sc) {
+      var best = null, bv = -1;
+      for (var k in tq.sc) { var v = Number(tq.sc[k]) || 0; if (v > bv) { bv = v; best = k; } }
+      if (best) return best;
+    }
+    var s = (r && r.state) || {};
+    if (s.res && s.res.win) return s.res.win;
+    if (s.res && s.res.n) return s.res.n;
+    if (s.win) return s.win;
+    var maps = [s.scores, s.tot, s.sc, s.cnt, s.pts];
+    for (var i = 0; i < maps.length; i++) {
+      var m = maps[i]; if (!m || typeof m !== "object") continue;
+      var b2 = null, bv2 = -1;
+      for (var k2 in m) { var v2 = Number(m[k2]) || 0; if (v2 > bv2) { bv2 = v2; b2 = k2; } }
+      if (b2) return b2;
+    }
+    return null;
+  }
+
+  /* ---------- كأس كل الألعاب ---------- */
+  function cupAdd(rid) {
+    var t = tok(); if (!t || !rid) return Promise.resolve();
+    return fetch(SUPA + "/rest/v1/rpc/arena_cup_add", {
+      method: "POST",
+      headers: { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json" },
+      body: JSON.stringify({ r: rid })
+    }).then(function (r) { return r.ok ? r.json().catch(function () { return null; }) : null; }).catch(function () { return null; });
+  }
+
+  /* ---------- تسجيل نهاية الماتش ---------- */
+  function flag(k) { try { return localStorage.getItem(k) === "1"; } catch (e) { return false; } }
+  function mark(k) { try { localStorage.setItem(k, "1"); } catch (e) {} }
+
+  function endSig() {
+    var r = room(); if (!r) return null;
+    if (r.game_key === "trivia" && window.__faTrivState) {
+      var t = null;
+      try { t = window.__faTrivState(); } catch (e) { t = null; }
+      if (t && t.ph === "end") return { sig: "triv:" + r.id + ":" + (t.ts || 0), tq: t, r: r };
+    }
+    if (r.status === "over" || r.status === "ended") return { sig: "room:" + r.id + ":" + (r.round || 0), tq: null, r: r };
+    return null;
+  }
+
+  function settle() {
+    var e = endSig(); if (!e) return;
+    if (flag("fa.cx." + e.sig)) return;
+    if (!isHost()) {
+      /* مش المضيف: صاحبه هو اللي بيسجل، فبنسحب رصيدنا بعد شوية */
+      mark("fa.cx." + e.sig);
+      setTimeout(function () { loadMe(); }, 4000);
+      setTimeout(function () { loadMe(); }, 12000);
+      return;
+    }
+    mark("fa.cx." + e.sig);
+    var r = e.r;
+    var ps = (st().players || []).filter(function (p) { return p && !p.left_at && !p.is_bot; });
+    var win = winnerOf(r, e.tq);
+    var mine = 0;
+    ps.forEach(function (p) {
+      var u = p.user_id || p.id; if (!u) return;
+      var isWin = !!(win && (win === p.id || win === p.user_id || win === p.name));
+      var pts = 1 + (isWin ? 3 : 0);
+      if (ME.uid && u === ME.uid) mine = pts;
+      jget("coin:" + u).then(function (c) {
+        c = c || {}; c.c = Number(c.c) || 0; c.r = c.r || {};
+        if (c.r[e.sig]) return;
+        c.c += pts; c.r[e.sig] = pts;
+        var ks = Object.keys(c.r); if (ks.length > 80) { try { delete c.r[ks[0]]; } catch (x) {} }
+        putRow("coin:" + u, JSON.stringify(c));
+        if (ME.uid && u === ME.uid) { ME.coins = c.c; ME.r = c.r; paint(); }
+      });
+    });
+    /* ملحوظة: arena_cup_add بترجع 200 وبمتسجلش حاجة لرومات مش دومينو (مجرب على روم معلومات حقيقية) — السطر ده مستني الدالة تتظبط على السيرفر */
+    if (r.game_key !== "domino") cupAdd(r.id);
+    if (mine > 0) toast("+" + mine + " 🪙");
+  }
+
+  /* ---------- تشغيل ---------- */
+  var bootTries = 0;
+  function boot() {
+    if (!uid()) { if (++bootTries < 40) setTimeout(boot, 1500); return; }
+    loadMe();
+  }
+  boot();
+  setInterval(function () {
+    try { if (!ME.uid) { if (uid()) loadMe(); } } catch (e) {}
+    try { settle(); } catch (e) {}
+    try { paint(); } catch (e) {}
+  }, 3000);
+  window.__faCoinReload = loadMe;
+  window.__faCoinState = function () { return { uid: ME.uid, coins: ME.coins, own: ME.own.slice(), fr: ME.fr, ti: ME.ti }; };
+  window.__faCoinShop = shop;
+})();
 </script>
 </body>
 </html>
