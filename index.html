@@ -7533,7 +7533,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     return {
       v: 2, rid: ((room() || {}).id || ""), t: "a", ph: "ask", q: "", by: null, y: null, guess: "", gy: null,
       log: [], swaps: { a: 0, b: 0 }, blue: { a: 0, b: 0 }, red: { a: 0, b: 0 }, chain: 0,
-      swapReq: "", over: null, ts: Date.now()
+      swapReq: "", over: null, notice: "", round: 1, ts: Date.now()
     };
   }
   function norm(s) {
@@ -7544,7 +7544,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   }
   function sigOf(s) {
     var c = cardOf(mySeat(), s.swaps ? s.swaps[mySeat()] : 0);
-    return JSON.stringify([s.t, s.ph, s.q, s.by, s.y, s.chain, s.blue, s.red, s.swaps, s.over, s.guess, (s.log || []).length, c ? c.nm : ""]);
+    return JSON.stringify([s.t, s.ph, s.q, s.by, s.y, s.chain, s.blue, s.red, s.swaps, s.over, s.notice, s.guess, (s.log || []).length, c ? c.nm : ""]);
   }
   function loadOnce() {
     window.__g2dbg.load++;
@@ -7649,6 +7649,26 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; }
     return h;
   }
+  function flat(s) {
+    return String(s == null ? "" : s)
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+      .replace(/[\u0623\u0625\u0622]/g, "\u0627")
+      .replace(/\u0649/g, "\u064A")
+      .replace(/\u0629/g, "\u0647")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  /* "محرز" counts for "رياض محرز": a correct name should never be judged wrong */
+  function sameName(a, b) {
+    var x = flat(a), y = flat(b);
+    if (!x || !y) return false;
+    if (x === y) return true;
+    var xs = x.replace(/\bال/g, ""), ys = y.replace(/\bال/g, "");
+    if (xs === ys) return true;
+    if (xs.length >= 4 && ys.indexOf(xs) >= 0) return true;
+    if (ys.length >= 4 && xs.indexOf(ys) >= 0) return true;
+    return false;
+  }
   function cardOf(seat, swaps) {
     var r = room() || {};
     var k = String(r.id || r.code || "x") + "|" + String(seat) + "|" + String(swaps || 0);
@@ -7658,6 +7678,14 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   /* ---------- render ---------- */
   function clockBox() {
     return "";
+  }
+  function confetti() {
+    var out = "", cols = ["#7cf0c5", "#ffd166", "#ff6b6b", "#4dabf7", "#f783ac"], i;
+    for (i = 0; i < 18; i++) {
+      out += '<i style="left:' + ((i * 5.4 + (i % 3) * 4) % 96) + "%;background:" + cols[i % 5] +
+        ";animation-delay:" + ((i % 7) * 0.16).toFixed(2) + "s;animation-duration:" + (1.7 + (i % 4) * 0.35).toFixed(2) + 's"></i>';
+    }
+    return '<div class="g2-conf">' + out + "</div>";
   }
   function qbank() {
     var B = QBANK;
@@ -7705,15 +7733,21 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     var myCard = myCardOf(s, seat);
 
     if (s.over) {
+      var won = s.over.win === seat;
       return {
         tag: "تحدي التخمين",
-        body: '<div class="g2-wrap">' + cardBox(myCard, true) +
-          '<div class="g2-banner">' + esc(s.over.txt || "خلصت") + "</div>" + logBox(s) + "</div>",
+        body: '<div class="g2-wrap"><div class="g2-win">' + confetti() +
+          '<div class="g2-trophy">' + (won ? "🏆" : "🎯") + "</div>" +
+          '<div class="g2-winname">' + esc(won ? "كسبت الجولة!" : (s.over.by || "خصمك") + " كسب الجولة") + "</div>" +
+          '<div class="g2-winsub">الكارت كان «' + esc(s.over.nm || "") + "»</div>" +
+          '<button class="g2-again" data-g2new="1">جولة جديدة</button>' +
+          "</div>" + logBox(s) + "</div>",
         foot: ""
       };
     }
 
-    var head = '<div class="g2-head"><span>' + (myTurn ? "دورك تسأل" : "دور " + esc(nameOf(otherId))) + "</span></div>";
+    var head = '<div class="g2-head"><span>' + (myTurn ? "دورك تسأل" : "دور " + esc(nameOf(otherId))) + "</span></div>" +
+      (s.notice ? '<div class="g2-notice">' + esc(s.notice) + "</div>" : "");
     var body = "";
 
     if (s.ph === "ans" && s.by !== seat) {
@@ -7762,6 +7796,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   function act(fn) {
     if (!S) { load().then(function (s) { if (s) { S = s; act(fn); } }); return; }
     var s = JSON.parse(JSON.stringify(S));
+    s.notice = "";
     if (fn(s) === false) return;
     commit(s);
   }
@@ -7800,26 +7835,38 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       s.log.push({ q: nameOf(seats()[seat]) + " رمى الأحمر: ٣ أسئلة ورا بعض", y: null, by: seat });
     });
   }
+  /* Both phones can work out the opponent's card, so the guess is settled by the guesser
+     and written straight into the shared state. No waiting on the other phone to answer. */
+  function resolveGuess(s, seat, nm) {
+    var os = other(seat);
+    var c = cardOf(os, s.swaps ? s.swaps[os] : 0);
+    var ok = c && sameName(nm, c.nm);
+    if (ok) {
+      s.over = { win: seat, by: nameOf(seats()[seat]), nm: c.nm, ts: Date.now() };
+      s.log.push({ q: nameOf(seats()[seat]) + " خمّن «" + nm + "» — صح", y: null, by: seat });
+      s.ph = "over"; s.q = ""; s.by = null; s.notice = "";
+    } else {
+      s.log.push({ q: nameOf(seats()[seat]) + " خمّن «" + nm + "» — غلط، الدور راح لخصمه", y: null, by: seat });
+      s.notice = "تخمين غلط — الدور راح لخصمك";
+      s.ph = "ask"; s.q = ""; s.by = null; s.t = os;
+    }
+    return ok;
+  }
   function doGuess(nm) {
     nm = String(nm || "").trim();
     if (!nm) return;
     act(function (s) {
       if (s.ph !== "ask" || s.t !== mySeat()) return false;
-      /* the opponent holds that card, so the opponent judges the guess */
-      s.ph = "guess"; s.guess = nm; s.by = mySeat(); s.gy = null;
+      resolveGuess(s, mySeat(), nm);
     });
   }
-
-  /* I judge a guess aimed at my own card */
-  function judgeGuess(s) {
-    var c = myCardOf(s, mySeat());
-    if (!c || !c.nm) return;
-    var guesser = s.by;
-    var ok = String(c.nm).trim().toLowerCase() === String(s.guess || "").trim().toLowerCase();
-    s.log.push({ q: "تخمين " + nameOf(guesser) + ": " + s.guess, y: !!ok, by: guesser });
-    if (ok) s.over = { txt: nameOf(guesser) + " عرف الاسم — " + c.nm };
-    s.ph = "ask"; s.q = ""; s.gy = ok; s.guess = ""; s.by = null;
-    if (!ok) s.t = other(guesser);   /* a wrong guess passes the turn */
+  /* a new round in the same room starts from a clean table */
+  function doNew() {
+    var r = room(); if (!r) return;
+    var s = fresh();
+    s.rid = r.id;
+    s.round = (S && S.round ? S.round : 1) + 1;
+    s.notice = "";
     commit(s);
   }
 
@@ -7848,7 +7895,11 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       var sg = sigOf(s);
       if (sg !== lastSig) { lastSig = sg; repaint(); }
       /* if the opponent asked me to swap, I do it on my own card */
-      if (s.ph === "guess" && s.by && s.by !== mySeat()) judgeGuess(s);
+      if (s.ph === "guess" && s.by) { resolveGuess(s, s.by, s.guess || ""); return; }
+      /* a finished round nobody is sitting in front of any more starts fresh */
+      if (s.over && s.over.ts && Date.now() - s.over.ts > 6 * 3600 * 1000 && mySeat() === "a") {
+        doNew(); return;
+      }
     }).then(function () { LOADING = false; }, function () { LOADING = false; });
   }
   function repaint() {
@@ -7867,7 +7918,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
 
   /* ---------- events ---------- */
   document.addEventListener("click", function (ev) {
-    var el = ev.target && ev.target.closest ? ev.target.closest("[data-g2ask],[data-g2send],[data-g2ans],[data-g2blue],[data-g2red],[data-g2guess],[data-g2tab]") : null;
+    var el = ev.target && ev.target.closest ? ev.target.closest("[data-g2ask],[data-g2send],[data-g2ans],[data-g2blue],[data-g2red],[data-g2guess],[data-g2tab],[data-g2new]") : null;
     if (!el) return;
     window.__g2dbg.click = (window.__g2dbg.click || 0) + 1;
     window.__g2dbg.lastEl = el.className + "|" + (el.getAttribute("data-g2ans") || "");
@@ -7889,6 +7940,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     if (el.hasAttribute("data-g2ans")) { doAns(el.getAttribute("data-g2ans") === "1"); return; }
     if (el.hasAttribute("data-g2blue")) { doBlue(); return; }
     if (el.hasAttribute("data-g2red")) { doRed(); return; }
+    if (el.hasAttribute("data-g2new")) { doNew(); return; }
     if (el.hasAttribute("data-g2guess")) {
       var g = (document.getElementById("g2-g") || {}).value || "";
       doGuess(g.trim()); return;
@@ -7921,7 +7973,17 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     ".g2-log{max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:5px}",
     ".g2-line{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.05)}",
     ".g2-line .yes{color:#37d39b}.g2-line .no{color:#ef4444}",
-    ".g2-banner{padding:12px;border-radius:14px;background:rgba(124,240,197,.14);border:1px solid rgba(124,240,197,.4);font-weight:800;text-align:center}"
+    ".g2-banner{padding:12px;border-radius:14px;background:rgba(124,240,197,.14);border:1px solid rgba(124,240,197,.4);font-weight:800;text-align:center}",
+    ".g2-notice{padding:9px 12px;border-radius:12px;background:rgba(255,107,107,.14);border:1px solid rgba(255,107,107,.45);font-size:13px;font-weight:800;text-align:center}",
+    ".g2-win{position:relative;overflow:hidden;text-align:center;padding:22px 14px 16px;border-radius:20px;background:radial-gradient(120% 90% at 50% 0%,rgba(124,240,197,.20),rgba(255,255,255,.03) 62%);border:1px solid rgba(124,240,197,.38)}",
+    ".g2-conf{position:absolute;inset:0;pointer-events:none}",
+    ".g2-conf i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;opacity:.95;animation:g2fall linear infinite}",
+    "@keyframes g2fall{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(340px) rotate(560deg)}}",
+    ".g2-trophy{font-size:54px;line-height:1;animation:g2pop .55s cubic-bezier(.2,1.6,.4,1) both}",
+    "@keyframes g2pop{0%{transform:scale(.25) rotate(-14deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}",
+    ".g2-winname{font-size:26px;font-weight:900;margin-top:6px;color:#7cf0c5;text-shadow:0 0 24px rgba(124,240,197,.5)}",
+    ".g2-winsub{font-size:14px;opacity:.92;margin-top:6px}",
+    ".g2-again{margin-top:14px;padding:12px 20px;border-radius:14px;border:0;background:#7cf0c5;color:#06231b;font:inherit;font-weight:900;font-size:15px}"
   ].join("");
   document.head.appendChild(st);
 
