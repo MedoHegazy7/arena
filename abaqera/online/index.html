@@ -101,7 +101,7 @@ footer{text-align:center;font-size:11px;color:#63758c;margin-top:14px}
         <div class="who" style="font-size:15px;color:var(--text)">الكود: <b id="ocode" style="color:var(--gold);font-size:22px;letter-spacing:3px">-----</b></div>
         <div class="who" id="olink" style="font-size:12px;word-break:break-all"></div>
         <div class="who" id="ostate">مستنيين اللاعب يدخل…</div>
-        <button class="btn" id="obegin" disabled onclick="beginOnline()">يلا نبدأ</button>
+        <button class="btn" id="obegin" onclick="beginOnline()" style="opacity:.55">يلا نبدأ</button>
       </div>
     </div>
     <div class="card soft">
@@ -340,7 +340,17 @@ function initSetup(){
 }
 if(document.readyState!=="loading"){ initSetup(); } else { document.addEventListener("DOMContentLoaded",initSetup); }
 
-function startGame(){
+function startGame(keepNet){
+  /* تليفون واحد: اقفل أي حالة أونلاين قديمة قبل أول سؤال، عشان ما تبلعش ضغطات الفريق التاني */
+  if(!keepNet){
+    try{
+      if(typeof NET!=="undefined"&&NET){
+        NET.on=false; NET.peerHere=false; NET.peerName=""; NET.last=null;
+        if(NET.ch&&NET.ch.unsubscribe){ try{ NET.ch.unsubscribe(); }catch(e){} }
+        NET.ch=null;
+      }
+    }catch(e){}
+  }
   var n1=($("t1").value||"").trim()||CFG.teamA;
   var n2=($("t2").value||"").trim()||CFG.teamB;
   G={names:[n1,n2], pts:[0,0], joker:[true,true], starter:0, seg:0, i:0, turn:0,
@@ -696,7 +706,7 @@ function onHello(p){
   if(nm){ NET.peerName=nm; }
   NET.peerHere=true;
   if($("ostate")) $("ostate").innerHTML="اللاعب دخل: <b style='color:var(--mint)'>"+esc(NET.peerName||"?")+"</b>";
-  var ob=$("obegin"); if(ob&&!G) ob.disabled=false;
+  var ob=$("obegin"); if(ob&&!G){ ob.disabled=false; ob.style.opacity="1"; }
   if(NET.last){ try{ NET.ch.send({type:"broadcast",event:"state",payload:NET.last}); }catch(e){} }
 }
 function onPeerAnswer(p){
@@ -767,25 +777,32 @@ async function startOnline(){
   }
 }
 function beginOnline(){
-  if(!NET.on) return;
-  if(!NET.peerName){ return; }
+  if(!NET.on){
+    if($("ostate")) $("ostate").innerHTML="<span style='color:var(--gold)'>افتح الغرفة الأول: اضغط «أونلاين: تليفونين بكود» فوق، وبعدها ابعت الكود لصاحبك.</span>";
+    return;
+  }
+  if(!NET.peerName){
+    if($("ostate")) $("ostate").innerHTML="<span style='color:var(--gold)'>لسه مفيش لاعب دخل الغرفة. ابعتله اللينك أو الكود اللي فوق، وأول ما يدخل الزرار ده هيشتغل.</span>";
+    return;
+  }
   $("t2").value=NET.peerName;
-  startGame();
+  startGame(true);
 }
 /* منع الإجابة من الجهاز الغلط */
+function netLive(){ return !!(typeof NET!=="undefined"&&NET&&NET.on&&NET.peerName&&NET.ch); }
 document.addEventListener("click",function(e){
   var t=e.target;
   if(!t||!t.closest) return;
   if(NET.forcePeer) return;
   var buzz=t.closest("[data-buzz]");
   if(buzz){
-    if(!NET.on) return;
+    if(!netLive()) return;
     if(buzz.getAttribute("data-buzz")==="0") return;
     e.preventDefault(); e.stopPropagation(); return;
   }
   var b=t.closest(".opt,[data-s],[data-p]");
   if(!b) return;
-  if(!NET.on) return;
+  if(!netLive()) return;
   if(CUR.actor===0){ CUR.answered=true; return; }
   e.preventDefault(); e.stopPropagation();
 },true);
