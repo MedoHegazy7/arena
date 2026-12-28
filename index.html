@@ -9224,7 +9224,8 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     return fetch(SUPA + "/auth/v1/signup", {
       method: "POST", headers: { apikey: anon(), "Content-Type": "application/json" }, body: "{}"
     }).then(function (r) { return r.json(); }).then(function (j) {
-      return (j && j.access_token) ? j.access_token : null;
+      if (!j || !j.access_token) return null;
+      return { access: j.access_token, refresh: j.refresh_token || null };
     }).catch(function () { return null; });
   }
   window.__faDbg = window.__faDbg || [];
@@ -9251,14 +9252,58 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
 
   /* سيت بوت جديد في الغرفة */
   function addBot(code, name) {
-    return signAnon().then(function (token) {
-      if (!token) return null;
+    return signAnon().then(function (sess) {
+      if (!sess) return null;
+      var token = sess.access;
       return rpc(token, "join_room", { p_code: code, p_name: name }).then(function (res) {
         var row = Array.isArray(res.v) ? res.v[0] : res.v;
         if (!row || !row.player_id) return null;
-        return { token: token, playerId: row.player_id, name: name, roomId: row.room_id, last: "" };
+        return { token: token, refresh: sess.refresh, playerId: row.player_id, name: name, roomId: row.room_id, last: "", ch: null, chKey: "", chSub: false, lastReady: 0, lastVote: 0 };
       });
     });
+  }
+
+  /* ---- إمبوستر: البوت بيشترك في قناة التصويت ويبعت جاهز/صوت زي أي لاعب ---- */
+  function impChan(bot, roomId) {
+    var key = "imp:" + roomId;
+    if (bot.chKey === key && bot.ch) return bot.ch;
+    if (bot.ch) { try { bot.ch.unsubscribe(); } catch (e) {} bot.ch = null; bot.chKey = ""; }
+    if (!window.supabase || !window.supabase.createClient) return null;
+    var cli;
+    try {
+      cli = window.supabase.createClient(SUPA, anon(), { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+    } catch (e) { return null; }
+    var ch = cli.channel("fa-vote-" + roomId, { config: { broadcast: { self: false } } });
+    bot.chKey = key; bot.ch = ch; bot.chSub = false;
+    try { ch.subscribe(function (st) { bot.chSub = (st === "SUBSCRIBED"); }); } catch (e) {}
+    return ch;
+  }
+  function impSend(bot, rm, ev, extra) {
+    var ch = impChan(bot, rm.id);
+    if (!ch) return false;
+    var p = { round: rm.round || 0, id: bot.playerId };
+    if (extra) for (var k in extra) p[k] = extra[k];
+    try { ch.send({ type: "broadcast", event: ev, payload: p }); return true; } catch (e) { return false; }
+  }
+  function actImpVote(bot, rm) {
+    if (rm.status !== "discussion") return null;
+    var st = rm.state || {};
+    var end = st.discuss_ends_at ? new Date(st.discuss_ends_at).getTime() : 0;
+    if (!end || Date.now() < end) return null;
+    var now = Date.now();
+    var key = "iv:" + (rm.round || 0);
+    if (bot.last === key) return null;
+    bot.last = key;
+    setTimeout(function () {
+      impSend(bot, rm, "ready", {});
+      setTimeout(function () {
+        var others = players().filter(function (p) { return (p.id || p.playerId) !== bot.playerId; });
+        if (!others.length) return;
+        var t = others[rnd(others.length)];
+        impSend(bot, rm, "vote", { target: t.id || t.playerId });
+      }, 3500);
+    }, 400 + rnd(1200));
+    return "queued";
   }
 
   /* ---- أفعال البوت لكل لعبة ---- */
@@ -9351,10 +9396,6 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
         });
       });
     }
-    if (rm.status === "discussion") {
-      bot.last = key;
-      return rpc(bot.token, "arena_act", { p_room_id: rm.id, p_action: "ready", p_data: {} });
-    }
     var ph = (rm.state && rm.state.ph) || "";
     if (rm.status === "vote" || rm.status === "voting" || ph === "vote") {
       bot.last = key;
@@ -9372,7 +9413,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     if (rm.game_key === "friends") return actFriends(bot, rm);
     if (rm.game_key === "domino") return actDomino(bot, rm, card);
     if (rm.game_key === "thirty") return actThirty(bot, rm);
-    if (rm.game_key === "imposter") return actImposter(bot, rm);
+    if (rm.game_key === "imposter") { var r0 = actImpVote(bot, rm); if (r0) return r0; return actImposter(bot, rm); }
     if (rm.game_key === "mafia") return actImposter(bot, rm);
     return null;
   }
