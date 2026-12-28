@@ -4955,7 +4955,7 @@ function playerPhoto(nm, big) {
 </script>
 
 <script>
-/* ===== leaderboard + badges (stored in arena_set global key leader:global) ===== */
+/* ===== leaderboard + badges (arena_set global key leader:global) — مفتاح اللاعب بقى الحساب مش الاسم ===== */
 (function () {
   if (window.__faLB) return; window.__faLB = 1;
   var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
@@ -4966,8 +4966,26 @@ function playerPhoto(nm, big) {
   function tok() {
     try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; }
   }
+  function uid() {
+    try {
+      var t = tok(); if (!t) return null;
+      var p = String(t).split(".")[1]; if (!p) return null;
+      p = p.replace(/-/g, "+").replace(/_/g, "/");
+      while (p.length % 4) p += "=";
+      var j = JSON.parse(decodeURIComponent(escape(atob(p))));
+      return (j && j.sub) || null;
+    } catch (e) { return null; }
+  }
   function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
   function players() { var A = (window.Arena && window.Arena.state) || {}; return (A.players || []).filter(function (p) { return !p.left_at; }); }
+  function isHost() { var r = room(); var A = (window.Arena && window.Arena.state) || {}; var m2 = A.me || {}; return !!(r && r.host_id && m2 && r.host_id === m2.userId); }
+  function myName() {
+    var raw = "";
+    try { raw = localStorage.getItem("arena.name.v1") || ""; } catch (e) { return ""; }
+    if (!raw) return "";
+    try { var j = JSON.parse(raw); if (typeof j === "string") return j; } catch (e) {}
+    return String(raw).replace(/^"|"$/g, "").trim();
+  }
   function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
 
   function readLB() {
@@ -4986,59 +5004,107 @@ function playerPhoto(nm, big) {
     }).catch(function () {});
   }
 
-  function winnerOf(r) {
-    var st = r.state || {};
-    if (st.res && st.res.win) return st.res.win;
-    if (st.res && st.res.n) return st.res.n;
-    if (st.scores) {
+  function winnerOf(r, tq) {
+    if (tq && tq.sc) {
       var best = null, bv = -1;
-      for (var k in st.scores) { var v = Number(st.scores[k]) || 0; if (v > bv) { bv = v; best = k; } }
+      for (var k in tq.sc) { var v = Number(tq.sc[k]) || 0; if (v > bv) { bv = v; best = k; } }
       if (best) return best;
     }
-    if (st.tot) {
+    var st = (r && r.state) || {};
+    if (st.res && st.res.win) return st.res.win;
+    if (st.res && st.res.n) return st.res.n;
+    if (st.win) return st.win;
+    var maps = [st.scores, st.tot, st.sc, st.cnt, st.pts];
+    for (var i = 0; i < maps.length; i++) {
+      var mp = maps[i]; if (!mp || typeof mp !== "object") continue;
       var b2 = null, bv2 = -1;
-      for (var k2 in st.tot) { var v2 = Number(st.tot[k2]) || 0; if (v2 > bv2) { bv2 = v2; b2 = k2; } }
+      for (var k2 in mp) { var v2 = Number(mp[k2]) || 0; if (v2 > bv2) { bv2 = v2; b2 = k2; } }
       if (b2) return b2;
     }
     return null;
   }
 
+  /* نهاية الماتش: روم خلصت، أو محرك المعلومات وصل لآخر سؤال */
+  function endSig() {
+    var r = room(); if (!r) return null;
+    if (r.game_key === "trivia" && window.__faTrivState) {
+      var t = null;
+      try { t = window.__faTrivState(); } catch (e) { t = null; }
+      if (t && t.ph === "end") return { sig: "triv:" + r.id + ":" + (t.ts || 0), tq: t, r: r };
+    }
+    if (r.status === "over" || r.status === "ended") return { sig: "room:" + r.id + ":" + (r.round || 0), tq: null, r: r };
+    return null;
+  }
+
+  /* الصفوف القديمة كانت بالاسم: نلزق فيها الحساب أول ما نعرف صاحبها */
+  function stamp(arr, ps, myU) {
+    var map = {};
+    (ps || []).forEach(function (p) { if (p && p.name && p.user_id) map[String(p.name).trim()] = p.user_id; });
+    var mn = myName();
+    if (mn && myU) map[String(mn).trim()] = myU;
+    var n = 0;
+    (arr || []).forEach(function (e) {
+      if (!e || e.u || !e.n) return;
+      var u = map[String(e.n).trim()];
+      if (u) { e.u = u; n++; }
+    });
+    return n;
+  }
+
   function record() {
-    var r = room(); if (!r || r.status !== "over") return;
-    var A0 = (window.Arena && window.Arena.state) || {};
-    if (!(r.host_id && A0.me && r.host_id === A0.me.userId)) return; /* المضيف بس اللي بيسجل */
-    var flagKey = "fa.lb." + r.id + "." + (r.round || 0);
-    try { if (localStorage.getItem(flagKey)) return; } catch (e) {}
+    var e = endSig(); if (!e) return;
+    if (!isHost()) return;
+    var flagKey = "fa.lb." + e.sig;
+    try { if (localStorage.getItem(flagKey)) return; localStorage.setItem(flagKey, "1"); } catch (x) {}
     var ps = players(); if (!ps.length) return;
-    var win = winnerOf(r);
-    try { localStorage.setItem(flagKey, "1"); } catch (e) {}
+    var r = e.r;
+    var win = winnerOf(r, e.tq);
+    var myU = uid();
     readLB().then(function (arr) {
       arr = Array.isArray(arr) ? arr : [];
+      stamp(arr, ps, myU);
       var now = Date.now();
       ps.forEach(function (p) {
-        var id = p.playerId || p.id;
-        var isWin = win && (win === id || win === p.name || win === p.user_id);
-        arr.push({ n: p.name || "لاعب", p: isWin ? 3 : 1, w: isWin ? 1 : 0, ts: now, g: r.game_key || "" });
+        var u = p.user_id || p.id;
+        var isWin = !!(win && (win === p.id || win === p.user_id || win === p.name));
+        arr.push({ n: p.name || "لاعب", u: u || "", p: isWin ? 3 : 1, w: isWin ? 1 : 0, ts: now, g: r.game_key || "" });
       });
       writeLB(arr);
     });
   }
   setInterval(function () { try { record(); } catch (e) {} }, 3000);
 
+  /* ترحيل صفوف الاسم لحسابي أنا، مرة واحدة في الجلسة */
+  var MIGRATED = false;
+  function migrateMine() {
+    if (MIGRATED) return;
+    var myU = uid(), mn = myName();
+    if (!myU || !mn) return;
+    MIGRATED = true;
+    readLB().then(function (arr) {
+      if (!Array.isArray(arr) || !arr.length) return;
+      var n = 0;
+      arr.forEach(function (e) { if (e && !e.u && e.n && String(e.n).trim() === String(mn).trim()) { e.u = myU; n++; } });
+      if (n) writeLB(arr);
+    });
+  }
+
   function agg(arr) {
     var by = {};
     (arr || []).forEach(function (e) {
       if (!e || !e.n) return;
       if (window.FATEST && window.FATEST(e.n)) return;
-      var k = String(e.n);
-      by[k] = by[k] || { n: k, p: 0, w: 0, g: 0, day: 0, week: 0 };
-      by[k].p += Number(e.p) || 0;
-      by[k].w += Number(e.w) || 0;
-      by[k].g += 1;
+      var k = e.u ? ("u:" + e.u) : ("n:" + String(e.n));
+      var o = by[k];
+      if (!o) o = by[k] = { k: k, n: e.n, u: e.u || "", p: 0, w: 0, g: 0, day: 0, week: 0, t: 0 };
+      o.p += Number(e.p) || 0;
+      o.w += Number(e.w) || 0;
+      o.g += 1;
       var t = Number(e.ts) || 0;
+      if (t >= o.t) { o.t = t; if (e.n) o.n = e.n; }
       var d0 = new Date(); d0.setHours(0, 0, 0, 0);
-      if (t >= d0.getTime()) by[k].day += Number(e.p) || 0;
-      if (t >= Date.now() - 7 * 864e5) by[k].week += Number(e.p) || 0;
+      if (t >= d0.getTime()) o.day += Number(e.p) || 0;
+      if (t >= Date.now() - 7 * 864e5) o.week += Number(e.p) || 0;
     });
     return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.p - a.p; });
   }
@@ -5064,8 +5130,8 @@ function playerPhoto(nm, big) {
       var weekTop = rows.slice().sort(function (a, b) { return b.week - a.week; })[0];
       el.innerHTML = rows.map(function (r, i) {
         var badges = "";
-        if (dayTop && r.n === dayTop.n && dayTop.day > 0) badges += '<span style="font-size:11px;font-weight:800;color:#1b1200;background:#f0b429;border-radius:999px;padding:2px 8px;margin-inline-start:6px">👑 متصدر اليوم</span>';
-        if (weekTop && r.n === weekTop.n && weekTop.week > 0) badges += '<span style="font-size:11px;font-weight:800;color:#04231a;background:#7cf0c5;border-radius:999px;padding:2px 8px;margin-inline-start:6px">🏅 متصدر الأسبوع</span>';
+        if (dayTop && r.k === dayTop.k && dayTop.day > 0) badges += '<span style="font-size:11px;font-weight:800;color:#1b1200;background:#f0b429;border-radius:999px;padding:2px 8px;margin-inline-start:6px">👑 متصدر اليوم</span>';
+        if (weekTop && r.k === weekTop.k && weekTop.week > 0) badges += '<span style="font-size:11px;font-weight:800;color:#04231a;background:#7cf0c5;border-radius:999px;padding:2px 8px;margin-inline-start:6px">🏅 متصدر الأسبوع</span>';
         return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)">' +
           '<span style="width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;background:rgba(255,255,255,.08)">' + (i + 1) + '</span>' +
           '<div style="flex:1"><div style="font-weight:800">' + esc(r.n) + badges + '</div>' +
@@ -5091,7 +5157,10 @@ function playerPhoto(nm, big) {
     });
   }
 
+  window.__faLBTest = { readLB: readLB, writeLB: writeLB, agg: agg, record: record, migrateMine: migrateMine, panel: panel, stamp: stamp };
   setInterval(function () { try { button(); } catch (e) {} }, 1200);
+  setInterval(function () { try { migrateMine(); } catch (e) {} }, 4000);
+  setTimeout(function () { try { migrateMine(); } catch (e) {} }, 1500);
 })();
 </script>
 
@@ -8268,7 +8337,13 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   function room() { return st().room || null; }
   function me() { return st().me || {}; }
   function isHost() { var r = room(); var m = me(); return !!(r && r.host_id && m && r.host_id === m.userId); }
-  function myName() { try { return JSON.parse(localStorage.getItem("arena.name.v1") || '""') || ""; } catch (e) { return ""; } }
+  function myName() {
+    var raw = "";
+    try { raw = localStorage.getItem("arena.name.v1") || ""; } catch (e) { return ""; }
+    if (!raw) return "";
+    try { var j = JSON.parse(raw); if (typeof j === "string") return j; } catch (e) {}
+    return String(raw).replace(/^"|"$/g, "").trim();
+  }
 
   function getRow(key) {
     var t = tok(); if (!t) return Promise.resolve(null);
@@ -8538,6 +8613,8 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   function boot() {
     if (!uid()) { if (++bootTries < 40) setTimeout(boot, 1500); return; }
     loadMe();
+    setTimeout(function () { try { loadMe(); } catch (e) {} }, 3500);
+    setTimeout(function () { try { loadMe(); } catch (e) {} }, 9000);
   }
   boot();
   setInterval(function () {
@@ -8548,6 +8625,327 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   window.__faCoinReload = loadMe;
   window.__faCoinState = function () { return { uid: ME.uid, coins: ME.coins, own: ME.own.slice(), fr: ME.fr, ti: ME.ti }; };
   window.__faCoinShop = shop;
+})();
+</script>
+<script>
+/* ===== حسابي: حفظ الحساب (إيميل + باسورد) على نفس الـ user id + دخول من موبايل تاني ===== */
+(function () {
+  if (window.__faAcc) return; window.__faAcc = 1;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var ANON = null;
+  try { var mm = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/); ANON = mm && mm[1]; } catch (e) {}
+  var GID = "00000000-0000-0000-0000-000000000000";
+
+  function tok() {
+    try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; }
+  }
+  function uid() {
+    try {
+      var t = tok(); if (!t) return null;
+      var p = String(t).split(".")[1]; if (!p) return null;
+      p = p.replace(/-/g, "+").replace(/_/g, "/");
+      while (p.length % 4) p += "=";
+      var j = JSON.parse(decodeURIComponent(escape(atob(p))));
+      return (j && j.sub) || null;
+    } catch (e) { return null; }
+  }
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function getRow(key) {
+    var t = tok(); if (!t) return Promise.resolve(null);
+    return fetch(SUPA + "/rest/v1/arena_set?room_id=eq." + GID + "&k=eq." + encodeURIComponent(key) + "&select=v", { headers: { apikey: ANON, Authorization: "Bearer " + t } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) { return rows && rows[0] ? rows[0].v : null; })
+      .catch(function () { return null; });
+  }
+  function putRow(key, val) {
+    var t = tok(); if (!t) return Promise.resolve();
+    return fetch(SUPA + "/rest/v1/arena_set?on_conflict=room_id,k", {
+      method: "POST",
+      headers: { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify([{ room_id: GID, k: key, v: String(val) }])
+    }).catch(function () {});
+  }
+  function jget(key) { return getRow(key).then(function (v) { try { return v ? JSON.parse(v) : null; } catch (e) { return null; } }); }
+  function cli() { var A = (window.Arena && window.Arena.state) || {}; return A.client || null; }
+  function myName() {
+    var raw = "";
+    try { raw = localStorage.getItem("arena.name.v1") || ""; } catch (e) { return ""; }
+    if (!raw) return "";
+    try { var j = JSON.parse(raw); if (typeof j === "string") return j; } catch (e) {}
+    return String(raw).replace(/^"|"$/g, "").trim();
+  }
+  function myPid() { var A = (window.Arena && window.Arena.state) || {}; var m = A.me || {}; return m.playerId || null; }
+  function myRoom() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+
+  var PROF = null, SESS = null, PH_ROOM = "";
+
+  function errText(e) {
+    var s = String((e && (e.message || e.error_description || e.msg || e.error)) || e || "");
+    var l = s.toLowerCase();
+    if (l.indexOf("email not confirmed") >= 0) return "الإيميل لسه مش متأكد. افتح لينك التأكيد اللي في الإنبوكس الأول وبعدين ادخل.";
+    if (l.indexOf("invalid login credentials") >= 0 || l.indexOf("invalid credentials") >= 0) return "الإيميل أو الباسورد غلط. راجعهم وجرب تاني، أو اعمل حساب جديد لو ده أول مرة.";
+    if (l.indexOf("already") >= 0 && (l.indexOf("registered") >= 0 || l.indexOf("exists") >= 0 || l.indexOf("taken") >= 0)) return "الإيميل ده متسجل بالفعل على حساب تاني. سيب الإيميل فاضي وادخل بالباسورد بتاعه من الجزء اللي تحت، أو استخدم إيميل تاني.";
+    if (l.indexOf("password") >= 0 && (l.indexOf("6") >= 0 || l.indexOf("least") >= 0 || l.indexOf("short") >= 0 || l.indexOf("weak") >= 0)) return "الباسورد قصير. لازم 6 حروف أو أرقام على الأقل.";
+    if (l.indexOf("invalid email") >= 0 || l.indexOf("unable to validate email") >= 0 || l.indexOf("email address") >= 0) return "الإيميل مش مكتوب صح. اكتبه زي example@gmail.com.";
+    if (l.indexOf("rate limit") >= 0 || l.indexOf("too many") >= 0 || l.indexOf("for security purposes") >= 0) return "محاولات كتير في وقت قصير. استنى دقيقة وجرب تاني.";
+    if (l.indexOf("network") >= 0 || l.indexOf("fetch") >= 0 || l.indexOf("failed") >= 0) return "النت قطع أو السيرفر مردش. جرب تاني.";
+    return s || "حصلت مشكلة، جرب تاني.";
+  }
+
+  function getSession() {
+    var c = cli(); if (!c) return Promise.resolve(null);
+    /* getUser بيسأل السيرفر، فبيشوف الإيميل والتأكيد حتى لو الجلسة القديمة مش محدثة */
+    return c.auth.getUser().then(function (r) {
+      if (r && r.data && r.data.user) return { user: r.data.user };
+      return c.auth.getSession().then(function (s) { return (s && s.data && s.data.session) || null; }).catch(function () { return null; });
+    }).catch(function () {
+      return c.auth.getSession().then(function (s) { return (s && s.data && s.data.session) || null; }).catch(function () { return null; });
+    });
+  }
+
+  function load() {
+    var u = uid(); if (!u) return Promise.resolve(false);
+    return Promise.all([jget("prof:" + u), getSession()]).then(function (a) {
+      PROF = a[0] || {}; SESS = a[1];
+      if (PROF && PROF.nm && !myName()) { try { localStorage.setItem("arena.name.v1", String(PROF.nm)); } catch (e) {} }
+      mirrorPhoto();
+      render();
+      return true;
+    });
+  }
+
+  /* الصورة محفوظة على الحساب: ننسخها لصف الروم عشان قايمة "مين دخل" تشوفها */
+  function mirrorPhoto(force) {
+    if (!PROF || !PROF.ph) return;
+    var r = myRoom(), pid = myPid();
+    if (!r || !r.id || !pid) return;
+    if (!force && PH_ROOM === r.id) return;
+    PH_ROOM = r.id;
+    var t = tok(); if (!t) return;
+    fetch(SUPA + "/rest/v1/arena_set?on_conflict=room_id,k", {
+      method: "POST",
+      headers: { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify([{ room_id: r.id, k: "ph_" + pid, v: String(PROF.ph) }])
+    }).catch(function () {});
+  }
+
+  function saveProf() { var u = uid(); if (!u) return Promise.resolve(); return putRow("prof:" + u, JSON.stringify(PROF || {})); }
+
+  var MSG = { t: "", k: "" };
+  function paintMsg() {
+    var el = document.getElementById("faAccMsg");
+    if (!el) return;
+    el.textContent = MSG.t || "";
+    el.style.display = MSG.t ? "block" : "none";
+    el.style.whiteSpace = "pre-line";
+    el.style.background = MSG.k === "bad" ? "rgba(255,120,120,.14)" : "rgba(124,240,197,.12)";
+    el.style.borderColor = MSG.k === "bad" ? "rgba(255,120,120,.5)" : "rgba(124,240,197,.45)";
+    el.style.color = MSG.k === "bad" ? "#ffb4b4" : "#c9ffe9";
+  }
+  function msg(t, kind) { MSG.t = t || ""; MSG.k = kind || ""; paintMsg(); }
+
+  function render() {
+    var box = document.getElementById("faAcc");
+    if (!box) return;
+    var email = SESS && SESS.user && SESS.user.email ? SESS.user.email : "";
+    var confirmed = !!(SESS && SESS.user && SESS.user.email_confirmed_at);
+    var coin = (window.__faCoinState && window.__faCoinState()) || { coins: 0, own: [] };
+    var nm = (PROF && PROF.nm) || myName();
+    var ph = (PROF && PROF.ph) || "";
+
+    var status = email
+      ? ('مسجل بالإيميل: <b>' + esc(email) + '</b>' + (confirmed ? ' <span style="color:#7cf0c5">✅ متأكد</span>' : ' <span style="color:#f0b429">⏳ مستني تأكيد</span>'))
+      : 'حساب <b>مجهول</b> — شغال على الموبايل ده بس. لو مسحت بيانات المتصفح أو فتحت من موبايل تاني، هتبدأ من الأول.';
+
+    box.innerHTML = '<div style="max-width:520px;margin:0 auto">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 12px">' +
+      '<b style="font-size:20px">حسابي</b>' +
+      '<button id="faAccX" type="button" style="border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:10px;padding:8px 12px;font:inherit">إغلاق</button></div>' +
+
+      '<div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;margin-bottom:12px">' +
+      '<div style="display:flex;align-items:center;gap:12px">' +
+      '<div id="faAccAv" style="width:52px;height:52px;border-radius:50%;overflow:hidden;flex:0 0 52px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#37d39b,#1f6f8b);color:#04231a;font-weight:900;font-size:24px">' +
+      (ph ? '<img src="' + esc(ph) + '" style="width:100%;height:100%;object-fit:cover">' : esc((nm || "?").trim().charAt(0))) + '</div>' +
+      '<div style="flex:1;min-width:0"><b style="font-size:16px">' + esc(nm || "بدون اسم") + '</b>' +
+      '<div style="font-size:12px;opacity:.75;margin-top:3px">🪙 ' + (Number(coin.coins) || 0) + ' كوين · ' + ((coin.own || []).length) + ' حاجة متفتحة</div></div></div>' +
+      '<div style="font-size:12.5px;line-height:1.9;margin-top:10px;opacity:.9">' + status + '</div></div>' +
+
+      '<div id="faAccMsg" style="display:none;border:1px solid;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.85;margin-bottom:12px"></div>' +
+
+      '<div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px;margin-bottom:12px">' +
+      '<b style="font-size:15px;display:block;margin-bottom:9px">اسمك</b>' +
+      '<div style="display:flex;gap:8px"><input id="faAccName" value="' + esc(nm) + '" maxlength="18" placeholder="اسمك" style="flex:1;min-width:0;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:inherit;border-radius:11px;padding:11px;font:inherit;font-size:15px">' +
+      '<button id="faAccNameGo" type="button" style="border:0;border-radius:11px;padding:11px 15px;font:inherit;font-size:14px;font-weight:900;background:#37d39b;color:#04231a;cursor:pointer">حفظ</button></div>' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-top:10px">' +
+      '<label for="faAccPh" style="border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);border-radius:11px;padding:10px 13px;font-size:13px;font-weight:800;cursor:pointer">صورة البروفايل</label>' +
+      '<input id="faAccPh" type="file" accept="image/*" style="display:none">' +
+      '<span style="font-size:11.5px;opacity:.6">بتتحفظ على حسابك وبتيجي معاك على أي موبايل.</span></div></div>' +
+
+      (email ? (
+        '<div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px;margin-bottom:12px">' +
+        '<b style="font-size:15px;display:block;margin-bottom:6px">حسابك محفوظ ✅</b>' +
+        '<p style="font-size:12.5px;opacity:.8;line-height:1.9;margin:0 0 10px">تقدر تدخل من أي موبايل بنفس الإيميل والباسورد، وهتلاقي اسمك وصورتك ونقطك وكوينزك ومشترياتك زي ما هما.</p>' +
+        '<button id="faAccOut" type="button" style="border:1px solid rgba(255,140,140,.45);background:rgba(255,120,120,.1);color:#ffb4b4;border-radius:11px;padding:10px 14px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer">تسجيل خروج</button></div>'
+      ) : (
+        '<div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px;margin-bottom:12px">' +
+        '<b style="font-size:15px;display:block;margin-bottom:4px">احفظ حسابك</b>' +
+        '<p style="font-size:12.5px;opacity:.8;line-height:1.9;margin:0 0 10px">اكتب إيميل وباسورد، وهنربطهم بالحساب اللي بتلعب عليه دلوقتي — كل نقطك وكوينزك ومشترياتك هتفضل زي ما هي. هتبعتنالك رسالة تأكيد على الإيميل، افتحها مرة واحدة وخلاص.</p>' +
+        '<input id="faAccEmail" type="email" inputmode="email" dir="ltr" placeholder="you@example.com" style="width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:inherit;border-radius:11px;padding:11px;font:inherit;font-size:15px;margin-bottom:8px">' +
+        '<input id="faAccPass" type="password" dir="ltr" placeholder="باسورد (6 حروف على الأقل)" style="width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:inherit;border-radius:11px;padding:11px;font:inherit;font-size:15px;margin-bottom:10px">' +
+        '<button id="faAccSave" type="button" style="width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-size:15px;font-weight:900;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a;cursor:pointer">احفظ حسابي</button></div>'
+      )) +
+
+      '<div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px">' +
+      '<b style="font-size:15px;display:block;margin-bottom:4px">عندك حساب؟ ادخل</b>' +
+      '<p style="font-size:12.5px;opacity:.8;line-height:1.9;margin:0 0 10px">لو سجلت قبل كده على موبايل تاني، اكتب نفس الإيميل والباسورد وهنفتح حسابك بكل حاجة فيه.</p>' +
+      '<input id="faAccInEmail" type="email" inputmode="email" dir="ltr" placeholder="you@example.com" style="width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:inherit;border-radius:11px;padding:11px;font:inherit;font-size:15px;margin-bottom:8px">' +
+      '<input id="faAccInPass" type="password" dir="ltr" placeholder="الباسورد" style="width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:inherit;border-radius:11px;padding:11px;font:inherit;font-size:15px;margin-bottom:10px">' +
+      '<button id="faAccIn" type="button" style="width:100%;border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:12px;font:inherit;font-size:15px;font-weight:900;background:rgba(255,255,255,.07);color:#e8eef7;cursor:pointer">دخول</button></div>' +
+
+      '<p style="font-size:11px;opacity:.5;margin-top:14px;line-height:1.8">الحساب مربوط بجهازك دلوقتي. لو مسحت بيانات المتصفح قبل ما تحفظ إيميل، هتخسر نقطك — فاحفظه.</p>' +
+      '</div>';
+
+    paintMsg();
+    var x = document.getElementById("faAccX");
+    if (x) x.onclick = function () { box.remove(); };
+
+    var g = document.getElementById("faAccNameGo");
+    if (g) g.onclick = function () { saveName((document.getElementById("faAccName") || {}).value); };
+
+    var pf = document.getElementById("faAccPh");
+    if (pf) pf.onchange = function () { if (pf.files && pf.files[0]) readPhoto(pf.files[0]); };
+
+    var sv = document.getElementById("faAccSave");
+    if (sv) sv.onclick = function () {
+      saveAccount((document.getElementById("faAccEmail") || {}).value, (document.getElementById("faAccPass") || {}).value);
+    };
+
+    var sn = document.getElementById("faAccIn");
+    if (sn) sn.onclick = function () {
+      signIn((document.getElementById("faAccInEmail") || {}).value, (document.getElementById("faAccInPass") || {}).value);
+    };
+
+    var so = document.getElementById("faAccOut");
+    if (so) so.onclick = function () {
+      var c = cli(); if (!c) return;
+      msg("بنطلع…");
+      c.auth.signOut().then(function () { location.reload(); }).catch(function (e) { msg(errText(e), "bad"); });
+    };
+  }
+
+  function saveName(v) {
+    v = String(v || "").trim();
+    if (!v) return msg("اكتب اسمك الأول.", "bad");
+    PROF = PROF || {};
+    PROF.nm = v;
+    try { localStorage.setItem("arena.name.v1", String(v)); } catch (e) {}
+    if (window.Arena && window.Arena.renameSelf) { try { window.Arena.renameSelf(v); } catch (e) {} }
+    saveProf().then(function () {
+      msg("الاسم اتغير لـ " + v + ".");
+      if (window.__faCoinReload) window.__faCoinReload();
+      render();
+    });
+  }
+
+  function readPhoto(file) {
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) return msg("الصورة كبيرة أوي. اختار صورة أصغر.", "bad");
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var s = 220, c = document.createElement("canvas");
+          var r0 = Math.min(s / img.width, s / img.height, 1);
+          c.width = Math.max(1, Math.round(img.width * r0));
+          c.height = Math.max(1, Math.round(img.height * r0));
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          PROF = PROF || {};
+          PROF.ph = c.toDataURL("image/jpeg", 0.72);
+          saveProf().then(function () { mirrorPhoto(true); msg("الصورة اتغيرت واتحفظت على حسابك."); render(); });
+        } catch (e) { msg("مقدرتش أقرا الصورة، جرب صورة تانية.", "bad"); }
+      };
+      img.onerror = function () { msg("الملف ده مش صورة.", "bad"); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+
+  function saveAccount(em, pw) {
+    var c = cli(); if (!c) return msg("اللعبة لسه بتحمّل، استنى ثانية وجرب تاني.", "bad");
+    em = String(em || "").trim(); pw = String(pw || "");
+    if (!em) return msg("اكتب الإيميل الأول.", "bad");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em)) return msg("الإيميل مش مكتوب صح. اكتبه زي example@gmail.com.", "bad");
+    if (pw.length < 6) return msg("الباسورد قصير. لازم 6 حروف أو أرقام على الأقل.", "bad");
+    msg("بنحفظ حسابك…");
+    var before = uid();
+    c.auth.updateUser({ email: em, password: pw }).then(function (r) {
+      if (r && r.error) { msg(errText(r.error), "bad"); return; }
+      var after = uid();
+      if (before && after && before !== after) {
+        msg("حصلت مشكلة: الحساب اتغير. ابعتلي صورة الشاشة دي.", "bad");
+        return;
+      }
+      msg("تم ✅ بعتنا لينك تأكيد على " + em + ".\nافتح اللينك من الإنبوكس مرة واحدة. بعدها تقدر تدخل من أي موبايل بنفس الإيميل والباسورد. لحد ما تفتحه، الدخول من موبايل تاني هيقولك إن الإيميل لسه مش متأكد.");
+      var ru = r && r.data && r.data.user;
+      if (ru) { SESS = { user: ru }; render(); }
+      return getSession().then(function (s) { if (s && s.user && s.user.email) SESS = s; render(); });
+    }).catch(function (e) { msg(errText(e), "bad"); });
+  }
+
+  function signIn(em, pw) {
+    var c = cli(); if (!c) return msg("اللعبة لسه بتحمّل، استنى ثانية وجرب تاني.", "bad");
+    em = String(em || "").trim(); pw = String(pw || "");
+    if (!em || !pw) return msg("اكتب الإيميل والباسورد.", "bad");
+    msg("بندخل…");
+    c.auth.signInWithPassword({ email: em, password: pw }).then(function (r) {
+      if (r && r.error) { msg(errText(r.error), "bad"); return; }
+      var u = r && r.data && r.data.user && r.data.user.id;
+      return jget("prof:" + u).then(function (p) {
+        if (p && p.nm) { try { localStorage.setItem("arena.name.v1", String(p.nm)); } catch (e) {} }
+        msg("دخلت ✅ بنحمّل حسابك…");
+        setTimeout(function () { location.reload(); }, 800);
+      });
+    }).catch(function (e) { msg(errText(e), "bad"); });
+  }
+
+  function open() {
+    var old = document.getElementById("faAcc");
+    if (old) { old.remove(); return; }
+    var box = document.createElement("div");
+    box.id = "faAcc";
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483100;overflow:auto;background:#0b1220;color:#e8eef7;padding:18px 14px 44px";
+    document.body.appendChild(box);
+    render();
+    load();
+  }
+
+  function btn() {
+    var hero = document.getElementById("faHero");
+    if (!hero || document.getElementById("faAccBtn")) return;
+    var b = document.createElement("button");
+    b.id = "faAccBtn"; b.type = "button"; b.textContent = "حسابي";
+    b.style.cssText = "border:1px solid rgba(255,255,255,.25);background:rgba(6,10,20,.78);backdrop-filter:blur(3px);color:#e8eef7;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap";
+    b.onclick = open;
+    var chip = document.getElementById("faCoinChip");
+    if (chip && chip.parentNode === hero) hero.insertBefore(b, chip);
+    else hero.appendChild(b);
+  }
+
+  setInterval(function () { try { btn(); } catch (e) {} }, 2500);
+  setTimeout(function () { try { btn(); } catch (e) {} }, 1200);
+  setInterval(function () { try { if (document.getElementById("faAcc")) mirrorPhoto(); } catch (e) {} }, 6000);
+  window.__faAccOpen = open;
+  window.__faAccState = function () {
+    return {
+      uid: uid(),
+      email: (SESS && SESS.user && SESS.user.email) || "",
+      confirmed: !!(SESS && SESS.user && SESS.user.email_confirmed_at),
+      prof: PROF
+    };
+  };
+  setTimeout(function () { try { load(); } catch (e) {} }, 1500);
+  setTimeout(function () { try { load(); } catch (e) {} }, 6000);
 })();
 </script>
 </body>
