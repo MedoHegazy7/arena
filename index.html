@@ -5431,6 +5431,8 @@ function playerPhoto(nm, big) {
   }
   function startMatch(n, cats, md) {
     var r = room(); if (!r || !BANK) return;
+    /* مصدر واحد للحقيقة: المضيف بس هو اللي بيسحب الأسئلة ويكتبها في الروم */
+    if (!isHost()) return;
     var pool = sample(n, cats);
     var take = Math.min(n, pool.length);
     var qs = pool.slice(0, take).map(function (ref) {
@@ -5472,7 +5474,7 @@ function playerPhoto(nm, big) {
   function curPerm() { var r = curRef(); return (r && r.perm) || [0, 1, 2, 3]; }
   function correctDisp() { var q = curQ(); if (!q) return -1; return curPerm().indexOf(q.c); }
   function turnPid() { if (!TQ || !TQ.order || !TQ.order.length) return null; return TQ.order[TQ.ti % TQ.order.length]; }
-  function ansOf(who) { var k = "ta:" + TQ.qi + ":" + who; for (var i = 0; i < ANSROWS.length; i++) if (ANSROWS[i].k === k) return Number(ANSROWS[i].v); return null; }
+  function ansOf(who) { var k = "ta:" + (TQ.ts || 0) + ":" + TQ.qi + ":" + who; for (var i = 0; i < ANSROWS.length; i++) if (ANSROWS[i].k === k) return Number(ANSROWS[i].v); return null; }
   function allOut(t) {
     t = t || TQ;
     var o = t.out || {};
@@ -5508,11 +5510,14 @@ function playerPhoto(nm, big) {
       var off = myOff();
       var canA = canAnswer();
       var opts = "";
-      if (canA) {
+      {
+        /* الكروت بتظهر على كل التليفونات من نفس الحالة المشتركة، وبتكون قابلة للضغط لصاحب الدور بس */
         opts = '<div id="faTvOpts">' + perm.map(function (oi, j) {
           if (off.indexOf(j) >= 0) return "";
-          var on = MYANS[TQ.qi] === j;
-          return '<button data-o="' + j + '" style="display:block;width:100%;text-align:start;margin-bottom:9px;border:1px solid ' + (on ? "#5abeff" : "rgba(255,255,255,.2)") + ';background:' + (on ? "rgba(90,190,255,.2)" : "rgba(255,255,255,.05)") + ';color:inherit;border-radius:14px;padding:14px;font:inherit;font-size:15.5px;font-weight:800">' + esc(q.o[oi]) + '</button>';
+          var on = canA && MYANS[TQ.qi] === j;
+          var dis = canA ? "" : " disabled";
+          var dim = canA ? "" : ";opacity:.5;cursor:default";
+          return '<button data-o="' + j + '"' + dis + ' style="display:block;width:100%;text-align:start;margin-bottom:9px;border:1px solid ' + (on ? "#5abeff" : "rgba(255,255,255,.2)") + ';background:' + (on ? "rgba(90,190,255,.2)" : "rgba(255,255,255,.05)") + ';color:inherit;border-radius:14px;padding:14px;font:inherit;font-size:15.5px;font-weight:800' + dim + '">' + esc(q.o[oi]) + '</button>';
         }).join("") + '</div>';
       }
       var bell = "";
@@ -5522,16 +5527,18 @@ function playerPhoto(nm, big) {
           ? '<div style="text-align:center;font-size:14px;opacity:.75;margin:12px 0">جاوبت غلط في السؤال ده — مستني الباقي</div>'
           : '<button id="faTvBell" style="display:block;width:100%;margin:14px 0 6px;border:0;border-radius:18px;padding:20px;font:inherit;font-size:20px;font-weight:900;background:linear-gradient(135deg,#ffd166,#f0a500);color:#2a1a00">🔔 دق الجرس</button>';
       }
+      var scLine = "";
+      if (TQ.sc && Object.keys(TQ.sc).length) scLine = '<div style="margin:4px 0 0;text-align:center;font-size:12.5px;opacity:.8">' + scoreRows(TQ.sc) + '</div>';
       var wait = "";
       if (!canA && TQ.mode === "turn") wait = '<div style="text-align:center;font-size:15px;font-weight:800;opacity:.85;margin:16px 0">دور ' + esc(who) + ' — استنى سؤاله</div>';
       if (!canA && TQ.mode === "bell" && TQ.owner) wait = '<div style="text-align:center;font-size:15px;font-weight:800;opacity:.85;margin:16px 0">' + esc(who) + ' بيفكر…</div>';
-      overlay(head + qtext + opts + bell + wait + lifeBar(canA) + (POLLSHOW.qi === TQ.qi && POLLSHOW.text ? '<div style="margin-top:12px;padding:11px;border-radius:12px;background:rgba(90,190,255,.12);border:1px solid rgba(90,190,255,.35);font-size:13px;line-height:1.8">' + POLLSHOW.text + '</div>' : "") + bar);
+      overlay(head + qtext + opts + scLine + bell + wait + lifeBar(canA) + (POLLSHOW.qi === TQ.qi && POLLSHOW.text ? '<div style="margin-top:12px;padding:11px;border-radius:12px;background:rgba(90,190,255,.12);border:1px solid rgba(90,190,255,.35);font-size:13px;line-height:1.8">' + POLLSHOW.text + '</div>' : "") + bar);
       if (canA) {
         Array.prototype.forEach.call(document.querySelectorAll("[data-o]"), function (b) {
           b.onclick = function () {
             var i = Number(b.getAttribute("data-o"));
             MYANS[TQ.qi] = i; SEENQ = "";
-            put(room().id, "ta:" + TQ.qi + ":" + meId(), String(i));
+            put(room().id, "ta:" + (TQ.ts || 0) + ":" + TQ.qi + ":" + meId(), String(i));
             render();
           };
         });
@@ -5608,7 +5615,7 @@ function playerPhoto(nm, big) {
     };
     if (p) p.onclick = function () {
       if (!myLv().poll) return;
-      var rows = ANSROWS.filter(function (r) { return String(r.k).indexOf("ta:" + TQ.qi + ":") === 0; });
+      var rows = ANSROWS.filter(function (r) { return String(r.k).indexOf("ta:" + (TQ.ts || 0) + ":" + TQ.qi + ":") === 0; });
       var cnt = {}; rows.forEach(function (r) { var i = Number(r.v); cnt[i] = (cnt[i] || 0) + 1; });
       var perm = curPerm(), parts = [];
       perm.forEach(function (oi, j) { if (cnt[j]) parts.push(esc(curQ().o[oi]) + ": " + cnt[j]); });
@@ -5687,6 +5694,12 @@ function playerPhoto(nm, big) {
         try { var t = typeof v === "string" ? JSON.parse(v) : v; } catch (e) { return; }
         if (!t || !t.qs) { if (TQ) { TQ = null; closeOv(); } return; }
         ANSROWS = (list || []).filter(function (x) { return String(x.k).indexOf("ta:") === 0; });
+        /* الحالة المشتركة هي المصدر الوحيد: ما نستبدلش حالتنا بحالة أقدم (قراءة قديمة قبل ما كتابتنا توصل) */
+        if (TQ && TQ.qs && t && t.qs) {
+          var oldT = Number(TQ.ts || 0), newT = Number(t.ts || 0);
+          if (newT < oldT) return;
+          if (newT === oldT && Number(t.qts || 0) < Number(TQ.qts || 0)) return;
+        }
         if (CURQ !== t.qi) { CURQ = t.qi; QSTART = Date.now(); MYANS[t.qi] = undefined; POLLSHOW = { qi: -1, text: "" }; }
         if (t.ph === "rev" && LASTPH !== "rev") SEENT = Date.now();
         LASTPH = t.ph;
