@@ -4879,8 +4879,8 @@ function playerPhoto(nm, big) {
     await sleep(600);
     if (!(await A.createRoom({ name: me, game: name }))) return;
     await sleep(1700);
-    var SRV = { friends: 1, thirty: 1, domino: 1, imposter: 1 };
-    var MIN = { friends: 2, thirty: 2, domino: 2, imposter: 3, quick: 2, trivia: 2, whoami: 2 };
+    var SRV = { friends: 1, thirty: 1, domino: 1, imposter: 1, mafia: 1 };
+    var MIN = { friends: 2, thirty: 2, domino: 2, imposter: 3, mafia: 5, quick: 2, trivia: 2, whoami: 2 };
     var filled = 0;
     if (SRV[key] && window.__faAddBots) {
       filled = await window.__faAddBots(Math.max(1, (MIN[key] || 2) - 1));
@@ -9219,7 +9219,13 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       return (j && j.access_token) ? j.access_token : null;
     }).catch(function () { return null; });
   }
+  window.__faDbg = window.__faDbg || [];
   function rpc(token, fn, body) {
+    var __pr = __rpcRaw(token, fn, body);
+    try { __pr.then(function(v){ window.__faDbg.push({fn:fn, a:(body&&body.p_action)||'', v:JSON.stringify(v).slice(0,80)}); if(window.__faDbg.length>60) window.__faDbg.shift(); }); } catch(e){}
+    return __pr;
+  }
+  function __rpcRaw(token, fn, body) {
     return fetch(SUPA + "/rest/v1/rpc/" + fn, {
       method: "POST",
       headers: { apikey: anon(), Authorization: "Bearer " + token, "Content-Type": "application/json" },
@@ -9321,7 +9327,24 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       bot.last = key;
       return { fn: "my_secret", body: { p_room_id: rm.id } };
     }
-    if (rm.status === "vote" || rm.status === "voting") {
+    if (rm.status === "night") {
+      bot.last = key;
+      return rpc(bot.token, "arena_card", { p_room_id: rm.id }).then(function (res) {
+        var v = (res && res.v) || {};
+        var role = String(v.r || v.role || v.name || "");
+        return readPlayers(bot.token, rm.id).then(function (rows) {
+          var others = (rows || []).filter(function (p) { return !p.left_at && p.id !== bot.playerId; });
+          if (!others.length) return null;
+          var t = others[rnd(others.length)];
+          var act = /mafia/i.test(role) ? "kill" : /doctor/i.test(role) ? "save" : /detective/i.test(role) ? "check" : null;
+          if (!act) return null;
+          if (act === "save" && Math.random() < 0.5) t = { id: bot.playerId };
+          return rpc(bot.token, "arena_act", { p_room_id: rm.id, p_action: act, p_data: { p: t.id } });
+        });
+      });
+    }
+    var ph = (rm.state && rm.state.ph) || "";
+    if (rm.status === "vote" || rm.status === "voting" || ph === "vote") {
       bot.last = key;
       return readPlayers(bot.token, rm.id).then(function (rows) {
         var alive = (rows || []).filter(function (p) { return !p.left_at && p.id !== bot.playerId; });
@@ -9338,6 +9361,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     if (rm.game_key === "domino") return actDomino(bot, rm, card);
     if (rm.game_key === "thirty") return actThirty(bot, rm);
     if (rm.game_key === "imposter") return actImposter(bot, rm);
+    if (rm.game_key === "mafia") return actImposter(bot, rm);
     return null;
   }
 
@@ -9398,6 +9422,46 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   };
   window.__faDropBots = function () { var r = room(); if (r) delete BOTS[r.id]; };
   setInterval(function () { try { tick(); } catch (e) {} }, 2000);
+})();
+</script>
+<script>
+/* ===== المافيا: المضيف بيقدّم المراحل (كانت بتقف عند الليل) ===== */
+(function () {
+  if (window.__faMafiaHost) return; window.__faMafiaHost = 1;
+  function anon() { try { return window.ANON || (document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/) || [])[1]; } catch (e) { return null; } }
+  function tok() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (/auth-token/.test(k)) {
+          var v = JSON.parse(localStorage.getItem(k));
+          return v.access_token || (v.currentSession && v.currentSession.access_token) || null;
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+  function sub(t) {
+    try { var p = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return p.sub || null; } catch (e) { return null; }
+  }
+  var last = '';
+  function tick() {
+    var A = window.Arena; if (!A || !A.state) return;
+    var r = A.state.room; if (!r || r.game_key !== 'mafia') return;
+    var st = r.state || {}; if (!st.end) return;
+    var t = tok(); if (!t || !r.host_id || sub(t) !== r.host_id) return;
+    var due = new Date(st.end).getTime();
+    if (!due || Date.now() < due + 700) return;
+    var key = st.d + '|' + (st.ph || '') + '|' + st.end;
+    if (last === key) return;
+    last = key;
+    fetch('https://wpxoblesxjfbwlcwkmiy.supabase.co/rest/v1/rpc/arena_act', {
+      method: 'POST',
+      headers: { apikey: anon(), Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_room_id: r.id, p_action: 'advance', p_data: {} })
+    }).catch(function () { last = ''; });
+  }
+  setInterval(tick, 1500);
 })();
 </script>
 </body>
