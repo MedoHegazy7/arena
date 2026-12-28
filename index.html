@@ -4893,6 +4893,14 @@ function playerPhoto(nm, big) {
     var btn = await waitFor('#rvStart');
     if (!btn || btn.hidden) return;
     btn.click();
+    /* الضغط ممكن ييجي قبل ما البوتات توصل — بنحاول تاني لحد ما الغرفة تسيب اللوبي */
+    for (var tries = 0; tries < 6; tries++) {
+      await sleep(1200);
+      var R0 = (window.Arena.state || {}).room || {};
+      if (R0.status && R0.status !== 'lobby') break;
+      var b2 = document.querySelector('#rvStart');
+      if (b2 && !b2.hidden) b2.click();
+    }
     if (key === 'trivia') {
       await sleep(1200);
       var all = document.querySelector('[data-s=all]'); if (all) all.click();
@@ -9516,6 +9524,57 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     }).catch(function () { last = ''; });
   }
   setInterval(tick, 1500);
+})();
+</script>
+<script>
+/* ===== استئناف الغرفة: لو الغرفة القديمة ميتة، ارجع للرئيسية بدل ما تقف على "الاتصال اتقطع" ===== */
+(function () {
+  if (window.__faResumeFix) return; window.__faResumeFix = 1;
+  function key() { return 'arena.room.v1'; }
+  function saved() { try { return localStorage.getItem(key()); } catch (e) { return null; } }
+  function clearSaved() { try { localStorage.removeItem(key()); } catch (e) {} }
+  function once(ms) {
+    try {
+      var k = 'fa.resume.guard';
+      var last = Number(sessionStorage.getItem(k) || 0);
+      if (Date.now() - last < 60000) return false;
+      sessionStorage.setItem(k, String(Date.now()));
+    } catch (e) {}
+    return true;
+  }
+  function check() {
+    var A = window.Arena; if (!A || !A.state) return;
+    var S = A.state, R = S.room;
+    var players = (S.players || []).length;
+    if (R && players > 0) { return; }          /* غرفة حقيقية فيها لاعبين — سيبها */
+    if (!saved()) { return; }                   /* مفيش غرفة محفوظة — مفيش حاجة نعملها */
+    if (!once()) return;
+    clearSaved();
+    try { A.leaveRoom && A.leaveRoom(true); } catch (e) {}
+    setTimeout(function () { try { location.replace(location.pathname + '?r=' + Date.now()); } catch (e) { location.reload(); } }, 250);
+  }
+
+  /* مخرج للرئيسية دايمًا في اللوبي — حتى لو الغرفة حقيقية ومستنية ناس */
+  function homeBtn() {
+    var A = window.Arena; if (!A || !A.state) return;
+    var R = A.state.room;
+    var box = document.getElementById('faHomeOut');
+    if (!R || R.status !== 'lobby') { if (box) box.remove(); return; }
+    if (box) return;
+    box = document.createElement('button');
+    box.id = 'faHomeOut';
+    box.textContent = '🏠 الرئيسية';
+    box.style.cssText = 'position:fixed;bottom:16px;left:16px;z-index:2147483000;border:1px solid rgba(255,255,255,.25);background:rgba(11,18,32,.92);color:#cfe0f2;border-radius:14px;padding:10px 14px;font:800 14px system-ui,sans-serif;cursor:pointer';
+    box.onclick = function () {
+      try { localStorage.removeItem('arena.room.v1'); } catch (e) {}
+      try { A.leaveRoom && A.leaveRoom(true); } catch (e) {}
+      setTimeout(function () { try { location.replace(location.pathname + '?r=' + Date.now()); } catch (e) { location.reload(); } }, 200);
+    };
+    (document.body || document.documentElement).appendChild(box);
+  }
+  setInterval(function () { try { homeBtn(); } catch (e) {} }, 1500);
+  setTimeout(check, 6500);
+  setTimeout(check, 12000);
 })();
 </script>
 </body>
