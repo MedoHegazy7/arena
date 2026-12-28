@@ -7703,6 +7703,12 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     var l = players();
     if (l.length < 2) return null;
     var ids = l.map(function (p) { return p.id; }).sort();
+    if (ids.length > 2) {
+      /* أكتر من لاعبين: كل جولة بتاخد اتنين مختلفين */
+      var rnd = (S && S.round ? S.round : 1) - 1;
+      var i0 = rnd % ids.length;
+      return { a: ids[i0], b: ids[(i0 + 1) % ids.length] };
+    }
     return { a: ids[0], b: ids[1] };
   }
   function mySeat() {
@@ -7728,7 +7734,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     return s;
   }
   function sigOf(s) {
-    var c = cardOf(mySeat(), s.swaps ? s.swaps[mySeat()] : 0);
+    var c = cardOf(mySeat(), s.swaps ? s.swaps[mySeat()] : 0, s.round);
     return JSON.stringify([s.t, s.ph, s.q, s.by, s.y, s.chain, s.blue, s.red, s.swaps, s.over, s.notice, s.guess, (s.log || []).length, c ? c.nm : ""]);
   }
   function loadOnce() {
@@ -7854,9 +7860,10 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     if (ys.length >= 4 && xs.indexOf(ys) >= 0) return true;
     return false;
   }
-  function cardOf(seat, swaps) {
+  function cardOf(seat, swaps, round) {
     var r = room() || {};
-    var k = String(r.id || r.code || "x") + "|" + String(seat) + "|" + String(swaps || 0);
+    /* رقم الجولة جزء من المفتاح: نفس الروم ونفس اللاعب لازم ياخدوا كارت جديد كل جولة */
+    var k = String(r.id || r.code || "x") + "|" + String(Number(round) || 1) + "|" + String(seat) + "|" + String(swaps || 0);
     return PEOPLE[hashStr(k) % PEOPLE.length];
   }
 
@@ -7894,7 +7901,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       return '<div class="g2-line"><span>' + esc(x.q) + "</span>" + y + "</div>";
     }).join("") + "</div>";
   }
-  function myCardOf(s, seat) { return seat ? cardOf(seat, s && s.swaps ? s.swaps[seat] : 0) : null; }
+  function myCardOf(s, seat) { return seat ? cardOf(seat, s && s.swaps ? s.swaps[seat] : 0, s && s.round) : null; }
   function cardBox(c, mine) {
     if (!c || !c.nm) return '<div class="g2-card"><span class="g2-lab">' + (mine ? "كارتك" : "كارت خصمك") + '</span><div class="g2-nm">…</div></div>';
     return '<div class="g2-card"><span class="g2-lab">' + (mine ? "كارتك — هو بيحاول يعرفه" : "كارت خصمك — انت بتحاول تعرفه") + "</span>" +
@@ -8024,7 +8031,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
      and written straight into the shared state. No waiting on the other phone to answer. */
   function resolveGuess(s, seat, nm) {
     var os = other(seat);
-    var c = cardOf(os, s.swaps ? s.swaps[os] : 0);
+    var c = cardOf(os, s.swaps ? s.swaps[os] : 0, s.round);
     var ok = c && sameName(nm, c.nm);
     if (ok) {
       s.over = { win: seat, by: nameOf(seats()[seat]), nm: c.nm, ts: Date.now() };
@@ -8050,7 +8057,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     var r = room(); if (!r) return;
     var s = fresh();
     s.rid = r.id;
-    s.round = (S && S.round ? S.round : 1) + 1;
+    s.round = ((S && S.round) ? S.round : 1) + 1;
     s.notice = "";
     commit(s);
   }
@@ -8213,7 +8220,6 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     refresh();
   }, 1000);
 })();
-
 </script>
 <script>
 /* ===== كأس كل الألعاب + كوينز + شوب (كل حاجة في arena_set، من غير أي SQL جديد) ===== */
