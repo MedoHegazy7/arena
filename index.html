@@ -9350,29 +9350,53 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       if (String(t[0]) === ends[1] || String(t[1]) === ends[1]) o.push("r");
       return o;
     }
-    var pick = -1, side = null, both = -1;
-    for (var i = 0; i < tiles.length; i++) {
-      var ss = sides(tiles[i]);
-      if (ss.length === 2 && both < 0) both = i;
-      if (ss.length && pick < 0) { pick = i; side = ss[0]; }
+    var opts = [], i, ss;
+    for (i = 0; i < tiles.length; i++) {
+      ss = sides(tiles[i]);
+      if (ss.length) opts.push({ i: i, s: ss[0], both: ss.length === 2, v: Number(String(tiles[i][0])) + Number(String(tiles[i][1])) });
     }
-    if (both >= 0) return { fn: "arena_act", body: { p_room_id: rm.id, p_action: "play", p_data: { i: both, s: "l" } }, key: key };
-    if (pick >= 0) return { fn: "arena_act", body: { p_room_id: rm.id, p_action: "play", p_data: { i: pick, s: side } }, key: key };
-    return { fn: "arena_act", body: { p_room_id: rm.id, p_action: "draw", p_data: {} }, key: key };
+    var lv = level();
+    if (!opts.length) return { fn: "arena_act", body: { p_room_id: rm.id, p_action: "draw", p_data: {} }, key: key };
+    if (lv <= 1) {
+      /* سهل: بيلعب عشوائي وساعات ينسى إن معاه ورق */
+      if (Math.random() < 0.25) return { fn: "arena_act", body: { p_room_id: rm.id, p_action: "draw", p_data: {} }, key: key };
+      var r1 = opts[rnd(opts.length)];
+      return { fn: "arena_act", body: { p_room_id: rm.id, p_action: "play", p_data: { i: r1.i, s: r1.s } }, key: key };
+    }
+    if (lv === 2) {
+      var b2 = null, p2 = null;
+      for (i = 0; i < opts.length; i++) { if (opts[i].both && !b2) b2 = opts[i]; if (!p2) p2 = opts[i]; }
+      var c2 = b2 || p2;
+      return { fn: "arena_act", body: { p_room_id: rm.id, p_action: "play", p_data: { i: c2.i, s: c2.both ? "l" : c2.s } }, key: key };
+    }
+    /* صاروخ: بيرمي أتقل حجر ويفضّل اللي يقفل الطرفين */
+    opts.sort(function (a, b) { return (b.both - a.both) || (b.v - a.v); });
+    var c3 = opts[0];
+    return { fn: "arena_act", body: { p_room_id: rm.id, p_action: "play", p_data: { i: c3.i, s: c3.both ? "l" : c3.s } }, key: key };
   }
   function actThirty(bot, rm) {
     var st = rm.state || {};
     if (rm.status !== "play") return null;
     var key = "t:" + (rm.round || 0) + ":" + (st.qi || 0) + ":" + (st.step || "") + ":" + (st.seg || "");
     if (bot.last === key) return null;
+    var lv = level();
+    var buzzP = [0.3, 0.5, 0.85][Math.max(0, Math.min(2, lv - 1))];
+    var accP = [0.4, 0.65, 0.9][Math.max(0, Math.min(2, lv - 1))];
     if (st.step === "ask") {
-      if (Math.random() > 0.4) return null;
+      if (Math.random() > buzzP) return null;
       bot.last = key;
       return { fn: "arena_thirty_act", body: { r: rm.id, a: "buzz", d: {} } };
     }
     if (st.step === "answer" && st.turn === bot.playerId) {
       bot.last = key;
-      return { fn: "arena_thirty_act", body: { r: rm.id, a: "answer", d: { i: rnd(4) } } };
+      var correct = (st.c != null) ? Number(st.c) : (st.a != null ? Number(st.a) : null);
+      var i2;
+      if (correct != null && !isNaN(correct)) {
+        i2 = (Math.random() < accP) ? correct : (correct + 1 + rnd(3)) % 4;
+      } else {
+        i2 = rnd(4);
+      }
+      return { fn: "arena_thirty_act", body: { r: rm.id, a: "answer", d: { i: i2 } } };
     }
     return null;
   }
@@ -9394,7 +9418,12 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
         var v = (res && res.v) || {};
         var role = String(v.r || v.role || v.name || "");
         return readPlayers(bot.token, rm.id).then(function (rows) {
-          var others = (rows || []).filter(function (p) { return !p.left_at && p.id !== bot.playerId; });
+          var aliveIds = (rm.state && rm.state.alive) || [];
+          var others = (rows || []).filter(function (p) {
+            if (p.left_at || p.id === bot.playerId) return false;
+            if (aliveIds.length && aliveIds.indexOf(p.id) < 0) return false;   /* متقتلش ميت */
+            return true;
+          });
           if (!others.length) return null;
           var t = others[rnd(others.length)];
           var act = /mafia/i.test(role) ? "kill" : /doctor/i.test(role) ? "save" : /detective/i.test(role) ? "check" : null;
@@ -9408,7 +9437,12 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     if (rm.status === "vote" || rm.status === "voting" || ph === "vote") {
       bot.last = key;
       return readPlayers(bot.token, rm.id).then(function (rows) {
-        var alive = (rows || []).filter(function (p) { return !p.left_at && p.id !== bot.playerId; });
+        var al = (rm.state && rm.state.alive) || [];
+        var alive = (rows || []).filter(function (p) {
+          if (p.left_at || p.id === bot.playerId) return false;
+          if (al.length && al.indexOf(p.id) < 0) return false;   /* متصوتش على ميت */
+          return true;
+        });
         if (!alive.length) return null;
         var target = alive[rnd(alive.length)];
         return rpc(bot.token, "arena_act", { p_room_id: rm.id, p_action: "vote", p_data: { p: target.id } });
