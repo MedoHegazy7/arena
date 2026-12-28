@@ -9911,5 +9911,283 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   loadBank();
 })();
 </script>
+<script>
+/* ===== المسيرة — طور فردي بمراحل ونجوم ===== */
+(function () {
+  if (window.__faCamp) return; window.__faCamp = 1;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var GID = "00000000-0000-0000-0000-000000000000";
+  var STAGES = 8, QS = 5;
+  var BANK = null;
+
+  function anon() { try { return document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/)[1]; } catch (e) { return null; } }
+  function tok() { try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; } }
+  function uid() { try { var t = tok(); if (!t) return null; var p = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); while (p.length % 4) p += "="; return JSON.parse(atob(p)).sub || null; } catch (e) { return null; } }
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function rnd(n) { return Math.floor(Math.random() * n); }
+
+  /* ---------- البنك ---------- */
+  function loadBank() {
+    if (BANK) return Promise.resolve(BANK);
+    return fetch("https://medohegazy7.github.io/arena/data/trivia.json")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { BANK = j; return BANK; })
+      .catch(function () { return null; });
+  }
+  function pool() {
+    var out = [];
+    if (!BANK) return out;
+    var cats = BANK.cats || [];
+    for (var i = 0; i < cats.length; i++) {
+      var qs = cats[i].q || [];
+      for (var j = 0; j < qs.length; j++) {
+        var x = qs[j];
+        if (x && x.q && x.o && x.o.length === 4 && x.c != null) out.push({ q: x.q, o: x.o, c: x.c });
+      }
+    }
+    return out;
+  }
+
+  /* ---------- الحفظ ---------- */
+  var PROG = { s: {} };
+  function hdr() { return { apikey: anon(), Authorization: "Bearer " + tok(), "Content-Type": "application/json" }; }
+  function getRow(key) {
+    return fetch(SUPA + "/rest/v1/arena_set?room_id=eq." + GID + "&k=eq." + encodeURIComponent(key) + "&select=v", { headers: hdr() })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) { return rows && rows[0] ? rows[0].v : null; })
+      .catch(function () { return null; });
+  }
+  function putRow(key, val) {
+    if (!tok()) return Promise.resolve();
+    return fetch(SUPA + "/rest/v1/arena_set?on_conflict=room_id,k", {
+      method: "POST",
+      headers: { apikey: anon(), Authorization: "Bearer " + tok(), "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify([{ room_id: GID, k: key, v: val }])
+    }).catch(function () {});
+  }
+  function loadProg() {
+    var u = uid(); if (!u) return Promise.resolve(false);
+    return getRow("camp:" + u).then(function (v) {
+      try { var o = typeof v === "string" ? JSON.parse(v) : v; if (o && o.s) PROG = o; } catch (e) {}
+      return true;
+    });
+  }
+  function saveProg() {
+    var u = uid(); if (!u) return Promise.resolve();
+    return putRow("camp:" + u, JSON.stringify(PROG));
+  }
+  function starsOf(n) { return Number((PROG.s || {})[n]) || 0; }
+  function unlocked(n) { return n === 1 || starsOf(n - 1) > 0; }
+  function totalStars() { var t = 0; for (var i = 1; i <= STAGES; i++) t += starsOf(i); return t; }
+
+  /* ---------- خريطة المراحل ---------- */
+  function mapBox() {
+    var old = document.getElementById("faCamp");
+    if (old) { old.remove(); return; }
+    var box = document.createElement("div");
+    box.id = "faCamp";
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483400;overflow:auto;background:#080e18;color:#e8eef7;padding:18px 14px 40px";
+    document.body.appendChild(box);
+    paintMap();
+  }
+  function paintMap() {
+    var box = document.getElementById("faCamp");
+    if (!box) return;
+    var cards = "";
+    for (var i = 1; i <= STAGES; i++) {
+      var st = starsOf(i), un = unlocked(i);
+      cards += '<button data-cst="' + i + '" ' + (un ? "" : "disabled") + ' style="display:flex;align-items:center;gap:12px;width:100%;margin-bottom:9px;border:1px solid ' +
+        (un ? (st ? "rgba(124,240,197,.5)" : "rgba(255,255,255,.18)") : "rgba(255,255,255,.08)") +
+        ';background:' + (un ? "rgba(255,255,255,.05)" : "rgba(255,255,255,.02)") + ';border-radius:16px;padding:13px 14px;font:inherit;color:' +
+        (un ? "#e8eef7" : "#5b6b7d") + ';text-align:right;cursor:' + (un ? "pointer" : "default") + '">' +
+        '<span style="font-size:20px">' + (un ? (st ? "⭐" : "▶️") : "🔒") + '</span>' +
+        '<span style="flex:1"><b style="font-size:15.5px">المرحلة ' + i + '</b>' +
+        '<span style="display:block;font-size:12px;opacity:.7">' + (QS + ' أسئلة · ' + (15 - i) + ' ثانية للسؤال') + '</span></span>' +
+        '<span style="font-size:15px;letter-spacing:2px;color:#f0b429">' + (st ? "★★★".slice(0, st) + "☆☆☆".slice(0, 3 - st) : "") + '</span>' +
+        '</button>';
+    }
+    box.innerHTML = '<div style="max-width:560px;margin:0 auto">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
+      '<b style="font-size:21px">المسيرة</b>' +
+      '<button id="faCampX" style="border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:10px;padding:8px 12px;font:inherit">إغلاق</button></div>' +
+      '<p style="font-size:13px;opacity:.75;margin:0 0 14px">مراحل بتصعب واحدة ورا التانية. كل مرحلة ' + QS + ' أسئلة — اكسب على الخصم عشان تفتح اللي بعدها، وكل ما تجاوب أصح وأسرع تاخد نجوم أكتر.</p>' +
+      '<div style="font-size:13.5px;margin-bottom:12px">نجومك: <b style="color:#f0b429">' + totalStars() + ' / ' + (STAGES * 3) + '</b></div>' +
+      cards + '</div>';
+    var x = document.getElementById("faCampX");
+    if (x) x.onclick = function () { box.remove(); };
+    Array.prototype.forEach.call(box.querySelectorAll("[data-cst]"), function (b) {
+      b.onclick = function () { play(Number(b.getAttribute("data-cst"))); };
+    });
+  }
+
+  /* ---------- اللعب ---------- */
+  var G = null;
+  function play(n) {
+    if (!unlocked(n)) return;
+    loadBank().then(function () {
+      var all = pool();
+      if (!all.length) { alert("الأسئلة مش متحملة — جرّب تاني"); return; }
+      var deck = [];
+      var used = {};
+      for (var i = 0; i < QS; i++) {
+        var pick = null, guard = 0;
+        while (guard++ < 80) {
+          var cand = all[rnd(all.length)];
+          if (!used[cand.q]) { used[cand.q] = 1; pick = cand; break; }
+        }
+        if (pick) deck.push(prep(pick));
+      }
+      G = {
+        n: n, i: 0, deck: deck, ok: 0, score: 0, bot: 0, botAcc: 0.45 + (n - 1) * 0.06,
+        secs: 15 - n > 6 ? 15 - n : 6, answers: [], t0: 0, timer: 0
+      };
+      paintPlay();
+      nextQ();
+    });
+  }
+  function prep(x) {
+    var idx = [0, 1, 2, 3], j, t;
+    for (j = 3; j > 0; j--) { t = rnd(j + 1); var tmp = idx[j]; idx[j] = idx[t]; idx[t] = tmp; }
+    var o = [], c = 0;
+    for (j = 0; j < 4; j++) { o.push(x.o[idx[j]]); if (idx[j] === Number(x.c)) c = j; }
+    return { q: x.q, o: o, c: c };
+  }
+
+  function playBox() {
+    var b = document.getElementById("faCampPlay");
+    if (b) return b;
+    b = document.createElement("div");
+    b.id = "faCampPlay";
+    b.style.cssText = "position:fixed;inset:0;z-index:2147483500;overflow:auto;background:#080e18;color:#e8eef7;padding:16px 14px 30px";
+    document.body.appendChild(b);
+    return b;
+  }
+  function paintPlay() {
+    var b = playBox();
+    b.innerHTML = '<div style="max-width:560px;margin:0 auto">' +
+      '<div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px">' +
+      '<span>المرحلة ' + G.n + '</span><span>سؤال ' + Math.min(G.i + 1, QS) + ' / ' + QS + '</span></div>' +
+      '<div style="display:flex;gap:8px;margin-bottom:14px">' +
+      '<div style="flex:1;background:rgba(55,211,155,.15);border:1px solid rgba(55,211,155,.4);border-radius:12px;padding:8px 11px"><div style="font-size:11.5px;opacity:.8">أنت</div><div id="faCampMe" style="font-size:20px;font-weight:900">' + G.score + '</div></div>' +
+      '<div style="flex:1;background:rgba(255,120,120,.12);border:1px solid rgba(255,120,120,.35);border-radius:12px;padding:8px 11px"><div style="font-size:11.5px;opacity:.8">الخصم</div><div id="faCampBot" style="font-size:20px;font-weight:900">' + G.bot + '</div></div>' +
+      '</div>' +
+      '<div id="faCampBar" style="height:6px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-bottom:14px"><div id="faCampFill" style="height:100%;width:100%;background:#37d39b;transition:width .25s linear"></div></div>' +
+      '<div id="faCampQ" style="font-size:17.5px;font-weight:900;line-height:1.6;margin-bottom:14px;text-align:center"></div>' +
+      '<div id="faCampOpts"></div>' +
+      '<div id="faCampMsg" style="text-align:center;font-size:14px;min-height:20px;margin-top:8px;opacity:.85"></div>' +
+      '</div>';
+  }
+
+  function nextQ() {
+    if (!G) return;
+    if (G.i >= G.deck.length) { finish(); return; }
+    var q = G.deck[G.i];
+    var b = playBox();
+    document.getElementById("faCampQ").textContent = q.q;
+    var opts = document.getElementById("faCampOpts");
+    opts.innerHTML = q.o.map(function (t, i) {
+      return '<button data-copt="' + i + '" style="display:block;width:100%;margin-bottom:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#e8eef7;border-radius:14px;padding:14px;font:inherit;font-size:15.5px;font-weight:800;text-align:right;cursor:pointer">' + esc(t) + '</button>';
+    }).join("");
+    document.getElementById("faCampMsg").textContent = "";
+    Array.prototype.forEach.call(opts.querySelectorAll("[data-copt]"), function (el) {
+      el.onclick = function () { answer(Number(el.getAttribute("data-copt"))); };
+    });
+    G.t0 = Date.now();
+    var fill = document.getElementById("faCampFill");
+    var t0 = Date.now(), dur = G.secs * 1000;
+    clearInterval(G.timer);
+    G.timer = setInterval(function () {
+      var left = dur - (Date.now() - t0);
+      if (fill) fill.style.width = Math.max(0, (left / dur) * 100) + "%";
+      if (left <= 0) { clearInterval(G.timer); answer(-1); }
+    }, 100);
+    /* الخصم بيجاوب في وقته — بيتحسب وقت ما انت تجاوب: لو كان أسرع منك ياخد نقطة */
+    G.botAt = (0.25 + Math.random() * 0.62) * dur;
+  }
+
+  function answer(idx) {
+    if (!G) return;
+    clearInterval(G.timer);
+    var q = G.deck[G.i];
+    var ms = Date.now() - G.t0;
+    /* الخصم: جاوب قبلك؟ */
+    if ((G.botAt || 0) < ms && Math.random() < G.botAcc) {
+      G.bot += 10;
+      var bb = document.getElementById("faCampBot"); if (bb) bb.textContent = G.bot;
+    }
+    var good = idx === q.c;
+    if (good) {
+      G.ok++;
+      var speedBonus = Math.max(0, Math.round((1 - ms / (G.secs * 1000)) * 6));
+      G.score += 10 + speedBonus;
+      G.answers.push({ ok: 1, ms: ms });
+    } else G.answers.push({ ok: 0, ms: ms });
+    var me = document.getElementById("faCampMe"); if (me) me.textContent = G.score;
+    var msg = document.getElementById("faCampMsg");
+    if (msg) msg.textContent = good ? "صح ✓" : (idx < 0 ? "خلص الوقت — الإجابة: " + q.o[q.c] : "غلط — الإجابة: " + q.o[q.c]);
+    Array.prototype.forEach.call(document.querySelectorAll("#faCampOpts [data-copt]"), function (el) {
+      el.disabled = true;
+      var i = Number(el.getAttribute("data-copt"));
+      if (i === q.c) { el.style.borderColor = "#37d39b"; el.style.background = "rgba(55,211,155,.2)"; }
+      else if (i === idx) { el.style.borderColor = "#ff7878"; el.style.background = "rgba(255,120,120,.16)"; }
+    });
+    G.i++;
+    setTimeout(function () { if (G) nextQ(); }, 1100);
+  }
+
+  function finish() {
+    clearInterval(G.timer); clearTimeout(G.botT);
+    var won = G.score > G.bot;
+    var stars = 0;
+    if (won) {
+      if (G.ok >= QS) stars = 3;
+      else if (G.ok >= QS - 1) stars = 2;
+      else stars = 1;
+    }
+    var prev = starsOf(G.n);
+    if (stars > prev) { PROG.s = PROG.s || {}; PROG.s[G.n] = stars; saveProg(); }
+    var nextUnlocked = G.n < STAGES && starsOf(G.n + 1) !== undefined;
+    var b = playBox();
+    b.innerHTML = '<div style="max-width:520px;margin:40px auto 0;text-align:center">' +
+      '<div style="font-size:40px;margin-bottom:6px">' + (won ? "🎉" : "😤") + '</div>' +
+      '<h2 style="font-size:21px;margin:0 0 6px">' + (won ? "عدّيت المرحلة " + G.n : "المرحلة " + G.n + " لسه") + '</h2>' +
+      '<div style="font-size:15px;opacity:.85;margin-bottom:14px">' + G.ok + ' من ' + QS + ' صح · ' + G.score + ' نقطة مقابل ' + G.bot + ' للخصم</div>' +
+      '<div style="font-size:32px;letter-spacing:6px;color:#f0b429;margin-bottom:18px">' + (stars ? "★★★".slice(0, stars) + "☆☆☆".slice(0, 3 - stars) : "☆☆☆") + '</div>' +
+      (won && G.n < STAGES ? '<button id="faCampNext" style="display:block;width:100%;margin-bottom:10px;border:0;border-radius:14px;padding:15px;font:inherit;font-size:16px;font-weight:900;background:#37d39b;color:#04231a">المرحلة اللي بعدها</button>' : "") +
+      '<button id="faCampAgain" style="display:block;width:100%;margin-bottom:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#cfe0f2;border-radius:14px;padding:14px;font:inherit;font-weight:800">جرّب تاني</button>' +
+      '<button id="faCampBack" style="display:block;width:100%;border:1px solid rgba(255,255,255,.18);background:transparent;color:#9fb2c6;border-radius:14px;padding:13px;font:inherit">رجوع للمراحل</button>' +
+      '</div>';
+    var nx = document.getElementById("faCampNext");
+    if (nx) nx.onclick = function () { var n = G.n + 1; b.remove(); play(n); };
+    document.getElementById("faCampAgain").onclick = function () { var n = G.n; b.remove(); play(n); };
+    document.getElementById("faCampBack").onclick = function () { b.remove(); var m = document.getElementById("faCamp"); if (m) m.remove(); mapBox(); };
+  }
+
+  /* ---------- كارت المسيرة ---------- */
+  function card() {
+    if (document.getElementById("faCampCard")) return;
+    var host = document.querySelector("article.game");
+    if (!host || !host.parentNode) return;
+    var art = document.createElement("article");
+    art.className = "game";
+    art.id = "faCampCard";
+    art.innerHTML = '<div class="game-icon">🏆</div><div><small>طور فردي · مراحل ونجوم</small><h3>المسيرة</h3><p>مراحل بتصعب ورا بعض — اجمع النجوم</p></div>';
+    var btn = document.createElement("button");
+    btn.textContent = "العب";
+    btn.onclick = function () { loadProg().then(function () { mapBox(); }); };
+    art.appendChild(btn);
+    host.parentNode.insertBefore(art, host);
+  }
+
+  function boot() {
+    loadBank();
+    loadProg();
+    card();
+  }
+  setInterval(function () { try { card(); } catch (e) {} }, 1500);
+  if (window.Arena && window.Arena.ready) boot(); else window.addEventListener("arena:ready", boot);
+  setTimeout(boot, 2500);
+})();
+</script>
 </body>
 </html>
