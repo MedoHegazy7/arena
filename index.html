@@ -9197,6 +9197,14 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     try { whoamiBot(); } catch (e) {}
     try { clearStale(); } catch (e) {}
   }, 1500);
+  // solo: short discussion so the vote is reachable
+  setInterval(function () {
+    try {
+      var r = window.Arena && window.Arena.state && window.Arena.state.room;
+      if (!r || r.game_key !== 'imposter') { window.__impSecs = null; return; }
+      window.__impSecs = (window.__faBotRooms && window.__faBotRooms(r.id)) ? function () { return 25; } : null;
+    } catch (e) {}
+  }, 1200);
 })();
 </script>
 <script>
@@ -9343,6 +9351,10 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
         });
       });
     }
+    if (rm.status === "discussion") {
+      bot.last = key;
+      return rpc(bot.token, "arena_act", { p_room_id: rm.id, p_action: "ready", p_data: {} });
+    }
     var ph = (rm.state && rm.state.ph) || "";
     if (rm.status === "vote" || rm.status === "voting" || ph === "vote") {
       bot.last = key;
@@ -9402,6 +9414,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   }
 
   /* الواجهة اللي solo_sec بيستخدمها */
+  window.__faBotRooms = function (id) { return !!(BOTS[id] && BOTS[id].length); };
   window.__faAddBots = function (count) {
     var r = room();
     if (!r || !r.code) return Promise.resolve(0);
