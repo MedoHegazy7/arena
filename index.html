@@ -10544,6 +10544,52 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     }, 900);
   }, true);
 
+  /* ---------- تحدي التخمين: سجل الأسئلة تحت السؤال ---------- */
+  /* السجل اللي الموقع بيرسمه (.g2-log) بيقعد في آخر الكارت، فبيتبعد عن السؤال.
+     بنرفعه تحت منطقة السؤال، وبنخليه صندوق صغير بيتعمل له سكرول، وبنعلّم الأسئلة
+     اللي اتسألت في بنك الأسئلة عشان يبان اللي لسه متاح. */
+  function guessLog() {
+    var body = document.getElementById("gvBody");
+    if (!body) return;
+    var log = body.querySelector(".g2-log") || body.querySelector(".gc-log");
+    if (!log) return;
+    if (!document.getElementById("faG2LogCss")) {
+      var st = document.createElement("style");
+      st.id = "faG2LogCss";
+      st.textContent = [
+        ".g2-log,.gc-log{max-height:132px;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:10px 0 4px;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:4px 10px 6px;background:rgba(255,255,255,.03)}",
+        ".g2-log .g2-line,.gc-log .gc-q{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:12.5px;line-height:1.5}",
+        ".g2-log .g2-line:last-child,.gc-log .gc-q:last-child{border-bottom:0}",
+        ".g2-log .g2-line span,.gc-log .gc-q span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+        ".g2-log .g2-line b,.gc-log .gc-q b{flex:none}",
+        ".g2-log .g2-act span{opacity:.65;font-size:11.5px}",
+        "#faG2LogH{font-size:11.5px;opacity:.7;margin:2px 0 4px;font-weight:800}",
+        "#gvBody [data-fa-asked='1']{opacity:.42;text-decoration:line-through}"
+      ].join("");
+      document.head.appendChild(st);
+    }
+    var anchorEl = body.querySelector(".g2-askbox") || body.querySelector(".g2-ask") || body.querySelector(".g2-wait");
+    if (anchorEl && anchorEl.nextElementSibling !== log) {
+      anchorEl.parentNode.insertBefore(log, anchorEl.nextSibling);
+    }
+    if (!log.querySelector("#faG2LogH")) {
+      var h = document.createElement("div");
+      h.id = "faG2LogH";
+      h.textContent = "الأسئلة اللي اتسألت";
+      log.insertBefore(h, log.firstChild);
+    }
+    log.scrollTop = log.scrollHeight;
+    var asked = {};
+    Array.prototype.forEach.call(log.querySelectorAll(".g2-line span, .gc-q span"), function (x) {
+      asked[(x.textContent || "").trim()] = 1;
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("[data-g2ask]"), function (b) {
+      var t = (b.textContent || "").trim();
+      if (asked[t]) b.setAttribute("data-fa-asked", "1"); else b.removeAttribute("data-fa-asked");
+    });
+  }
+  setInterval(function () { try { guessLog(); } catch (e) {} }, 500);
+
   /* ---------- توستات كاذبة: «المرحلة اتغيرت» و«حصلت مشكلة في الاتصال» ---------- */
   /* الاتنين بيطلعوا من معالج الأخطاء العام في الموقع: الأول معناه «الشاشة بتتحدّث»
      والتاني رسالة افتراضية لكود خطأ مش معروف. الاتنين بيخبّوا المشكلة الحقيقية
