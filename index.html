@@ -10189,5 +10189,24 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   setTimeout(boot, 2500);
 })();
 </script>
+<script>
+/* ===== أزرار «قوائم الشلة» اللي مفيهاش أكشن: تتشال بدل ما تضحك على اللاعب ===== */
+(function () {
+  if (window.__faPolish) return; window.__faPolish = 1;
+  var HIDE = { sideTopMore: 1, sideCupMore: 1, sidePlayersMore: 1, sideGearMore: 1 };
+  function clean() {
+    for (var id in HIDE) {
+      var b = document.getElementById(id);
+      if (b && b.style.display !== "none") {
+        b.style.display = "none";
+        b.setAttribute("data-fa-hidden", "1");
+      }
+    }
+  }
+  setInterval(clean, 700);
+  document.addEventListener("click", function () { setTimeout(clean, 60); }, true);
+  clean();
+})();
+</script>
 </body>
 </html>
