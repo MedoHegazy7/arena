@@ -4764,6 +4764,13 @@ function playerPhoto(nm, big) {
 (function () {
   if (window.__faGTime) return; window.__faGTime = 1;
   var KEY = "fa.guess.mins";
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  function hdr() {
+    var tok = {};
+    try { tok = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")) || {}; } catch (e) {}
+    var anon = (document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/) || [])[1];
+    return { apikey: anon, Authorization: "Bearer " + tok.access_token, "Content-Type": "application/json" };
+  }
   function getMins() { var v = Number(localStorage.getItem(KEY) || 0); return (v === 5 || v === 10 || v === 15) ? v : 5; }
   window.__faGuessMins = getMins();
   function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
@@ -4771,21 +4778,46 @@ function playerPhoto(nm, big) {
     var A = (window.Arena && window.Arena.state) || {};
     var r = A.room || {}; return !!(r.host_id && A.me && r.host_id === A.me.userId);
   }
-  var SHOW_TIME_PICKER = true; /* التايمر لسه على 300 ثانية في السيرفر — الاختيار بيترجع أول ما يتظبط */
+  /* وقت الجولة بيتحفظ في الغرفة نفسها (arena_set → clock بالثواني) عشان كل اللاعبين يشوفوه */
+  function secs(r) {
+    window.__faClockSecs = window.__faClockSecs || {};
+    if (!window.__faClockSecs[r.id]) {
+      window.__faClockSecs[r.id] = 300;
+      fetch(SUPA + "/rest/v1/rpc/arena_set_get", { method: "POST", headers: hdr(), body: JSON.stringify({ r: r.id }) })
+        .then(function (x) { return x.json(); })
+        .then(function (v) { var n = Number(v && v.clock); if (n > 0) window.__faClockSecs[r.id] = n; })
+        .catch(function () {});
+    }
+    return Number(window.__faClockSecs[r.id]) || 300;
+  }
+  function save(r, m) {
+    try { localStorage.setItem(KEY, String(m)); } catch (e) {}
+    window.__faGuessMins = m;
+    window.__faClockSecs = window.__faClockSecs || {};
+    window.__faClockSecs[r.id] = m * 60;
+    fetch(SUPA + "/rest/v1/rpc/arena_set_put", {
+      method: "POST", headers: hdr(),
+      body: JSON.stringify({ r: r.id, d: { clock: String(m * 60) } })
+    }).catch(function () {});
+  }
+  var SHOW_TIME_PICKER = true;
   function build() {
     var r = room();
     if (!SHOW_TIME_PICKER) { var og = document.getElementById("faGTime"); if (og) og.remove(); return; }
     var old = document.getElementById("faGTime");
     if (!r || r.game_key !== "whoami" || r.status !== "lobby" || !isHost()) { if (old) old.remove(); return; }
-    if (old) return;
+    var cur = secs(r);
+    if (old && old.getAttribute("data-cur") === String(cur)) return;
+    if (old) old.remove();
     var start = document.getElementById("rvStart");
     if (!start || !start.parentNode) return;
     var box = document.createElement("div");
     box.id = "faGTime";
+    box.setAttribute("data-cur", String(cur));
     box.style.cssText = "display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0 6px;flex-wrap:wrap";
     box.innerHTML = '<span style="font-size:13px;opacity:.8;font-weight:800">وقت كل لاعب</span>' +
       [5, 10, 15].map(function (m) {
-        var on = getMins() === m;
+        var on = cur === m * 60;
         return '<button type="button" data-gm="' + m + '" style="border:1px solid ' + (on ? "#f0b429" : "rgba(255,255,255,.25)") + ';background:' + (on ? "rgba(240,180,41,.25)" : "rgba(255,255,255,.06)") + ';color:inherit;border-radius:12px;padding:9px 14px;font:inherit;font-size:15px;font-weight:800">' + m + ' دقايق</button>';
       }).join("");
     start.parentNode.insertBefore(box, start);
@@ -4793,8 +4825,8 @@ function playerPhoto(nm, big) {
       b.onclick = function (ev) {
         ev.preventDefault(); ev.stopPropagation();
         var m = Number(b.getAttribute("data-gm")) || 5;
-        try { localStorage.setItem(KEY, String(m)); } catch (e) {}
-        window.__faGuessMins = m;
+        save(r, m);
+        box.setAttribute("data-cur", String(m * 60));
         Array.prototype.forEach.call(box.querySelectorAll("[data-gm]"), function (x) {
           var on = Number(x.getAttribute("data-gm")) === m;
           x.style.borderColor = on ? "#f0b429" : "rgba(255,255,255,.25)";
@@ -10638,6 +10670,9 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   /* ---------- ساعة جولة التخمين ---------- */
   /* مدة الجولة بتتقرا من إعدادات الغرفة (clock: 300/600/900/1200). الساعة بتنقص
      وقت دور صاحبها بس، وبتتحفظ في المتصفح لكل غرفة ولاعب عشان ماتضيعش مع الريفريش. */
+  /* ساعة التخمين: بتقرا وقت الجولة من إعداد الغرفة نفسه (arena_set → clock بالثواني)،
+     وبتنقص بس في دور صاحبها. الوحدة بالمللي ثانية، ونص الساعة نفسه مش بيتحسب ضمن
+     عنوان الشاشة (كان بيصفّر العدّاد كل ثانية). */
   function guessClock() {
     var A = window.Arena && window.Arena.state;
     var r = A && A.room;
@@ -10645,21 +10680,44 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     var head = document.querySelector("#gvBody .g2-head");
     if (!head) return;
     var me = (A.me || {}).playerId || (A.me || {}).id;
-    var ids = (A.players || []).map(function (p) { return p.id; }).filter(Boolean).sort();
-    var seat = me === ids[0] ? "a" : (me === ids[1] ? "b" : null);
-    if (!seat) return;
-    var set = (window.__faSet && window.__faSet[r.id]) || {};
-    var total = Number(set.clock) || 300;
+    if (!me) return;
+    window.__faClockSecs = window.__faClockSecs || {};
+    if (!window.__faClockSecs[r.id]) {
+      window.__faClockSecs[r.id] = 300;
+      window.__faClockAsk = window.__faClockAsk || {};
+      if (!window.__faClockAsk[r.id]) {
+        window.__faClockAsk[r.id] = 1;
+        try {
+          var t0 = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")) || {};
+          var an = (document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/) || [])[1];
+          fetch("https://wpxoblesxjfbwlcwkmiy.supabase.co/rest/v1/rpc/arena_set_get", {
+            method: "POST",
+            headers: { apikey: an, Authorization: "Bearer " + t0.access_token, "Content-Type": "application/json" },
+            body: JSON.stringify({ r: r.id })
+          }).then(function (x) { return x.json(); }).then(function (v) {
+            var n = Number(v && v.clock);
+            if (n > 0) { window.__faClockSecs[r.id] = n; window.__faClockAsk[r.id] = 0; }
+          }).catch(function () {});
+        } catch (e) {}
+      }
+    }
+    var total = Math.max(30, Number(window.__faClockSecs[r.id]) || 300) * 1000;
     var key = "fa.gclock." + r.id + "." + me;
     var now = Date.now();
-    var box = JSON.parse(localStorage.getItem(key) || "null") || { left: total, at: now, q: "" };
-    if (!isFinite(Number(box.left)) || Number(box.left) <= 0) { box.left = total; box.at = now; }
+    var box = null;
+    try { box = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { box = null; }
+    if (!box || !isFinite(Number(box.left)) || Number(box.left) <= 0 || Number(box.total) !== total) {
+      box = { left: total, at: now, q: "", total: total };
+    }
     box.left = Number(box.left);
-    /* دوري ولا لأ: من عنوان الشاشة نفسه ("دورك تسأل") بدل حالة مش متاحة هنا */
-    var headTxt = (head.textContent || "");
-    var mine = headTxt.indexOf("دورك") >= 0;
-    var tag = headTxt.replace(/\s+/g, " ").trim();
-    if (box.q !== tag) { box.q = tag; box.at = now; }
+    /* دوري ولا لأ: من عنوان الشاشة، من غير نص الساعة اللي بنحطه إحنا */
+    var txt = "";
+    Array.prototype.forEach.call(head.childNodes, function (n) {
+      if (n.id !== "faGClock") txt += (n.textContent || "");
+    });
+    txt = txt.replace(/\s+/g, " ").trim();
+    var mine = txt.indexOf("دورك") >= 0;
+    if (box.q !== txt) { box.q = txt; box.at = now; }
     if (mine) { box.left = Math.max(0, box.left - Math.max(0, now - box.at)); box.at = now; }
     try { localStorage.setItem(key, JSON.stringify(box)); } catch (e) {}
     var el = document.getElementById("faGClock");
@@ -10669,9 +10727,9 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       el.style.cssText = "margin-inline-start:8px;font:900 12.5px system-ui,sans-serif;padding:3px 8px;border-radius:999px;border:1px solid rgba(124,240,197,.4);color:#7cf0c5;background:rgba(124,240,197,.08);font-variant-numeric:tabular-nums";
       head.appendChild(el);
     }
-    var s = Math.max(0, Math.round(box.left / 1000));
+    var s = Math.ceil(Math.max(0, box.left) / 1000);
     var mm = Math.floor(s / 60), ss = s % 60;
-    el.textContent = "⏱ " + mm + ":" + (ss < 10 ? "0" : "") + ss;
+    el.textContent = "\u23F1 " + mm + ":" + (ss < 10 ? "0" : "") + ss;
     el.style.color = s <= 30 ? "#ff7878" : "#7cf0c5";
     el.style.borderColor = s <= 30 ? "rgba(255,120,120,.5)" : "rgba(124,240,197,.4)";
   }
