@@ -4855,7 +4855,7 @@ function playerPhoto(nm, big) {
     var cur = (pre()[key] || {}).bot || '1';
     var box = document.createElement('div');
     box.id = 'faSoloPick';
-    box.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(4,8,16,.86);display:flex;align-items:center;justify-content:center;padding:18px';
+    box.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#080e18;display:flex;align-items:center;justify-content:center;padding:18px';
     box.innerHTML = '<div style="width:100%;max-width:420px;background:#0b1220;border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:18px;color:#e8eef7;text-align:center">' +
       '<b style="font-size:18px;display:block;margin-bottom:4px">' + name + '</b>' +
       '<p style="font-size:13px;opacity:.75;margin:0 0 14px">العب لوحدك ضد الكمبيوتر — اختار المستوى</p>' +
@@ -4879,7 +4879,7 @@ function playerPhoto(nm, big) {
     await sleep(600);
     if (!(await A.createRoom({ name: me, game: name }))) return;
     await sleep(1700);
-    var SRV = { friends: 1, thirty: 1, domino: 1, imposter: 1, mafia: 1 };
+    var SRV = { friends: 1, thirty: 1, domino: 1, imposter: 1, mafia: 1, quick: 1 };
     var MIN = { friends: 2, thirty: 2, domino: 2, imposter: 3, mafia: 5, quick: 2, trivia: 2, whoami: 2 };
     var filled = 0;
     if (SRV[key] && window.__faAddBots) {
@@ -9450,8 +9450,35 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     }
     return null;
   }
+
+  function actQuick(bot, rm) {
+    var st = rm.state || {};
+    if (rm.status !== "ask") return null;
+    var lv = level();
+    var buzzMs = [2600, 1700, 900][Math.max(0, Math.min(2, lv - 1))];
+    var key = "q:" + (rm.round || 0);
+    if (!(st.b && st.b.p) && st.step !== "answer") {
+      /* نافذة الدق: مفيش حد دق لسه */                 /* حد دق قبلي */
+      if (bot.qkey !== key) { bot.qkey = key; bot.quickAt = Date.now() + buzzMs + rnd(700); return null; }
+      if (Date.now() < bot.quickAt) return null;
+      if (bot.last === key) return null;
+      bot.last = key;
+      return { fn: "arena_act", body: { p_room_id: rm.id, p_action: "buzz", p_data: {} } };
+    }
+    if (st.b && st.b.p === bot.playerId) {
+      var k2 = "qa:" + (rm.round || 0);
+      if (bot.last === k2) return null;
+      bot.last = k2;
+      var accP = [0.4, 0.65, 0.9][Math.max(0, Math.min(2, lv - 1))];
+      var ans = st.a || (st.res && st.res.ans) || (st.q && (st.q.a || st.q.ans)) || null;
+      var text = (ans && Math.random() < accP) ? String(ans) : "مش متأكد";
+      return { fn: "arena_act", body: { p_room_id: rm.id, p_action: "submit", p_data: { t: text } } };
+    }
+    return null;
+  }
   function move(bot, rm, card) {
     if (!rm) return null;
+    if (rm.game_key === "quick") return actQuick(bot, rm);
     if (rm.game_key === "friends") return actFriends(bot, rm);
     if (rm.game_key === "domino") return actDomino(bot, rm, card);
     if (rm.game_key === "thirty") return actThirty(bot, rm);
@@ -10467,6 +10494,35 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
 
   setInterval(function () { try { bar(); ensureChan(); } catch (e) {} }, 1500);
   window.addEventListener("pagehide", function () { try { send("bye", {}); } catch (e) {} });
+})();
+</script>
+<script>
+/* ===== بانر «الاتصال اتقطع» كان بيطلع أول ما الغرفة تبدأ قبل أول sync ===== */
+(function () {
+  if (window.__faNet) return; window.__faNet = 1;
+  var lastRid = null;
+  function hideBar() {
+    var b = document.getElementById("faNetBar");
+    if (b && b.style.display !== "none") b.style.display = "none";
+    var rv = document.getElementById("rvBanner");
+    if (rv && !rv.hidden) rv.hidden = true;
+  }
+  function tick() {
+    var A = window.Arena && window.Arena.state;
+    var r = A && A.room;
+    if (!r || !r.id) { lastRid = null; return; }
+    if (r.id !== lastRid) {
+      /* غرفة جديدة: اديها مهلة ١٢ ثانية قبل ما نعتبر الاتصال اتقطع */
+      lastRid = r.id;
+      window.__faLast = Date.now();
+      hideBar();
+      return;
+    }
+    /* لو آخر sync ناجح قريب، البانر مش مكانه */
+    if (window.__faLast && Date.now() - window.__faLast < 12000) hideBar();
+  }
+  setInterval(tick, 700);
+  setTimeout(tick, 300);
 })();
 </script>
 </body>
