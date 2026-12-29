@@ -9934,26 +9934,25 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   }
 
   /* ---------- التكرار ---------- */
+  var ABAON = false;
   function caption() {
-    /* صندوق «مدة الجولة» بتاع تحدي التخمين بيظهر جوه غرفة العباقرة كمان — نصلّح الكابشن */
+    /* صندوق «مدة الجولة» بتاع تحدي التخمين بيظهر جوه غرفة العباقرة كمان (نفس مفتاح اللعبة)،
+       ومدة الجولة مالهاش لازمة في العباقرة — فبنخفيه بدل ما نسيبه بكابشن اللعبة التانية. */
     var box = document.getElementById("faGtBox");
     if (!box) return;
-    var n = box.querySelector(".fa-gt-n");
-    if (!n) return;
-    if (n.getAttribute("data-fa-aba") === "1") return;
-    var t = n.textContent || "";
-    if (t.indexOf("العباقرة") >= 0) { n.setAttribute("data-fa-aba", "1"); return; }
-    if (t.indexOf("تحدي التخمين") >= 0) {
-      n.textContent = "وقت كل لاعب في العباقرة — اختار قبل ما تبدأ.";
-      n.setAttribute("data-fa-aba", "1");
+    if (ABAON) {
+      if (box.style.display !== "none") { box.style.display = "none"; box.setAttribute("data-fa-aba", "hidden"); }
+      return;
     }
+    if (box.getAttribute("data-fa-aba") === "hidden") { box.style.display = ""; box.removeAttribute("data-fa-aba"); }
   }
 
   function loop() {
     var r = room();
     if (!r) { var old = document.getElementById("faAbaBox"); if (old) old.remove(); return; }
     readState().then(function (st) {
-      if (!st || !st.aba || !st.aba.on) { var b0 = document.getElementById("faAbaBox"); if (b0) b0.remove(); return; }
+      ABAON = !!(st && st.aba && st.aba.on);
+      if (!ABAON) { var b0 = document.getElementById("faAbaBox"); if (b0) b0.remove(); return; }
       paint(st);
       try { hostTick(); } catch (e) {}
     });
@@ -10928,7 +10927,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     if (!document.getElementById("faPttCss")) {
       var st = document.createElement("style");
       st.id = "faPttCss";
-      st.textContent = "body.faPttFloat #gvBody,body.faPttFloat #gvFoot{padding-bottom:80px!important}body.faPttFloat #rvLobby{padding-bottom:76px!important}";
+      st.textContent = "body.faPttOn #gvBody,body.faPttOn #gvFoot{padding-bottom:84px!important}body.faPttOn #rvLobby{padding-bottom:76px!important}";
       document.head.appendChild(st);
     }
     dock(el);
