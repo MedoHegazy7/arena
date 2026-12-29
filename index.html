@@ -4871,43 +4871,110 @@ function playerPhoto(nm, big) {
       b.onclick = function () { var v = b.getAttribute('data-lv'); box.remove(); setLv(key, v); start(name, key, v); };
     });
   }
+  var IKEY = 'fa.soloIntent';
+  function saveIntent(o) { try { sessionStorage.setItem(IKEY, JSON.stringify(o)); } catch (e) {} }
+  function readIntent() { try { return JSON.parse(sessionStorage.getItem(IKEY) || 'null'); } catch (e) { return null; } }
+  function clearIntent() { try { sessionStorage.removeItem(IKEY); } catch (e) {} }
+
+  function soloMsg(msg) {
+    var el = document.getElementById('faSoloMsg');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'faSoloMsg';
+      el.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:2147483647;max-width:86vw;background:#10203a;color:#e8eef7;border:1px solid rgba(255,120,120,.55);border-radius:14px;padding:12px 16px;font:800 14px system-ui,sans-serif;text-align:center';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    clearTimeout(el.__t); el.__t = setTimeout(function () { el.remove(); }, 6000);
+  }
+  function hasRoom() { return !!(((window.Arena || {}).state || {}).room || {}).id; }
+  async function waitUntil(fn, ms) { var t0 = Date.now(); while (Date.now() - t0 < ms) { if (fn()) return true; await sleep(200); } return fn(); }
+
   async function start(name, key, lv) {
     var A = window.Arena; if (!A) return;
     var me = (A.savedName && A.savedName()) || '';
     if (!me) return;
+    window.__faFlow = 1;
+    /* الموقع نفسه بيعمل تنقّل لـ ?r=... أول ما الغرفة تتعمل، والصفحة القديمة بتموت.
+       فبنحفظ النية قبل الإنشاء، وأول ما الصفحة الجديدة تقوم بتكمّل هي. */
+    saveIntent({ n: name, k: key, lv: lv, t: Date.now() });
     try { await A.leaveRoom(true); } catch (e) {}
-    await sleep(600);
-    if (!(await A.createRoom({ name: me, game: name }))) return;
-    await sleep(1700);
-    var SRV = { friends: 1, thirty: 1, domino: 1, imposter: 1, mafia: 1, quick: 1 };
-    var MIN = { friends: 2, thirty: 2, domino: 2, imposter: 3, mafia: 5, quick: 2, trivia: 2, whoami: 2 };
-    var filled = 0;
-    if (SRV[key] && window.__faAddBots) {
-      filled = await window.__faAddBots(Math.max(1, (MIN[key] || 2) - 1));
-      await sleep(2200);
-    } else {
-      filled = await A.fillWithBots();
+    await waitUntil(function () { return !hasRoom(); }, 5000);
+    var made = false;
+    for (var a = 0; a < 3 && !made; a++) {
+      try { await A.createRoom({ name: me, game: name }); } catch (e) {}
+      made = await waitUntil(hasRoom, 5000);
+      if (!made) { await sleep(800); try { await A.leaveRoom(true); } catch (e) {} await sleep(500); }
     }
-    if (!filled) { try { await A.leaveRoom(true); } catch (e) {} return; }
-    await sleep(1400);
-    var btn = await waitFor('#rvStart');
-    if (!btn || btn.hidden) return;
-    btn.click();
-    /* الضغط ممكن ييجي قبل ما البوتات توصل — بنحاول تاني لحد ما الغرفة تسيب اللوبي */
-    for (var tries = 0; tries < 6; tries++) {
+    if (!made) { window.__faFlow = 0; clearIntent(); soloMsg('مش قادر أفتح غرفة دلوقتي — جرّب تاني'); return; }
+    await finish(key);
+  }
+
+  async function finish(key) {
+    var A = window.Arena; if (!A || window.__faSoloFinishing) return;
+    window.__faSoloFinishing = 1;
+    window.__faFlow = 1;
+    try {
       await sleep(1200);
-      var R0 = (window.Arena.state || {}).room || {};
-      if (R0.status && R0.status !== 'lobby') break;
-      var b2 = document.querySelector('#rvStart');
-      if (b2 && !b2.hidden) b2.click();
-    }
-    if (key === 'trivia') {
-      await sleep(1200);
-      var all = document.querySelector('[data-s=all]'); if (all) all.click();
-      await sleep(400);
-      var go = await waitFor('#faTvGo', 20); if (go) go.click();
+      var SRV = { friends: 1, thirty: 1, domino: 1, imposter: 1, mafia: 1, quick: 1 };
+      var MIN = { friends: 2, thirty: 2, domino: 2, imposter: 3, mafia: 5, quick: 2, trivia: 2, whoami: 2 };
+      var filled = 0;
+      if (SRV[key] && window.__faAddBots) {
+        filled = await window.__faAddBots(Math.max(1, (MIN[key] || 2) - 1));
+        await sleep(2000);
+        if (!filled) { filled = await window.__faAddBots(1); await sleep(1800); }
+      }
+      if (!filled) {
+        try { filled = await A.fillWithBots(); } catch (e) { filled = 0; }
+        await sleep(1200);
+      }
+      if (!filled) { soloMsg('مش قادر أضيف الخصم — جرّب تاني'); try { await A.leaveRoom(true); } catch (e) {} return; }
+      var btn = await waitFor('#rvStart', 40);
+      if (btn && !btn.hidden) btn.click();
+      for (var tries = 0; tries < 8; tries++) {
+        await sleep(1000);
+        var R0 = (window.Arena.state || {}).room || {};
+        if (R0.status && R0.status !== 'lobby') break;
+        var b2 = document.querySelector('#rvStart');
+        if (b2 && !b2.hidden && !b2.disabled) b2.click();
+      }
+      var R1 = (window.Arena.state || {}).room || {};
+      if (R1.status === 'lobby') {
+        soloMsg('الغرفة مش عايزة تبدأ — جرّب تاني');
+        try { await A.leaveRoom(true); } catch (e) {}
+        return;
+      }
+      if (key === 'trivia') {
+        await sleep(1200);
+        var all = document.querySelector('[data-s=all]'); if (all) all.click();
+        await sleep(400);
+        var go = await waitFor('#faTvGo', 20); if (go) go.click();
+      }
+    } finally {
+      window.__faSoloFinishing = 0;
+      window.__faFlow = 0;
+      clearIntent();
     }
   }
+
+  /* بعد التنقّل لـ ?r=... الصفحة تقوم من جديد: نكمّل بدء اللعبة اللي اللاعب طلبها */
+  function resumeIntent() {
+    var it = readIntent();
+    if (!it || !it.k) return;
+    if (Date.now() - (it.t || 0) > 120000) { clearIntent(); return; }
+    var t0 = Date.now();
+    (function loop() {
+      var A = window.Arena;
+      var r = (A && A.state && A.state.room) || {};
+      if (r.id && r.status === 'lobby') { finish(it.k); return; }
+      if (r.id && r.status && r.status !== 'lobby') { clearIntent(); return; }
+      if (Date.now() - t0 > 15000) { clearIntent(); return; }
+      setTimeout(loop, 400);
+    })();
+  }
+  setTimeout(resumeIntent, 1800);
+  window.addEventListener('load', function () { setTimeout(resumeIntent, 600); });
+
   document.addEventListener('click', function (ev) {
     var el = ev.target && ev.target.closest ? ev.target.closest('[data-solo]') : null;
     if (!el) return;
@@ -9867,6 +9934,21 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   }
 
   /* ---------- التكرار ---------- */
+  function caption() {
+    /* صندوق «مدة الجولة» بتاع تحدي التخمين بيظهر جوه غرفة العباقرة كمان — نصلّح الكابشن */
+    var box = document.getElementById("faGtBox");
+    if (!box) return;
+    var n = box.querySelector(".fa-gt-n");
+    if (!n) return;
+    if (n.getAttribute("data-fa-aba") === "1") return;
+    var t = n.textContent || "";
+    if (t.indexOf("العباقرة") >= 0) { n.setAttribute("data-fa-aba", "1"); return; }
+    if (t.indexOf("تحدي التخمين") >= 0) {
+      n.textContent = "وقت كل لاعب في العباقرة — اختار قبل ما تبدأ.";
+      n.setAttribute("data-fa-aba", "1");
+    }
+  }
+
   function loop() {
     var r = room();
     if (!r) { var old = document.getElementById("faAbaBox"); if (old) old.remove(); return; }
@@ -9922,16 +10004,33 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
           })();
         });
       }
+      window.__faFlow = 1;
       A.leaveRoom(true).catch(function () {}).then(function () {
-        return new Promise(function (res) { setTimeout(res, 700); });
+        /* استنى لحد ما الغرفة القديمة تتمسح فعلاً */
+        return new Promise(function (res) {
+          var t0 = Date.now();
+          (function loop() {
+            if (!room() || Date.now() - t0 > 4000) return res();
+            setTimeout(loop, 200);
+          })();
+        });
       }).then(function () {
-        /* بنستخدم غرفة whoami لأن السيرفر بيرفض أي مفتاح لعبة جديد */
-        return A.createRoom({ name: name, game: "تحدي التخمين" });
+        /* بنستخدم غرفة whoami لأن السيرفر بيرفض أي مفتاح لعبة جديد.
+           إعادة محاولة: مرة واحدة كان بيفشل ويطلع رسالة «مشكلة في الاتصال». */
+        var tries = 0;
+        function attempt() {
+          return A.createRoom({ name: name, game: "تحدي التخمين" }).then(function (ok) {
+            if (ok) return true;
+            if (++tries >= 3) return false;
+            return new Promise(function (res) { setTimeout(res, 900); }).then(attempt);
+          });
+        }
+        return attempt();
       }).then(function (ok) {
-        if (!ok) { warn("مش قادر أفتح غرفة العباقرة — جرّب تاني"); return null; }
+        if (!ok) { window.__faFlow = 0; warn("مش قادر أفتح غرفة العباقرة — جرّب تاني"); return null; }
         return waitRoom(9000);
       }).then(function (r) {
-        if (r === null) { warn("الغرفة اتأخرت في الفتح — جرّب تاني"); return null; }
+        if (r === null) { window.__faFlow = 0; warn("الغرفة اتأخرت في الفتح — جرّب تاني"); return null; }
         if (r === undefined) return null;
         return putAba(startState()).then(function () {
           if (!soloMode || !window.__faAddBots) return null;
@@ -9960,6 +10059,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
 
   setInterval(function () { try { wire(); } catch (e) {} }, 1500);
   setInterval(function () { try { loop(); } catch (e) {} }, 1600);
+  setInterval(function () { try { caption(); } catch (e) {} }, 900);
   setInterval(function () { try { startHook(); } catch (e) {} }, 3000);
   setInterval(function () { try { var b = document.getElementById("faAbaBox"); if (b) { var h = document.getElementById("faAbaTitle"); } } catch (e) {} }, 5000);
   loadBank();
@@ -10352,6 +10452,118 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   }
   spacing();
 
+  /* ---------- أسرع إجابة: أربع إجابات تتدوس بدل خانة الكتابة ---------- */
+  /* الإجابات دي متأخدة من رد السيرفر نفسه (res.ans) بعد كل جولة، مش تخمين مني،
+     فالنص اللي بيتسلّم هو نفسه اللي السيرفر بيعتبره صح. */
+  var QUICK_A = {
+    "عاصمة مصر؟": "القاهرة",
+    "لون السماء في يوم صافي؟": "أزرق",
+    "كام ساعة في اليوم؟": "24",
+    "عكس كلمة (طالع)؟": "نازل",
+    "أول شهر في السنة الميلادية؟": "يناير",
+    "عملة مصر؟": "جنيه",
+    "عاصمة السعودية؟": "الرياض",
+    "اللي بيسوق الطيارة اسمه إيه؟": "طيار",
+    "كام يوم في الأسبوع؟": "7",
+    "لون الموز؟": "أصفر",
+    "العضو اللي بيضخ الدم في الجسم؟": "القلب",
+    "الحيوان اللي بيقول مياو؟": "قطة"
+  };
+  var NUM_D = ["12", "7", "30", "60", "24", "100"];
+  var WORD_D = ["الإسكندرية", "أحمر", "كلب", "فبراير", "الرئة", "دولار", "جدة", "أخضر", "بحار", "ملعب", "القلب", "قط"];
+  function pickDecoys(correct) {
+    var numeric = /^[0-9]+$/.test(correct);
+    var pool = (numeric ? NUM_D : WORD_D).filter(function (x) { return x !== correct; });
+    var out = [];
+    while (out.length < 3 && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    return out;
+  }
+  function quickOptions() {
+    var A = window.Arena && window.Arena.state;
+    var r = A && A.room;
+    if (!r || r.game_key !== "quick") return;
+    var st = r.state || {};
+    if (st.step !== "buzz" || !st.b || !A.me || st.b.p !== A.me.playerId) return;
+    var body = document.getElementById("gvBody");
+    if (!body || body.querySelector("#faQOpts")) return;
+    var inp = body.querySelector("[data-in]");
+    if (!inp) return;
+    var txt = body.textContent || "";
+    var q = null;
+    for (var k in QUICK_A) { if (txt.indexOf(k) >= 0) { q = k; break; } }
+    if (!q) return;                       /* سؤال مش عندنا إجابته: نسيب الكتابة زي ما هي */
+    var correct = QUICK_A[q];
+    var opts = pickDecoys(correct).concat([correct]);
+    for (var i = opts.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
+    var wrap = document.createElement("div");
+    wrap.id = "faQOpts";
+    wrap.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 4px";
+    wrap.innerHTML = opts.map(function (o) {
+      return '<button type="button" data-faq="1" style="min-height:52px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#e8eef7;border-radius:14px;padding:12px 10px;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer">' + o.replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }) + "</button>";
+    }).join("");
+    var host = inp.parentNode && inp.parentNode.parentNode ? inp.parentNode.parentNode : body;
+    host.insertBefore(wrap, inp.parentNode && inp.parentNode.nextSibling ? inp.parentNode.nextSibling : null);
+    if (inp.parentNode) inp.parentNode.style.display = "none";
+    wrap.addEventListener("click", function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest("[data-faq]") : null;
+      if (!b) return;
+      ev.preventDefault();
+      inp.value = b.textContent;
+      try { inp.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+      var send = document.querySelector('#gvFoot [data-a="submit"]');
+      if (send) send.click();
+      wrap.remove();
+    }, true);
+  }
+  setInterval(function () { try { quickOptions(); } catch (e) {} }, 250);
+
+  /* ---------- تحدي التخمين: الخانة تفضى بعد ما السؤال يتبعت فعلاً ---------- */
+  /* repaint() بيقرا قيمة الخانة ويخزّنها في INPUT قبل ما يعيد الرسم، فلو سبناها
+     زي ما هي السؤال القديم بيرجع في الدور اللي بعده. بنخلي أول قراءة (اللي
+     بتبعت) ترجّع النص، والقراءة اللي بعدها (وقت إعادة الرسم) ترجّع فاضي. */
+  window.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("[data-g2send]") : null;
+    if (!b) return;
+    var inp = document.getElementById("g2-q");
+    if (!inp) return;
+    var txt = inp.value || "";
+    if (!txt.trim()) return;
+    var before = ((window.__g2dbg || {}).save || 0);
+    var first = true;
+    try {
+      Object.defineProperty(inp, "value", {
+        configurable: true,
+        get: function () { if (first) { first = false; return txt; } return ""; },
+        set: function (v) { txt = String(v == null ? "" : v); }
+      });
+    } catch (e) { return; }
+    setTimeout(function () {
+      var after = ((window.__g2dbg || {}).save || 0);
+      if (after > before) return;              /* اتبعت: الخانة تفضل فاضية */
+      try { inp.value = txt; } catch (e) {}    /* ماتبعتش: رجّع اللي كتبه */
+    }, 900);
+  }, true);
+
+  /* ---------- توستات كاذبة: «المرحلة اتغيرت» و«حصلت مشكلة في الاتصال» ---------- */
+  /* الاتنين بيطلعوا من معالج الأخطاء العام في الموقع: الأول معناه «الشاشة بتتحدّث»
+     والتاني رسالة افتراضية لكود خطأ مش معروف. الاتنين بيخبّوا المشكلة الحقيقية
+     وبيقلقوا اللاعب، فبنشيلهم ونسيب باقي الرسائل زي ما هي. */
+  function quietToasts() {
+    var t = document.getElementById("toast");
+    if (!t || !t.classList || !t.classList.contains("show")) return;
+    var x = (t.textContent || "").trim();
+    if (!x) return;
+    var bad = x.indexOf("المرحلة اتغيرت") >= 0;
+    var generic = x.indexOf("حصلت مشكلة في الاتصال") >= 0;
+    if (!bad && !generic) return;
+    var inRoom = !!((((window.Arena || {}).state || {}).room || {}).id);
+    if (bad || generic && (inRoom || window.__faFlow)) {
+      t.textContent = "";
+      t.classList.remove("show");
+    }
+  }
+  setInterval(function () { try { quietToasts(); } catch (e) {} }, 90);
+
   setInterval(function () { clean(); count(); spacing(); }, 700);
   document.addEventListener("click", function () { setTimeout(clean, 60); }, true);
   clean();
@@ -10467,12 +10679,16 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     var pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
     pc.onicecandidate = function (e) { if (e.candidate) send("ice", { to: peer, c: e.candidate }); };
     pc.ontrack = function (e) {
+      /* صوت الخصم بس — صوتك انت عمره ما بيتشغّل عندك */
+      var stream = e.streams && e.streams[0];
+      if (!stream) return;
+      if (peer === myId()) return;
       var a = document.getElementById("faPttAudio-" + peer);
       if (!a) {
-        a = document.createElement("audio"); a.id = "faPttAudio-" + peer; a.autoplay = true; a.playsInline = true;
+        a = document.createElement("audio"); a.id = "faPttAudio-" + peer; a.autoplay = true; a.playsInline = true; a.muted = false;
         a.style.display = "none"; document.body.appendChild(a);
       }
-      a.srcObject = e.streams[0];
+      if (a.srcObject !== stream) a.srcObject = stream;
       a.play().catch(function () { toast("المتصفح منع تشغيل الصوت — دوس على الشاشة مرة", true); });
     };
     pc.onconnectionstatechange = function () {
@@ -10482,6 +10698,13 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     };
     PC[peer] = pc;
     return pc;
+  }
+  function reap() {
+    var ids = players().map(function (p) { return p.id || p.playerId; });
+    Array.prototype.forEach.call(document.querySelectorAll('audio[id^="faPttAudio-"]'), function (a) {
+      var pid = a.id.slice("faPttAudio-".length);
+      if (ids.indexOf(pid) < 0 || pid === myId()) { try { a.srcObject = null; } catch (e) {} a.remove(); }
+    });
   }
   function closePeer(peer) {
     if (PC[peer]) { try { PC[peer].close(); } catch (e) {} delete PC[peer]; }
@@ -10534,8 +10757,21 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       toast("المتصفح مستني إذن المايك — دوس \"اسمح\" في الشريط اللي فوق", true);
       paintBar();
     }, 6000);
-    navigator.mediaDevices.getUserMedia({ audio: true, video: false }).then(function (st) {
+    var CONS = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }, video: false };
+    var gum = navigator.mediaDevices.getUserMedia(CONS).catch(function () {
+      return navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    });
+    gum.then(function (st) {
       settled = true; clearTimeout(guard);
+      /* نتأكد إن خاصية منع الصدى اتفعّلت فعلاً على المسار */
+      try {
+        var tr = st.getAudioTracks()[0];
+        var se = (tr && tr.getSettings) ? tr.getSettings() : {};
+        window.__faPttAec = { echoCancellation: !!se.echoCancellation, noiseSuppression: !!se.noiseSuppression, autoGainControl: !!se.autoGainControl };
+        if (tr && tr.applyConstraints && se.echoCancellation === false) {
+          tr.applyConstraints({ echoCancellation: true, noiseSuppression: true, autoGainControl: true }).catch(function () {});
+        }
+      } catch (e) {}
       localStream = st;
       talking = true;
       paintBar();
@@ -10593,17 +10829,48 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   function overlayUp() {
     return shown(document.getElementById("faCamp")) || shown(document.getElementById("faCampPlay")) || shown(document.getElementById("faTvPick"));
   }
+  /* البار بيتحط جوه شريط اللعبة نفسه (أو آخر كارت اللوبي) عشان ميتحطش فوق أي زرار.
+     لو مفيش حاوية، بيبقى زرار عائم والمساحة بتتساب له. */
+  function dock(el) {
+    var foot = document.getElementById("gvFoot");
+    var lobby = document.getElementById("rvLobby");
+    var inLobby = ((room() || {}).status === "lobby");
+    /* في اللوبي الزرار بيروح آخر كارت اللوبي (تحت «يلا نبدأ» و«إعدادات اللعبة»)،
+       وفي اللعب بيروح شريط اللعبة نفسه — عشان ميقعدش فوق أي زرار */
+    var host = (inLobby && lobby && shown(lobby)) ? lobby : ((foot && shown(foot)) ? foot : ((lobby && shown(lobby)) ? lobby : null));
+    if (host) {
+      if (el.parentNode !== host) host.appendChild(el);
+      el.style.position = "static";
+      el.style.right = el.style.bottom = "";
+      el.style.margin = host.id === "gvFoot" ? "8px auto 0" : "10px auto 4px";
+      el.style.justifyContent = "center";
+      el.style.flexDirection = "row";
+      document.body.classList.remove("faPttFloat");
+      return;
+    }
+    if (el.parentNode !== document.body) document.body.appendChild(el);
+    el.style.position = "fixed";
+    el.style.right = "12px";
+    el.style.bottom = "12px";
+    el.style.margin = "0";
+    document.body.classList.add("faPttFloat");
+  }
   function bar() {
     var r = room();
     var el = document.getElementById("faPttBar");
     var live = !!r && !!r.id && r.status !== "over" && inGame() && !overlayUp();
-    if (!live) { if (el && el.style.display !== "none") el.style.display = "none"; return; }
-    if (el) { if (el.style.display !== "flex") el.style.display = "flex"; return; }
+    if (!live) {
+      if (el) el.remove();
+      document.body.classList.remove("faPttOn", "faPttFloat");
+      return;
+    }
+    document.body.classList.add("faPttOn");
+    if (el) { dock(el); return; }
     el = document.createElement("div");
     el.id = "faPttBar";
-    el.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:2147483600;display:flex;align-items:center;gap:10px;background:rgba(10,18,30,.95);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:8px 10px;box-shadow:0 10px 28px rgba(0,0,0,.5)";
-    el.innerHTML = '<button id="faPttBtn" style="border:0;border-radius:14px;padding:12px 18px;font:900 15px system-ui,sans-serif;background:#37d39b;color:#04231a;cursor:pointer">🎙️ اضغط واتكلم</button>' +
-      '<div id="faPttWho" style="font:800 12.5px system-ui,sans-serif;color:#9fb2c6;min-width:64px;text-align:center">مفيش حد بيتكلم</div>';
+    el.style.cssText = "display:flex;align-items:center;gap:6px;justify-content:center";
+    el.innerHTML = '<button id="faPttBtn" aria-label="اضغط واتكلم" style="width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:#37d39b;color:#04231a;font:900 19px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer;padding:0;flex:none">🎙️</button>' +
+      '<div id="faPttWho" style="display:none;font:800 11.5px system-ui,sans-serif;color:#7cf0c5;background:rgba(10,18,30,.92);border:1px solid rgba(124,240,197,.35);border-radius:999px;padding:5px 10px;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>';
     document.body.appendChild(el);
     var b = document.getElementById("faPttBtn");
     function down(ev) { ev.preventDefault(); startTalk(); }
@@ -10612,25 +10879,47 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     b.addEventListener("pointerup", up);
     b.addEventListener("pointercancel", up);
     b.addEventListener("pointerleave", up);
+    if (!document.getElementById("faPttCss")) {
+      var st = document.createElement("style");
+      st.id = "faPttCss";
+      st.textContent = "body.faPttFloat #gvBody,body.faPttFloat #gvFoot{padding-bottom:80px!important}body.faPttFloat #rvLobby{padding-bottom:76px!important}";
+      document.head.appendChild(st);
+    }
+    dock(el);
+    /* لو الحاوية مخفية والزرار مش ظاهر، نرجّعه عائم */
+    try {
+      var rr = el.getBoundingClientRect();
+      if (rr.height < 2) {
+        if (el.parentNode !== document.body) document.body.appendChild(el);
+        el.style.position = "fixed";
+        el.style.right = "12px";
+        el.style.bottom = "12px";
+        el.style.margin = "0";
+        document.body.classList.add("faPttFloat");
+      }
+    } catch (e) {}
   }
   function paintBar() {
     var b = document.getElementById("faPttBtn");
     if (!b) return;
-    b.textContent = talking ? "🔴 سايب — اتكلم" : "🎙️ اضغط واتكلم";
     b.style.background = talking ? "#ff6b6b" : "#37d39b";
-    b.style.color = talking ? "#2a0808" : "#04231a";
+    b.textContent = talking ? "🔴" : "🎙️";
+    b.style.transform = talking ? "scale(1.12)" : "none";
     paintSpeakers();
   }
   function paintSpeakers() {
     var el = document.getElementById("faPttWho");
     if (!el) return;
     var live = Object.keys(speakers).filter(function (k) { return speakers[k]; });
-    if (!live.length) { el.textContent = talking ? "انت بتتكلم" : "مفيش حد بيتكلم"; el.style.color = talking ? "#7cf0c5" : "#9fb2c6"; return; }
+    if (!live.length) {
+      if (talking) { el.textContent = "انت بتتكلم"; el.style.display = "block"; }
+      else el.style.display = "none";
+      return;
+    }
     el.textContent = "🔊 " + live.map(nameOf).join(" · ");
-    el.style.color = "#7cf0c5";
+    el.style.display = "block";
   }
-
-  setInterval(function () { try { bar(); ensureChan(); } catch (e) {} }, 1500);
+  setInterval(function () { try { bar(); ensureChan(); reap(); } catch (e) {} }, 1500);
   window.addEventListener("pagehide", function () { try { send("bye", {}); } catch (e) {} });
 })();
 </script>
