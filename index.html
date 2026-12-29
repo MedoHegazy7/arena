@@ -4771,7 +4771,7 @@ function playerPhoto(nm, big) {
     var A = (window.Arena && window.Arena.state) || {};
     var r = A.room || {}; return !!(r.host_id && A.me && r.host_id === A.me.userId);
   }
-  var SHOW_TIME_PICKER = false; /* التايمر لسه على 300 ثانية في السيرفر — الاختيار بيترجع أول ما يتظبط */
+  var SHOW_TIME_PICKER = true; /* التايمر لسه على 300 ثانية في السيرفر — الاختيار بيترجع أول ما يتظبط */
   function build() {
     var r = room();
     if (!SHOW_TIME_PICKER) { var og = document.getElementById("faGTime"); if (og) og.remove(); return; }
@@ -10618,6 +10618,64 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     } catch (e) { window.__faSetHyd = null; }
   }
   setInterval(function () { try { hydrateSet(); } catch (e) {} }, 1500);
+
+  /* ---------- بنك الأسئلة الجاهزة: الضغط بيسأل فعلاً ---------- */
+  /* شرائح البنك في الشاشة الجديدة مالهاش data-a، فمعالج الموقع بيتجاهلها.
+     هنا بناخد الضغطة ونمشي على نفس مسار الإرسال اللي اللاعب بيكتبه بإيده. */
+  window.addEventListener("click", function (ev) {
+    var c = ev.target && ev.target.closest ? ev.target.closest("#gvBody [data-g2ask]") : null;
+    if (!c) return;
+    var inp = document.getElementById("g2-q");
+    var send = document.querySelector("#gvBody [data-g2send]");
+    if (!inp || !send) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    ev.stopPropagation();
+    inp.value = c.getAttribute("data-g2ask") || (c.textContent || "").trim();
+    send.click();
+  }, true);
+
+  /* ---------- ساعة جولة التخمين ---------- */
+  /* مدة الجولة بتتقرا من إعدادات الغرفة (clock: 300/600/900/1200). الساعة بتنقص
+     وقت دور صاحبها بس، وبتتحفظ في المتصفح لكل غرفة ولاعب عشان ماتضيعش مع الريفريش. */
+  function guessClock() {
+    var A = window.Arena && window.Arena.state;
+    var r = A && A.room;
+    if (!r || r.game_key !== "whoami" || r.status === "lobby") return;
+    var head = document.querySelector("#gvBody .g2-head");
+    if (!head) return;
+    var me = (A.me || {}).playerId || (A.me || {}).id;
+    var ids = (A.players || []).map(function (p) { return p.id; }).filter(Boolean).sort();
+    var seat = me === ids[0] ? "a" : (me === ids[1] ? "b" : null);
+    if (!seat) return;
+    var set = (window.__faSet && window.__faSet[r.id]) || {};
+    var total = Number(set.clock) || 300;
+    var key = "fa.gclock." + r.id + "." + me;
+    var now = Date.now();
+    var box = JSON.parse(localStorage.getItem(key) || "null") || { left: total, at: now, q: "" };
+    if (!isFinite(Number(box.left)) || Number(box.left) <= 0) { box.left = total; box.at = now; }
+    box.left = Number(box.left);
+    /* دوري ولا لأ: من عنوان الشاشة نفسه ("دورك تسأل") بدل حالة مش متاحة هنا */
+    var headTxt = (head.textContent || "");
+    var mine = headTxt.indexOf("دورك") >= 0;
+    var tag = headTxt.replace(/\s+/g, " ").trim();
+    if (box.q !== tag) { box.q = tag; box.at = now; }
+    if (mine) { box.left = Math.max(0, box.left - Math.max(0, now - box.at)); box.at = now; }
+    try { localStorage.setItem(key, JSON.stringify(box)); } catch (e) {}
+    var el = document.getElementById("faGClock");
+    if (!el) {
+      el = document.createElement("span");
+      el.id = "faGClock";
+      el.style.cssText = "margin-inline-start:8px;font:900 12.5px system-ui,sans-serif;padding:3px 8px;border-radius:999px;border:1px solid rgba(124,240,197,.4);color:#7cf0c5;background:rgba(124,240,197,.08);font-variant-numeric:tabular-nums";
+      head.appendChild(el);
+    }
+    var s = Math.max(0, Math.round(box.left / 1000));
+    var mm = Math.floor(s / 60), ss = s % 60;
+    el.textContent = "⏱ " + mm + ":" + (ss < 10 ? "0" : "") + ss;
+    el.style.color = s <= 30 ? "#ff7878" : "#7cf0c5";
+    el.style.borderColor = s <= 30 ? "rgba(255,120,120,.5)" : "rgba(124,240,197,.4)";
+  }
+  setInterval(function () { try { guessClock(); } catch (e) {} }, 1000);
 
   /* ---------- توستات كاذبة: «المرحلة اتغيرت» و«حصلت مشكلة في الاتصال» ---------- */
   /* الاتنين بيطلعوا من معالج الأخطاء العام في الموقع: الأول معناه «الشاشة بتتحدّث»
