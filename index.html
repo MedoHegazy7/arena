@@ -10208,5 +10208,266 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   clean();
 })();
 </script>
+<script>
+/* ===== البطولة: أول لعبة لازم تكون لعبة الغرفة الحالية ===== */
+(function () {
+  if (window.__faTourFix) return; window.__faTourFix = 1;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  function anon() { try { return document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/)[1]; } catch (e) { return null; } }
+  function tok() { try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; } }
+  function H() { return { apikey: anon(), Authorization: "Bearer " + tok(), "Content-Type": "application/json" }; }
+  function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+  function writeTour(id, obj) {
+    return fetch(SUPA + "/rest/v1/arena_set?on_conflict=room_id,k", {
+      method: "POST",
+      headers: Object.assign({}, H(), { Prefer: "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify([{ room_id: id, k: "tour", v: JSON.stringify(obj) }])
+    }).catch(function () {});
+  }
+  function patch() {
+    var b = document.getElementById("faTourGo");
+    if (!b || b.getAttribute("data-fa") === "1") return;
+    b.setAttribute("data-fa", "1");
+    b.onclick = function () {
+      var r = room(); if (!r) return;
+      var picks = [];
+      var bs = document.querySelectorAll("#faTourGames [data-tg]");
+      for (var i = 0; i < bs.length; i++) {
+        if ((bs[i].innerText || "").indexOf("✓") >= 0) picks.push(bs[i].getAttribute("data-tg"));
+      }
+      if (picks.length < 3) { alert("اختار ٣ ألعاب على الأقل"); return; }
+      /* الغرفة الحالية هي الجولة الأولى — لازم تبقى أول اللعبة المختارة */
+      var cur = r.game_key;
+      var rest = picks.filter(function (k) { return k !== cur; });
+      var games = cur ? [cur].concat(rest) : picks.slice();
+      if (games.length > 5) games = games.slice(0, 5);
+      var t = { games: games, idx: 0, pts: {}, started: Date.now(), room: r.id };
+      writeTour(r.id, t).then(function () {
+        var sheet = document.getElementById("faTourSheet");
+        if (sheet) sheet.remove();
+      });
+    };
+  }
+  setInterval(function () { try { patch(); } catch (e) {} }, 600);
+})();
+</script>
+<script>
+/* ===== بوش تو توك في الغرفة — WebRTC والقناة بس، من غير أي تخزين ===== */
+(function () {
+  if (window.__faPTT) return; window.__faPTT = 1;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var ch = null, chKey = "", sub = false, cli = null;
+  var PC = {}, localStream = null, talking = false, speakers = {};
+
+  function anon() { try { return document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/)[1]; } catch (e) { return null; } }
+  function room() { var A = (window.Arena && window.Arena.state) || {}; return A.room || null; }
+  function me() { var A = (window.Arena && window.Arena.state) || {}; return A.me || {}; }
+  function myId() { return me().playerId || me().id || null; }
+  function players() { var A = (window.Arena && window.Arena.state) || {}; return (A.players || []).filter(function (p) { return !p.left_at; }); }
+  function nameOf(id) { var ps = players(); for (var i = 0; i < ps.length; i++) if ((ps[i].id || ps[i].playerId) === id) return ps[i].name; return "لاعب"; }
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+
+  function toast(msg, bad) {
+    var el = document.getElementById("faPttMsg");
+    if (!el) {
+      el = document.createElement("div"); el.id = "faPttMsg";
+      el.style.cssText = "position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:2147483640;max-width:88vw;background:#10203a;color:#e8eef7;border:1px solid rgba(124,240,197,.5);border-radius:14px;padding:11px 16px;font:800 14px system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)";
+      document.body.appendChild(el);
+    }
+    if (bad) el.style.borderColor = "rgba(255,120,120,.7)";
+    else el.style.borderColor = "rgba(124,240,197,.5)";
+    el.textContent = msg; el.style.display = "block";
+    clearTimeout(el.__t); el.__t = setTimeout(function () { el.style.display = "none"; }, 4200);
+  }
+
+  /* ---------- القناة ---------- */
+  function ensureChan() {
+    var r = room(); if (!r) return null;
+    if (chKey === r.id && ch) return ch;
+    if (ch) { try { ch.unsubscribe(); } catch (e) {} ch = null; }
+    chKey = r.id; sub = false;
+    try {
+      cli = window.supabase.createClient(SUPA, anon(), { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+    } catch (e) { return null; }
+    ch = cli.channel("fa-voice-" + r.id, { config: { broadcast: { self: false } } });
+    ch.on("broadcast", { event: "offer" }, function (m) { onOffer(m.payload || {}); });
+    ch.on("broadcast", { event: "answer" }, function (m) { onAnswer(m.payload || {}); });
+    ch.on("broadcast", { event: "ice" }, function (m) { onIce(m.payload || {}); });
+    ch.on("broadcast", { event: "talk" }, function (m) {
+      var p = m.payload || {};
+      if (!p.from) return;
+      speakers[p.from] = !!p.on;
+      paintSpeakers();
+    });
+    ch.on("broadcast", { event: "bye" }, function (m) {
+      var p = m.payload || {};
+      if (p.from) { speakers[p.from] = false; closePeer(p.from); paintSpeakers(); }
+    });
+    try { ch.subscribe(function (st) { sub = (st === "SUBSCRIBED"); }); } catch (e) {}
+    return ch;
+  }
+  function send(ev, data) {
+    var c = ensureChan(); if (!c || !sub) return false;
+    var p = Object.assign({ from: myId(), name: (me().name || "") }, data || {});
+    try { c.send({ type: "broadcast", event: ev, payload: p }); return true; } catch (e) { return false; }
+  }
+
+  /* ---------- WebRTC ---------- */
+  function pcFor(peer) {
+    if (PC[peer]) return PC[peer];
+    var pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+    pc.onicecandidate = function (e) { if (e.candidate) send("ice", { to: peer, c: e.candidate }); };
+    pc.ontrack = function (e) {
+      var a = document.getElementById("faPttAudio-" + peer);
+      if (!a) {
+        a = document.createElement("audio"); a.id = "faPttAudio-" + peer; a.autoplay = true; a.playsInline = true;
+        a.style.display = "none"; document.body.appendChild(a);
+      }
+      a.srcObject = e.streams[0];
+      a.play().catch(function () { toast("المتصفح منع تشغيل الصوت — دوس على الشاشة مرة", true); });
+    };
+    pc.onconnectionstatechange = function () {
+      if (pc.connectionState === "failed" || pc.connectionState === "disconnected") {
+        speakers[peer] = false; paintSpeakers();
+      }
+    };
+    PC[peer] = pc;
+    return pc;
+  }
+  function closePeer(peer) {
+    if (PC[peer]) { try { PC[peer].close(); } catch (e) {} delete PC[peer]; }
+    var a = document.getElementById("faPttAudio-" + peer);
+    if (a) a.remove();
+  }
+  function onOffer(p) {
+    if (!p.from || !p.sdp) return;
+    var pc = pcFor(p.from);
+    pc.setRemoteDescription(new RTCSessionDescription(p.sdp)).then(function () {
+      flushIce(p.from);
+      return pc.createAnswer();
+    }).then(function (ans) {
+      return pc.setLocalDescription(ans).then(function () { send("answer", { to: p.from, sdp: ans }); });
+    }).catch(function () { toast("مش قادر أوصل صوت " + nameOf(p.from), true); });
+  }
+  function onAnswer(p) {
+    if (!p.from || !p.sdp) return;
+    var pc = PC[p.from]; if (!pc) return;
+    pc.setRemoteDescription(new RTCSessionDescription(p.sdp)).then(function () { flushIce(p.from); }).catch(function () {});
+  }
+  var ICEQ = {};
+  function onIce(p) {
+    if (!p.from || !p.c) return;
+    var pc = PC[p.from]; if (!pc) return;
+    if (!pc.remoteDescription || !pc.remoteDescription.type) {
+      (ICEQ[p.from] = ICEQ[p.from] || []).push(p.c);
+      return;
+    }
+    pc.addIceCandidate(new RTCIceCandidate(p.c)).catch(function () {});
+  }
+  function flushIce(peer) {
+    var pc = PC[peer]; var q = ICEQ[peer] || [];
+    delete ICEQ[peer];
+    q.forEach(function (c) { try { pc.addIceCandidate(new RTCIceCandidate(c)).catch(function () {}); } catch (e) {} });
+  }
+
+  /* ---------- الكلام ---------- */
+  function startTalk() {
+    if (talking) return;
+    if (!window.RTCPeerConnection) { toast("المتصفح ده مش بيدعم المكالمات الصوتية", true); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast("المتصفح مش سامح بالمايك — افتح الموقع على HTTPS", true); return;
+    }
+    if (!ensureChan() || !sub) { toast("لسه بيتوصل بالقناة… جرّب تاني بعد ثانية", true); return; }
+    var settled = false;
+    var guard = setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      toast("المتصفح مستني إذن المايك — دوس \"اسمح\" في الشريط اللي فوق", true);
+      paintBar();
+    }, 6000);
+    navigator.mediaDevices.getUserMedia({ audio: true, video: false }).then(function (st) {
+      settled = true; clearTimeout(guard);
+      localStream = st;
+      talking = true;
+      paintBar();
+      var others = players().filter(function (p) { return (p.id || p.playerId) !== myId(); });
+      others.forEach(function (p) {
+        var pid = p.id || p.playerId;
+        var pc = pcFor(pid);
+        try { st.getTracks().forEach(function (t) { pc.addTrack(t, st); }); } catch (e) {}
+        pc.createOffer().then(function (off) {
+          return pc.setLocalDescription(off).then(function () { send("offer", { to: pid, sdp: off }); });
+        }).catch(function () {});
+      });
+      send("talk", { on: true });
+      setTimeout(function () {
+        if (!talking) return;
+        var any = Object.keys(PC).some(function (k) { return PC[k].connectionState === "connected"; });
+        if (!any) toast("الصوت مش راضي يعدي — الشبكة سادة المكالمة. جرّب واي فاي تاني", true);
+      }, 9000);
+    }).catch(function (err) {
+      settled = true; clearTimeout(guard);
+      var m = (err && err.name) || "";
+      if (m === "NotAllowedError" || m === "SecurityError") toast("انت رفضت المايك — اسمح بيه من إعدادات المتصفح وبعدين دوس تاني", true);
+      else if (m === "NotFoundError") toast("مفيش مايك متوصل بالموبايل ده", true);
+      else toast("المايك مش راضي يفتح — جرّب تاني", true);
+    });
+  }
+  function stopTalk() {
+    if (!talking) return;
+    talking = false;
+    try { localStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    localStream = null;
+    Object.keys(PC).forEach(function (peer) {
+      var pc = PC[peer];
+      try { pc.getSenders().forEach(function (s) { if (s.track) s.track.stop(); }); } catch (e) {}
+      closePeer(peer);
+    });
+    PC = {};
+    send("talk", { on: false });
+    paintBar();
+  }
+
+  /* ---------- الواجهة ---------- */
+  function bar() {
+    var r = room();
+    var el = document.getElementById("faPttBar");
+    if (!r || r.status === "over") { if (el) el.remove(); return; }
+    if (el) return;
+    el = document.createElement("div");
+    el.id = "faPttBar";
+    el.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:2147483600;display:flex;align-items:center;gap:10px;background:rgba(10,18,30,.95);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:8px 10px;box-shadow:0 10px 28px rgba(0,0,0,.5)";
+    el.innerHTML = '<button id="faPttBtn" style="border:0;border-radius:14px;padding:12px 18px;font:900 15px system-ui,sans-serif;background:#37d39b;color:#04231a;cursor:pointer">🎙️ اضغط واتكلم</button>' +
+      '<div id="faPttWho" style="font:800 12.5px system-ui,sans-serif;color:#9fb2c6;min-width:64px;text-align:center">مفيش حد بيتكلم</div>';
+    document.body.appendChild(el);
+    var b = document.getElementById("faPttBtn");
+    function down(ev) { ev.preventDefault(); startTalk(); }
+    function up(ev) { ev.preventDefault(); stopTalk(); }
+    b.addEventListener("pointerdown", down);
+    b.addEventListener("pointerup", up);
+    b.addEventListener("pointercancel", up);
+    b.addEventListener("pointerleave", up);
+  }
+  function paintBar() {
+    var b = document.getElementById("faPttBtn");
+    if (!b) return;
+    b.textContent = talking ? "🔴 سايب — اتكلم" : "🎙️ اضغط واتكلم";
+    b.style.background = talking ? "#ff6b6b" : "#37d39b";
+    b.style.color = talking ? "#2a0808" : "#04231a";
+    paintSpeakers();
+  }
+  function paintSpeakers() {
+    var el = document.getElementById("faPttWho");
+    if (!el) return;
+    var live = Object.keys(speakers).filter(function (k) { return speakers[k]; });
+    if (!live.length) { el.textContent = talking ? "انت بتتكلم" : "مفيش حد بيتكلم"; el.style.color = talking ? "#7cf0c5" : "#9fb2c6"; return; }
+    el.textContent = "🔊 " + live.map(nameOf).join(" · ");
+    el.style.color = "#7cf0c5";
+  }
+
+  setInterval(function () { try { bar(); ensureChan(); } catch (e) {} }, 1500);
+  window.addEventListener("pagehide", function () { try { send("bye", {}); } catch (e) {} });
+})();
+</script>
 </body>
 </html>
