@@ -5833,7 +5833,7 @@ function playerPhoto(nm, big) {
     if (TQ.ph === "rev") {
       overlay(head + qtext +
         perm.map(function (oi, j) {
-          var ok = (window.__faRevOn !== false) && j === cd, mine = MYANS[TQ.qi] === j;
+          var isC = j === cd, ok = (window.__faRevOn !== false) && isC, mine = (MYANS[TQ.qi] === j) && !isC;
           var bg = ok ? "rgba(55,211,155,.22)" : (mine ? "rgba(255,90,90,.18)" : "rgba(255,255,255,.04)");
           var bd = ok ? "#37d39b" : (mine ? "#ff5a5a" : "rgba(255,255,255,.15)");
           return '<div style="margin-bottom:9px;border:1px solid ' + bd + ';background:' + bg + ';border-radius:14px;padding:14px;font-size:15.5px;font-weight:800">' + (ok ? "✅ " : (mine ? "❌ " : "")) + esc(q.o[oi]) + '</div>';
@@ -10755,7 +10755,25 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   }
   setInterval(function () { try { quietToasts(); } catch (e) {} }, 90);
 
-  setInterval(function () { clean(); count(); spacing(); }, 700);
+  /* إعداد «الكروت = مقفول» في تحدي المعلومات: نشيل أزرار المساعدة بدل ما نسيبها مطفية */
+  function hideCards() {
+    var A = window.Arena && window.Arena.state;
+    var r = A && A.room;
+    if (!r || r.game_key !== "trivia") return;
+    var set = (window.__faSet && window.__faSet[r.id]) || {};
+    var c = (set.cards === undefined || set.cards === "") ? "3" : String(set.cards);
+    if (c !== "0") return;
+    var ov = document.getElementById("faTvOv");
+    if (!ov) return;
+    Array.prototype.forEach.call(ov.querySelectorAll("button"), function (b) {
+      var t = (b.textContent || "").trim();
+      if (t.indexOf("50/50") === 0 || t.indexOf("تغيير السؤال") === 0 || t.indexOf("اسأل الصالة") === 0) {
+        if (b.style.display !== "none") b.style.display = "none";
+      }
+    });
+  }
+
+  setInterval(function () { clean(); count(); spacing(); hideCards(); }, 700);
   document.addEventListener("click", function () { setTimeout(clean, 60); }, true);
   clean();
 })();
