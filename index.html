@@ -1080,7 +1080,7 @@ setInterval(function(){try{
       players: "٢ بالظبط",
       flow:
         "كل لاعب بيجيله لاعب كرة سري ويشوفه هو بس. بالتناوب: اللي عليه الدور بيسأل سؤال إجابته نعم أو لا (من بنك أسئلة مقسّم: النادي/المركز/الجنسية/الدوري/السن، أو سؤال من عنده)، والخصم بيرد نعم أو لا. كل لاعب عنده ساعة ٥ دقايق بتنقص في دوره هو بس.",
-      score: "اللي يعرف اسم لاعب الخصم بيكسب. لو وقت حد خلص، بيخسر. الغلط في الاسم بيخصم ٣٠ ثانية.",
+      score: "اللي يعرف اسم لاعب الخصم بيكسب. لو وقت حد خلص، بيخسر. الغلط في الاسم بيحوّل الدور للخصم.",
       here:
         "كارت أحمر: ٣ أسئلة ورا بعض من غير ما الدور يتنقل. كارت أزرق: بيغيّر لاعب الخصم عشان يخسّر تخمينه. وفيه سجل تحت بكل سؤال ورد الخصم.",
     },
@@ -2450,7 +2450,7 @@ function playerPhoto(nm, big) {
           '<button class="dom-mini" style="margin-top:8px" data-g="ask" data-q="@in">ابعت السؤال</button>' +
           '<p class="gv-sub" style="margin-top:14px">عرفت مين؟ اكتب اسمه (بالإنجليزي) وخد الجولة:</p>' +
           '<input class="gc-in" id="gc-in-g" placeholder="اسم اللاعب" maxlength="40">' +
-          '<button class="primary full" style="margin-top:8px" data-g="guess">قول الاسم — الغلط بيخصم ٣٠ ثانية</button></div>' + cards(st, false) + log,
+          '<button class="primary full" style="margin-top:8px" data-g="guess">قول الاسم — الغلط بيحوّل الدور للخصم</button></div>' + cards(st, false) + log,
         foot: ""
       };
     }
@@ -5676,6 +5676,11 @@ function playerPhoto(nm, big) {
     var r = room(); if (!r || !BANK) return;
     /* مصدر واحد للحقيقة: المضيف بس هو اللي بيسحب الأسئلة ويكتبها في الروم */
     if (!isHost()) return;
+    /* إعدادات اللعبة: المصدر window.__faSet (لوحة الإعدادات) بعد ما بنهيّده من arena_set */
+    var ST = (window.__faSet && window.__faSet[r.id]) || {};
+    if (ST.nq) { var _nq = Number(ST.nq); if (_nq >= 1 && _nq <= 60) n = _nq; }
+    window.__faRevOn = String(ST.reveal === undefined ? "1" : ST.reveal) === "1";
+    window.__faBonusOn = String(ST.bonus === undefined ? "1" : ST.bonus) === "1";
     var pool = sample(n, cats);
     var take = Math.min(n, pool.length);
     var qs = pool.slice(0, take).map(function (ref) {
@@ -5686,8 +5691,9 @@ function playerPhoto(nm, big) {
       return { c: ref.c, i: ref.i, perm: perm };
     });
     var order = players().map(pid).filter(Boolean);
+    var _c = (ST.cards === undefined || ST.cards === "") ? 3 : Number(ST.cards);
     var lv = {};
-    order.forEach(function (p) { lv[p] = { fifty: 1, swap: 1, poll: 1 }; });
+    order.forEach(function (p) { lv[p] = { fifty: _c >= 1 ? 1 : 0, swap: _c >= 2 ? 1 : 0, poll: _c >= 3 ? 1 : 0 }; });
     var t = {
       n: qs.length, qs: qs, pool: pool.slice(take), qi: 0, ph: "ask", sc: {}, ts: Date.now(),
       mode: md || "turn", order: order, ti: 0, owner: null, out: {}, off: {}, lv: lv, qts: Date.now(), limit: 25000
@@ -5795,13 +5801,13 @@ function playerPhoto(nm, big) {
     if (TQ.ph === "rev") {
       overlay(head + qtext +
         perm.map(function (oi, j) {
-          var ok = j === cd, mine = MYANS[TQ.qi] === j;
+          var ok = (window.__faRevOn !== false) && j === cd, mine = MYANS[TQ.qi] === j;
           var bg = ok ? "rgba(55,211,155,.22)" : (mine ? "rgba(255,90,90,.18)" : "rgba(255,255,255,.04)");
           var bd = ok ? "#37d39b" : (mine ? "#ff5a5a" : "rgba(255,255,255,.15)");
           return '<div style="margin-bottom:9px;border:1px solid ' + bd + ';background:' + bg + ';border-radius:14px;padding:14px;font-size:15.5px;font-weight:800">' + (ok ? "✅ " : (mine ? "❌ " : "")) + esc(q.o[oi]) + '</div>';
         }).join("") +
         '<div style="margin-top:12px;font-size:13.5px;opacity:.9;text-align:center">' +
-        (TQ.who ? (TQ.ok ? esc(nameOfId(TQ.who)) + " جاوب صح +1" : esc(nameOfId(TQ.who)) + " جاوب غلط") : "محدش جاوب صح — مفيش نقاط") + '</div>' +
+        (TQ.who ? (TQ.ok ? esc(nameOfId(TQ.who)) + " جاوب صح +" + (TQ.gain || 1) : esc(nameOfId(TQ.who)) + " جاوب غلط") : "محدش جاوب صح — مفيش نقاط") + '</div>' +
         '<div style="margin-top:14px;font-size:13px;line-height:1.9;opacity:.9;text-align:center">' + scoreRows(TQ.sc) + '</div>');
       return;
     }
@@ -5877,7 +5883,13 @@ function playerPhoto(nm, big) {
   /* ===== المضيف: كشف وحساب ونقل الدور ===== */
   function doReveal(t, who, ok) {
     t.ph = "rev"; t.c = correctDisp(); t.who = who || null; t.ok = !!ok;
-    if (ok && who) { t.sc = t.sc || {}; t.sc[who] = (t.sc[who] || 0) + 1; }
+    if (ok && who) {
+      t.sc = t.sc || {};
+      var _fast = (Date.now() - (t.qts || Date.now())) < 8000;
+      var _add = (window.__faBonusOn && _fast) ? 2 : 1;
+      t.gain = _add;
+      t.sc[who] = (t.sc[who] || 0) + _add;
+    }
     TQ = t; SEENT = 0; SEENQ = ""; put(room().id, "tq2", t);
   }
   function hostTick() {
@@ -10576,6 +10588,36 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     });
   }
   setInterval(function () { try { guessLog(); } catch (e) {} }, 500);
+
+  /* ---------- إعدادات اللعبة: بنقراها من الروم عشان تفضل بعد الريفريش ---------- */
+  function hydrateSet() {
+    var A = window.Arena && window.Arena.state;
+    var r = A && A.room;
+    if (!r || !r.id || r.status !== "lobby") return;
+    if (window.__faSetHyd === r.id) return;
+    window.__faSetHyd = r.id;
+    try {
+      var ANON = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/)[1];
+      var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token"));
+      var tk = o && (o.access_token || (o.currentSession && o.currentSession.access_token));
+      if (!tk) return;
+      fetch("https://wpxoblesxjfbwlcwkmiy.supabase.co/rest/v1/rpc/arena_set_get", {
+        method: "POST",
+        headers: { apikey: ANON, Authorization: "Bearer " + tk, "Content-Type": "application/json" },
+        body: JSON.stringify({ r: r.id })
+      }).then(function (x) { return x.json(); }).then(function (j) {
+        if (!j) return;
+        window.__faSet = window.__faSet || {};
+        window.__faSet[r.id] = window.__faSet[r.id] || {};
+        ["nq", "bonus", "cards", "reveal", "bot", "clock", "tgt", "cat", "tier"].forEach(function (k) {
+          if (j[k] !== undefined && j[k] !== null && j[k] !== "" && window.__faSet[r.id][k] === undefined) {
+            window.__faSet[r.id][k] = String(j[k]);
+          }
+        });
+      }).catch(function () { window.__faSetHyd = null; });
+    } catch (e) { window.__faSetHyd = null; }
+  }
+  setInterval(function () { try { hydrateSet(); } catch (e) {} }, 1500);
 
   /* ---------- توستات كاذبة: «المرحلة اتغيرت» و«حصلت مشكلة في الاتصال» ---------- */
   /* الاتنين بيطلعوا من معالج الأخطاء العام في الموقع: الأول معناه «الشاشة بتتحدّث»
