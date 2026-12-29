@@ -10578,11 +10578,27 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   }
 
   /* ---------- الواجهة ---------- */
+  /* البار بتاع المايك ممنوع يظهر بره الغرفة: لازم فيه غرفة مفتوحة، وشاشة اللعب
+     ظاهرة فعلاً، ومفيش أوفرلاي فوقها (خريطة المسيرة، اختيار فئات تحدي المعلومات). */
+  function shown(el) {
+    if (!el) return false;
+    var cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return false;
+    var b = el.getBoundingClientRect();
+    return b.width > 1 && b.height > 1;
+  }
+  function inGame() {
+    return shown(document.getElementById("roomView")) || shown(document.getElementById("gvBody")) || shown(document.getElementById("rvLobby"));
+  }
+  function overlayUp() {
+    return shown(document.getElementById("faCamp")) || shown(document.getElementById("faCampPlay")) || shown(document.getElementById("faTvPick"));
+  }
   function bar() {
     var r = room();
     var el = document.getElementById("faPttBar");
-    if (!r || r.status === "over") { if (el) el.remove(); return; }
-    if (el) return;
+    var live = !!r && !!r.id && r.status !== "over" && inGame() && !overlayUp();
+    if (!live) { if (el && el.style.display !== "none") el.style.display = "none"; return; }
+    if (el) { if (el.style.display !== "flex") el.style.display = "flex"; return; }
     el = document.createElement("div");
     el.id = "faPttBar";
     el.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:2147483600;display:flex;align-items:center;gap:10px;background:rgba(10,18,30,.95);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:8px 10px;box-shadow:0 10px 28px rgba(0,0,0,.5)";
