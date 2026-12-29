@@ -3425,9 +3425,10 @@ function playerPhoto(nm, big) {
     force(id, r).catch(function () {}).then(function () { it("start_game"); });
   };
   window.__impSecs = function (id) {
-    var c = CFG[id];
-    if (!c) { sync(id, (A().room || {}).round); return 0; }
-    return c.secs || 0;
+    var c = (window.__faSet && window.__faSet[id]) || CFG[id] || null;
+    if (c && c.secs) return Number(c.secs) || 0;
+    if (typeof sync === "function") { try { sync(id, (A().room || {}).round); } catch (e) {} }
+    return 0;
   };
 
   /* ---------- deterministic pick: same room + round = same pair everywhere ---------- */
@@ -9346,8 +9347,13 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   setInterval(function () {
     try {
       var r = window.Arena && window.Arena.state && window.Arena.state.room;
-      if (!r || r.game_key !== 'imposter') { window.__impSecs = null; return; }
-      window.__impSecs = (window.__faBotRooms && window.__faBotRooms(r.id)) ? function () { return 25; } : null;
+      if (!r || r.game_key !== 'imposter') return;
+      if (window.__faBotRooms && window.__faBotRooms(r.id)) {
+        if (!window.__impSecsReal) window.__impSecsReal = window.__impSecs;
+        window.__impSecs = function () { return 25; };
+      } else if (window.__impSecsReal) {
+        window.__impSecs = window.__impSecsReal;
+      }
     } catch (e) {}
   }, 1200);
 })();
