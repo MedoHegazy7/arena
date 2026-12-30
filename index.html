@@ -10642,6 +10642,8 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       }).then(function () {
         /* بنستخدم غرفة whoami لأن السيرفر بيرفض أي مفتاح لعبة جديد.
            إعادة محاولة: مرة واحدة كان بيفشل ويطلع رسالة «مشكلة في الاتصال». */
+        /* createRoom بيعمل تنقّل لـ?r=... والصفحة القديمة بتموت — بنحفظ النية ونكمّل في الصفحة الجديدة */
+        try { sessionStorage.setItem("fa.aba.intent", JSON.stringify({ solo: !!soloMode, t: Date.now() })); } catch (e) {}
         var tries = 0;
         function attempt() {
           return A.createRoom({ name: name, game: "تحدي التخمين" }).then(function (ok) {
@@ -10657,31 +10659,8 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       }).then(function (r) {
         if (r === null) { window.__faFlow = 0; warn("الغرفة اتأخرت في الفتح — جرّب تاني"); return null; }
         if (r === undefined) return null;
-        return putAba(startState()).then(function () {
-          try { loop(); } catch (e) {}
-          if (!soloMode) return null;
-          /* البوتات والبدء: محاولات متكررة لحد ما الغرفة تبقى «بتلعب» فعلاً.
-             مرة واحدة كانت كفاية في التست، لكن لاعب حقيقي بيقف على «محتاجين لاعبين» لو أول محاولة فشلت. */
-          function count() {
-            var S = window.Arena && window.Arena.state;
-            return ((S && S.players) || []).filter(function (p) { return !p.left_at; }).length;
-          }
-          function round(i) {
-            var r2 = room();
-            if (r2 && r2.status && r2.status !== "lobby") return null;
-            if (i >= 6) return null;
-            var add = (count() >= 2 || !window.__faAddBots) ? Promise.resolve(0)
-              : Promise.resolve(window.__faAddBots(3)).catch(function () { return 0; });
-            return add.then(function () {
-              return new Promise(function (res) { setTimeout(res, 1300); });
-            }).then(function () {
-              var b = document.getElementById("rvStart");
-              if (b && !b.hidden && !b.disabled) b.click();
-              return new Promise(function (res) { setTimeout(res, 1400); });
-            }).then(function () { return round(i + 1); });
-          }
-          return round(0);
-        });
+        try { sessionStorage.removeItem("fa.aba.intent"); } catch (e) {}
+        return soloBoot(soloMode);
       }).catch(function () { warn("حصلت مشكلة في تجهيز العباقرة — جرّب تاني"); });
     });
   }
@@ -10697,6 +10676,47 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       if (b && !b.hidden && b.offsetParent !== null) b.click();
     });
   }
+
+  /* تجهيز الماتش: الحالة + البوتات + البدء. بتشتغل من نفس الصفحة أو من الصفحة اللي بعد التنقّل. */
+  function soloBoot(soloMode) {
+    return putAba(startState()).then(function () {
+      try { loop(); } catch (e) {}
+      if (!soloMode) return null;
+      function count() {
+        var S = window.Arena && window.Arena.state;
+        return ((S && S.players) || []).filter(function (p) { return !p.left_at; }).length;
+      }
+      function round(i) {
+        var r2 = room();
+        if (!r2 || (r2.status && r2.status !== "lobby")) return null;
+        if (i >= 6) return null;
+        var add = (count() >= 2 || !window.__faAddBots) ? Promise.resolve(0)
+          : Promise.resolve(window.__faAddBots(3)).catch(function () { return 0; });
+        return add.then(function () {
+          return new Promise(function (res) { setTimeout(res, 1300); });
+        }).then(function () {
+          var b = document.getElementById("rvStart");
+          if (b && !b.hidden && !b.disabled) b.click();
+          return new Promise(function (res) { setTimeout(res, 1400); });
+        }).then(function () { return round(i + 1); });
+      }
+      return round(0);
+    });
+  }
+
+  /* الصفحة الجديدة بعد التنقّل: لو فيه نية معلّقة وغرفة لوبي، نكمّل التجهيز */
+  function maybeResume() {
+    var it = null;
+    try { it = JSON.parse(sessionStorage.getItem("fa.aba.intent") || "null"); } catch (e) { it = null; }
+    if (!it || Date.now() - (it.t || 0) > 120000) return;
+    var r = room();
+    if (!r || r.game_key !== "whoami" || r.status !== "lobby") return;
+    try { sessionStorage.removeItem("fa.aba.intent"); } catch (e) {}
+    SOLO = !!it.solo;
+    soloBoot(SOLO);
+  }
+  setInterval(function () { try { maybeResume(); } catch (e) {} }, 1200);
+  setTimeout(function () { try { maybeResume(); } catch (e) {} }, 900);
 
   window.__faAbaOpen = open;
   setInterval(function () { try { wire(); } catch (e) {} }, 1500);
