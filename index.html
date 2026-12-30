@@ -1630,7 +1630,12 @@ setInterval(function(){try{
     if (!st.end) return;
     var step = st.step;
     if (["answer", "bid", "comp"].indexOf(step) < 0) return;
-    if (st.turn && a.me && st.turn !== a.me.id) return;
+    if (st.turn && a.me && st.turn !== a.me.id) {
+      /* دور بوت: مفيش كلاينت بيبعت «timeout» فالدور بيقف على «خلص الوقت».
+         بنبعتها إحنا بدل ما نستنى السيرفر. */
+      var who = ((a.players || []).filter(function (p) { return p.id === st.turn || p.playerId === st.turn; })[0]) || null;
+      if (!who || !who.is_bot) return;
+    }
     if (new Date(st.end).getTime() + 1200 > Date.now()) return;
     if (window.__toSent === a.room.round + ":" + step + ":" + st.qi) return;
     window.__toSent = a.room.round + ":" + step + ":" + st.qi;
@@ -6009,6 +6014,28 @@ function playerPhoto(nm, big) {
   window.__faTrivPicker = function (f) { picker(f); };
   window.__faTrivState = function () { return TQ; };
   /* الرجوع لغرفة فيها ماتش شغال: ننسى الحالة المحلية عشان الدورة تقرا tq2 من السيرفر وترسم من جديد */
+  /* المضيف بيخرج في نص الماتش: بنكتب إن الماتش خلص عشان الباقي مايقفش قدام لوبي فاضي */
+  window.__faTrivHostLeave = function () {
+    try {
+      if (!isHost()) return false;
+      var rr = room();
+      if (!rr || rr.game_key !== "trivia") return false;
+      if (!TQ || TQ.ph === "end") return false;
+      put(rr.id, "tq2", JSON.stringify({ closed: 1, by: nameOfId(meId()), ts: Date.now() }));
+      return true;
+    } catch (e) { return false; }
+  };
+  function tvClosed(by) {
+    var el = document.getElementById("faTvClosed");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "faTvClosed";
+      el.style.cssText = "position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:2147483600;max-width:88vw;background:#2a1220;color:#ffd9e2;border:1px solid rgba(255,120,140,.55);border-radius:14px;padding:12px 16px;font:800 14px system-ui,sans-serif;text-align:center";
+      document.body.appendChild(el);
+    }
+    el.textContent = "المضيف خرج — الماتش خلص" + (by ? " (" + by + ")" : "");
+    clearTimeout(el.__t); el.__t = setTimeout(function () { el.remove(); }, 8000);
+  }
   window.__faTrivResume = function () {
     TKEY = ""; TQ = null; SEENQ = ""; CURQ = -1;
     try { closeOv(); } catch (e) {}
@@ -6188,7 +6215,18 @@ function playerPhoto(nm, big) {
         '<div style="font-size:19px;font-weight:900;color:#7cf0c5;text-align:center;margin-top:14px">الفايز: ' + esc(rk[0] ? rk[0].n : "—") + '</div>' +
         '<button id="faTvClose" style="display:block;width:100%;margin-top:20px;border:0;border-radius:16px;padding:16px;font:inherit;font-size:17px;font-weight:900;background:linear-gradient(135deg,#37d39b,#1f9d78);color:#04231a">تمام</button>');
       var cb = document.getElementById("faTvClose");
-      if (cb) cb.onclick = function () { closeOv(); if (isHost()) { var rr = room(); if (rr) put(rr.id, "tq2", ""); } TQ = null; SEENQ = ""; };
+      if (cb) cb.onclick = function () {
+        closeOv();
+        if (isHost()) {
+          var rr = room();
+          if (rr) {
+            /* نهاية طبيعية: امسح الماتش. خروج في النص: اكتب إن المضيف خرج */
+            if (TQ && TQ.ph !== "end") put(rr.id, "tq2", JSON.stringify({ closed: 1, by: nameOfId(meId()), ts: Date.now() }));
+            else put(rr.id, "tq2", "");
+          }
+        }
+        TQ = null; SEENQ = "";
+      };
       return;
     }
   }
@@ -6437,6 +6475,10 @@ function playerPhoto(nm, big) {
         var row = (list || []).filter(function (x) { return x.k === "tq2"; })[0];
         var v = row ? row.v : "";
         if (!v) { if (TQ) { TQ = null; closeOv(); } return; }
+        try {
+          var pre = typeof v === "string" ? JSON.parse(v) : v;
+          if (pre && pre.closed) { if (TQ) { TQ = null; closeOv(); tvClosed(pre.by || ""); } return; }
+        } catch (e0) {}
         try { var t = typeof v === "string" ? JSON.parse(v) : v; } catch (e) { return; }
         if (!t || !t.qs) { if (TQ) { TQ = null; closeOv(); } return; }
         ANSROWS = (list || []).filter(function (x) { return String(x.k).indexOf("ta:") === 0; });
@@ -8263,13 +8305,13 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     ".fa-counts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}",
     ".fa-counts span{white-space:nowrap}",
     ".fa-stage{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:#cfe9df;opacity:.9}",
-    ".fa-edge3{display:flex;align-items:center;gap:6px;font-size:11px;color:#cfe9df;margin:2px 0 0;flex-wrap:wrap}",
+    ".fa-edge3{display:flex;align-items:center;justify-content:flex-start;gap:6px;font-size:11px;color:#cfe9df;margin:2px 0 0;flex-wrap:wrap}",
     ".fa-stage .dom-t{pointer-events:none!important}",
     "#faChatFab{position:fixed;inset-inline-start:10px;top:86px;z-index:9997;width:38px;height:38px;border-radius:50%;border:1px solid rgba(124,240,197,.5);background:rgba(12,34,28,.92);color:#eafff6;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}",
     "#roomView .rv-top>#faChatFab{position:relative!important;inset:auto!important;inset-inline-start:auto!important;top:auto!important;flex:0 0 auto;width:34px;height:34px;font-size:15px;margin:0}",
     "#faDomBar .dom-bar{font-size:11px!important;padding:4px 8px!important;margin:0 0 4px!important;background:transparent!important;border:0!important}",
     "#faDomBar .dom-mini{font-size:11px!important;padding:2px 6px!important}",
-    "#faDomTgt .fa-tgt{margin:0;font-size:11px;color:#cfe9df;opacity:.95;white-space:nowrap}",
+    "#faDomTgt .fa-tgt{display:flex;align-items:center;gap:6px;margin:0;padding:0 2px;font-size:11px;color:#cfe9df;opacity:.95;white-space:nowrap}",
     "#faDomEdge .fa-tgt .dom-mini{font-size:11px!important;padding:1px 6px!important;margin:0 2px!important}",
     ".fa-dom-board-ph{min-height:38vh;border-radius:16px;background:radial-gradient(circle at 50% 0,#0f3b2e,#06201a);border:1px solid rgba(255,255,255,.12);margin:2px 0}",
     "#faDomSlot{display:block}"
@@ -10370,7 +10412,22 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     var on = st && st.aba && st.aba.on;
     var b = document.getElementById("faAbaBox");
     if (!on) { if (b) b.remove(); showWhoami(); return; }
-    if (r.status === "lobby") { if (b) b.remove(); showWhoami(); return; }
+    if (r.status === "lobby") {
+      if (b) b.remove();
+      showWhoami();
+      if (SOLO) {
+        var note = document.getElementById("faAbaNote");
+        if (!note) {
+          note = document.createElement("div");
+          note.id = "faAbaNote";
+          note.style.cssText = "margin:10px 2px;padding:12px 14px;border-radius:14px;background:rgba(124,240,197,.12);border:1px solid rgba(124,240,197,.45);color:#eafff6;font:800 14px system-ui,sans-serif;text-align:center";
+          document.getElementById("roomView").appendChild(note);
+        }
+        note.textContent = "بنجهّز العباقرة… بنضيف الخصم ونبدأ";
+      }
+      return;
+    }
+    var stale = document.getElementById("faAbaNote"); if (stale) stale.remove();
     hideWhoami(); retitle();
     var A = st.aba;
     b = box(); if (!b) return;
@@ -10602,13 +10659,28 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
         if (r === undefined) return null;
         return putAba(startState()).then(function () {
           try { loop(); } catch (e) {}
-          if (!soloMode || !window.__faAddBots) return null;
-          return window.__faAddBots(3).then(function () {
-            return new Promise(function (res) { setTimeout(res, 2500); });
-          }).then(function () {
-            var b = document.getElementById("rvStart");
-            if (b && !b.hidden) b.click();
-          });
+          if (!soloMode) return null;
+          /* البوتات والبدء: محاولات متكررة لحد ما الغرفة تبقى «بتلعب» فعلاً.
+             مرة واحدة كانت كفاية في التست، لكن لاعب حقيقي بيقف على «محتاجين لاعبين» لو أول محاولة فشلت. */
+          function count() {
+            var S = window.Arena && window.Arena.state;
+            return ((S && S.players) || []).filter(function (p) { return !p.left_at; }).length;
+          }
+          function round(i) {
+            var r2 = room();
+            if (r2 && r2.status && r2.status !== "lobby") return null;
+            if (i >= 6) return null;
+            var add = (count() >= 2 || !window.__faAddBots) ? Promise.resolve(0)
+              : Promise.resolve(window.__faAddBots(3)).catch(function () { return 0; });
+            return add.then(function () {
+              return new Promise(function (res) { setTimeout(res, 1300); });
+            }).then(function () {
+              var b = document.getElementById("rvStart");
+              if (b && !b.hidden && !b.disabled) b.click();
+              return new Promise(function (res) { setTimeout(res, 1400); });
+            }).then(function () { return round(i + 1); });
+          }
+          return round(0);
         });
       }).catch(function () { warn("حصلت مشكلة في تجهيز العباقرة — جرّب تاني"); });
     });
@@ -12155,6 +12227,8 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   document.addEventListener("click", function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest("#faBackPill") : null;
     if (b) setTimeout(maybe, 600);
+    var lv = ev.target && ev.target.closest ? ev.target.closest("#rvLeave") : null;
+    if (lv) { try { if (window.__faTrivHostLeave) window.__faTrivHostLeave(); } catch (e) {} }
   }, true);
   var orig = window.__faShowRoom;
   if (typeof orig === "function") {
