@@ -10964,8 +10964,8 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     if (!r || r.game_key !== "quick") return;
     var st = r.state || {};
     if (st.step !== "buzz" || !st.b || !A.me || st.b.p !== A.me.playerId) {
-      var bo = document.getElementById("gvBody"), so = bo && bo.querySelector("#faQOpts");
-      if (so) { so.remove(); var ip2 = bo.querySelector("[data-in]"); if (ip2 && ip2.parentNode) ip2.parentNode.style.display = ""; }
+      var so = document.getElementById("faQOpts");
+      if (so) { so.remove(); var ip2 = document.querySelector("#gvBody [data-in]"); if (ip2 && ip2.parentNode) ip2.parentNode.style.display = ""; }
       return;
     }
     var body = document.getElementById("gvBody");
