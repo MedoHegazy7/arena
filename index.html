@@ -10169,6 +10169,8 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     var R = A.state.room;
     var box = document.getElementById('faHomeOut');
     if (!R || R.status !== 'lobby') { if (box) box.remove(); return; }
+    /* على الموبايل الزرار العايم ده بيغطي أزرار اللوبي — الغرفة فيها × ورجوع للرئيسية أصلاً */
+    if (window.innerWidth <= 430) { if (box) box.remove(); return; }
     if (box) return;
     box = document.createElement('button');
     box.id = 'faHomeOut';
