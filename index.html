@@ -11836,6 +11836,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     if (!st || !st.room) return false;
     var rv = document.getElementById("roomView");
     if (!rv) return false;
+    if (!rv.hidden && rv.getBoundingClientRect().height > 0 && !rv.classList.contains("faHidden")) return false;
     try { rv.classList.remove("faHidden"); } catch (e) {}
     rv.hidden = false;
     try { document.body.classList.add("modal-open"); } catch (e) {}
