@@ -12027,8 +12027,10 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     var ids = ["faChat", "faChatFab", "faChatBubble", "faChatOpen", "faChatBar"];
     ids.forEach(function (id) {
       var els = document.querySelectorAll("#" + id);
+      var rvEl = document.getElementById("roomView");
       for (var i = 0; i < els.length; i++) {
         var e = els[i];
+        if (rvEl && rvEl.contains(e)) continue;   /* جوّه الغرفة مانلمسهاش */
         if (!inRoom) e.style.display = "none";
         else if (e.style.display === "none") e.style.display = "";
       }
@@ -12037,6 +12039,57 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
 
   setInterval(function () { try { fixNums(); chatToggle(); } catch (e) {} }, 900);
   document.addEventListener("DOMContentLoaded", function () { try { fixNums(); chatToggle(); } catch (e) {} });
+})();
+</script>
+<script id="faImpFix">
+/* FRIENDS ARENA — بوت في الإمبوستر + نهاية المافيا */
+(function () {
+  if (window.__faImpFix) return;
+  window.__faImpFix = 1;
+
+  function room() { var s = window.Arena && window.Arena.state; return (s && s.room) || null; }
+  function isHost() {
+    var s = window.Arena && window.Arena.state, r = room(), me = (s && s.me) || {};
+    return !!(r && r.host_id && me && r.host_id === me.userId);
+  }
+
+  /* 1) الإمبوستر: زرار يضيف بوت، عشان اتنين + بوت يقدروا يبدأوا */
+  function botBtn() {
+    var r = room();
+    var old = document.getElementById("faImpBot");
+    if (!r || r.game_key !== "imposter" || r.status !== "lobby" || !isHost()) { if (old) old.remove(); return; }
+    if (old) return;
+    var host = document.getElementById("rvStart");
+    if (!host || !host.parentNode) return;
+    var b = document.createElement("button");
+    b.id = "faImpBot"; b.type = "button"; b.textContent = "🤖 ضيف بوت";
+    b.style.cssText = "display:block;width:100%;margin:8px 0 6px;border:1px solid rgba(90,190,255,.55);background:rgba(90,190,255,.12);color:#cdeaff;border-radius:14px;padding:12px;font:inherit;font-size:15px;font-weight:800;cursor:pointer";
+    b.onclick = function () {
+      b.disabled = true; b.textContent = "بضيف…";
+      Promise.resolve(window.Arena.fillWithBots()).then(function (n) {
+        b.disabled = false; b.textContent = "🤖 ضيف بوت";
+        if (!n) { b.textContent = "مش قادر أضيف — جرّب تاني"; setTimeout(function () { b.textContent = "🤖 ضيف بوت"; }, 2500); }
+      }).catch(function () { b.disabled = false; b.textContent = "🤖 ضيف بوت"; });
+    };
+    host.parentNode.insertBefore(b, host);
+  }
+
+  /* 2) مافيا: «لعبة جديدة» على شاشة النهاية كانت بتبعت next على غرفة خلصت = 400 */
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("[data-a]") : null;
+    if (!b) return;
+    var r = room();
+    if (!r || r.game_key !== "mafia" || r.status !== "over") return;
+    var a = b.getAttribute("data-a");
+    if (a !== "next" && a !== "start") return;
+    ev.preventDefault(); ev.stopPropagation();
+    if (!isHost()) return;
+    try {
+      Promise.resolve(window.Arena.startGame()).catch(function () {});
+    } catch (e) {}
+  }, true);
+
+  setInterval(function () { try { botBtn(); } catch (e) {} }, 900);
 })();
 </script>
 </body>
