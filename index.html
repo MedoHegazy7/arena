@@ -11917,5 +11917,45 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   }, 700);
 })();
 </script>
+<script id="faPick">
+/* FRIENDS ARENA — اللمسة بتبان على طول
+   الضغط على إجابة/تصويت كان بيستنى رد السيرفر (لحد ٢٢ ثانية) قبل أي تغيير على الشاشة. */
+(function () {
+  if (window.__faPick) return;
+  window.__faPick = 1;
+  var SEL = "[data-o],[data-opt],[data-v],[data-vote],[data-aba-opt],[data-faq]";
+  function isPick(b) { try { return b && b.matches && b.matches(SEL); } catch (e) { return false; } }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var b = t && t.closest ? t.closest("button") : null;
+    if (!b) return;
+    var rv = document.getElementById("roomView");
+    if (!rv || !rv.contains(b)) return;
+    if (isPick(b)) {
+      var box = b.parentNode, sibs = box ? box.querySelectorAll(SEL) : [], i;
+      for (i = 0; i < sibs.length; i++) {
+        if (sibs[i] === b) continue;
+        sibs[i].style.opacity = ".45";
+        sibs[i].style.borderColor = "rgba(255,255,255,.18)";
+        sibs[i].style.background = "rgba(255,255,255,.05)";
+      }
+      b.style.opacity = "1";
+      b.style.borderColor = "#5abeff";
+      b.style.background = "rgba(90,190,255,.22)";
+      b.style.boxShadow = "0 0 0 2px rgba(90,190,255,.35)";
+      b.setAttribute("data-fa-picked", "1");
+      return;
+    }
+    /* أزرار فعلية زي «صوّت» و«أنقذ»: تبان مضغوطة فورًا */
+    var txt = (b.textContent || "").trim();
+    if (/^(صوّت|أنقذ|اقتل|افحص|دق الجرس|أنا!)/.test(txt)) {
+      b.setAttribute("data-fa-picked", "1");
+      b.style.filter = "brightness(1.25)";
+      b.style.boxShadow = "0 0 0 2px rgba(55,211,155,.55)";
+      setTimeout(function () { if (b.getAttribute("data-fa-picked")) { b.style.filter = ""; b.style.boxShadow = ""; } }, 2200);
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
