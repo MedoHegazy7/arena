@@ -5998,7 +5998,7 @@ function playerPhoto(nm, big) {
     OV.innerHTML = '<div style="max-width:420px;margin:0 auto">' + html + '</div>';
     return OV;
   }
-  function closeOv() { var o = document.getElementById("faTvOv"); if (o) o.remove(); OV = null; }
+  function closeOv() { var o = document.getElementById("faTvOv"); if (o) o.remove(); OV = null; SEENQ = ""; }
 
   /* ===== مساعدات الحالة ===== */
   function clone() { return JSON.parse(JSON.stringify(TQ)); }
