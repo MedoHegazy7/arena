@@ -11967,5 +11967,77 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   }, true);
 })();
 </script>
+<script id="faSoloFix">
+/* FRIENDS ARENA — أزرار «العب لوحدك» + أرقام مقلوبة + فقاعة شات */
+(function () {
+  if (window.__faSoloFix) return;
+  window.__faSoloFix = 1;
+
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* 1) الزرار الأصلي بيروح لـ Ga اللي بيحاول يضيف بوت قبل ما الغرفة تجهز.
+        هنا بنعمل نفس التتابع بأنفسنا، بمحاولتين. */
+  document.addEventListener("click", function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest("[data-solo]") : null;
+    if (!el) return;
+    var A = window.Arena;
+    if (!A || !A.createRoom) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    var game = el.getAttribute("data-solo");
+    var name = (A.savedName && A.savedName()) || "";
+    if (!name) return;
+    (async function () {
+      try {
+        if (!await A.createRoom({ name: name, game: game })) return;
+        var n = await A.fillWithBots();
+        if (!n) { await sleep(1500); n = await A.fillWithBots(); }
+        if (!n) return;
+        await A.startGame();
+      } catch (e) {}
+    })();
+  }, true);
+
+  /* 2) الأرقام زي «1 / 3» كانت بتتقلب في RTL */
+  var RE = /^\s*\d+\s*\/\s*\d+\s*$/;
+  function fixNums() {
+    var zones = [document.getElementById("roomView"), document.querySelector("#root main.wrap"), document.body];
+    var seen = 0;
+    zones.forEach(function (z) {
+      if (!z || seen > 400) return;
+      var els = z.querySelectorAll("span,b,small,div,p,li");
+      for (var i = 0; i < els.length && seen < 400; i++) {
+        var e = els[i];
+        if (e.children.length) continue;
+        var t = (e.textContent || "");
+        if (!RE.test(t)) continue;
+        seen++;
+        if (e.getAttribute("dir") !== "ltr") {
+          e.setAttribute("dir", "ltr");
+          e.style.unicodeBidi = "isolate";
+        }
+      }
+    });
+  }
+
+  /* 3) فقاعة الشات ما تفضلش على الرئيسية بعد الخروج */
+  function chatToggle() {
+    var rv = document.getElementById("roomView");
+    var inRoom = !!(rv && !rv.hidden && rv.getBoundingClientRect().height > 0);
+    var ids = ["faChat", "faChatFab", "faChatBubble", "faChatOpen", "faChatBar"];
+    ids.forEach(function (id) {
+      var els = document.querySelectorAll("#" + id);
+      for (var i = 0; i < els.length; i++) {
+        var e = els[i];
+        if (!inRoom) e.style.display = "none";
+        else if (e.style.display === "none") e.style.display = "";
+      }
+    });
+  }
+
+  setInterval(function () { try { fixNums(); chatToggle(); } catch (e) {} }, 900);
+  document.addEventListener("DOMContentLoaded", function () { try { fixNums(); chatToggle(); } catch (e) {} });
+})();
+</script>
 </body>
 </html>
