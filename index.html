@@ -11825,9 +11825,11 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     }
     var state;
     try { state = JSON.stringify(r.state || {}); } catch (e) { state = "?"; }
+    var sec;
+    try { sec = JSON.stringify(s.secret || null); } catch (e) { sec = "?"; }
     return [r.id, r.code, r.status, r.round, r.game_key, r.host_id, r.max_players,
       state, ps.join("|"), me.playerId || "", s.roomId || "",
-      s.online ? 1 : 0, s.cardOpen ? 1 : 0].join("#");
+      s.online ? 1 : 0, s.cardOpen ? 1 : 0, sec].join("#");
   }
 
   window.__faRoomSkip = function () {
