@@ -10339,6 +10339,8 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     if (!host) return;
     Array.prototype.forEach.call(host.children, function (c) {
       if (c.id === "faAbaBox") return;
+      /* هيدر الغرفة فيه × الخروج — كان بيتخفي فمكانش فيه أي طريقة للخروج */
+      if (c.classList && c.classList.contains("rv-top")) return;
       var keep = /close|rvX|^×$/.test((c.id || "") + (c.textContent || "").slice(0, 2));
       if (keep) return;
       c.style.display = "none";
@@ -10502,6 +10504,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     readState().then(function (st) {
       ABAON = !!(st && st.aba && st.aba.on);
       if (!ABAON) { var b0 = document.getElementById("faAbaBox"); if (b0) b0.remove(); return; }
+      retitle();
       paint(st);
       try { hostTick(); } catch (e) {}
     });
@@ -10581,6 +10584,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
         if (r === null) { window.__faFlow = 0; warn("الغرفة اتأخرت في الفتح — جرّب تاني"); return null; }
         if (r === undefined) return null;
         return putAba(startState()).then(function () {
+          try { loop(); } catch (e) {}
           if (!soloMode || !window.__faAddBots) return null;
           return window.__faAddBots(3).then(function () {
             return new Promise(function (res) { setTimeout(res, 2500); });
