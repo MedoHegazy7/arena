@@ -4057,7 +4057,7 @@ function playerPhoto(nm, big) {
           if (id === myId()) return "";
           return '<button class="fa-vote-btn pick" data-vote="' + esc(id) + '">' + esc(p.name) + "</button>";
         }).join("") + "</div>" +
-        '<p class="fa-vote-n">صوّتوا: ' + voteN + " / " + all.length + "</p>";
+        '<p class="fa-vote-n">صوّتوا: ' + voteN + " / " + all.length + "</p>" + (isHost() ? '<button class="fa-vote-btn ghost" id="faCloseVote">اقفل التصويت</button>' : "");
     } else if (V.closed) {
       var t = tallyVotes();
       var acc = V.accused || t.accused;
@@ -4067,11 +4067,24 @@ function playerPhoto(nm, big) {
     } else {
       html = '<div class="fa-vote-h">مستنيين باقي الأصوات</div>' +
         '<p class="fa-vote-n">صوّتوا: ' + voteN + " / " + all.length + "</p>" +
-        '<p class="fa-vote-n">صوتك: <b>' + esc(nameOf(mineVote)) + "</b></p>";
+        '<p class="fa-vote-n">صوتك: <b>' + esc(nameOf(mineVote)) + "</b></p>" + (isHost() ? '<button class="fa-vote-btn ghost" id="faCloseVote">اقفل التصويت</button>' : "");
     }
     if (box.getAttribute("data-html") !== html) { box.innerHTML = html; box.setAttribute("data-html", html); }
     var b1 = $("faReady"); if (b1) b1.onclick = function () { if (!V.sub) return; V.ready[myId()] = 1; V.lastReady = Date.now(); send(r, "ready", {}); paintVote(r); };
     var b2 = $("faForce"); if (b2) b2.onclick = function () { V.closed = false; hostForceVote(r); };
+    /* المضيف يقفل التصويت بالأصوات اللي موجودة — لو حد واقف بره الغرفة */
+    var b3 = $("faCloseVote");
+    if (b3) b3.onclick = function () {
+      var tt = tallyVotes();
+      V.accused = tt.accused; V.closed = true;
+      send(r, "tally", { accused: tt.accused });
+      var vkey = voteKey(r);
+      if (V.revealed !== vkey) {
+        V.revealed = vkey;
+        setTimeout(function () { call("reveal_round", { p_room_id: r.id }); }, 1600);
+      }
+      paintVote(r);
+    };
     var picks = box.querySelectorAll("[data-vote]");
     for (var i = 0; i < picks.length; i++) {
       picks[i].onclick = function () {
