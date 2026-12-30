@@ -1436,16 +1436,20 @@ setInterval(function(){try{
     var q = st.q || {};
     return '<p class="gv-q">' + esc(q.p || "…") + "</p>";
   }
+  /* بنك التلاتين بيرجّع ٦ خانات، اتنين فيهم فاضيين: «undefined توتنهام» و«بميلان» */
+  function cleanOpts(o) {
+    return (o || []).filter(function (x) { return x !== null && x !== undefined && String(x).trim() !== ""; });
+  }
   function opts(st, action, cls) {
-    var q = st.q || {}, o = q.o || [];
+    var q = st.q || {}, o = cleanOpts(q.o);
     return '<div class="gv-opts">' + o.map(function (t, i) {
-      return '<button class="gv-opt" data-a="' + action + '" data-i="' + i + '"><b>' + LBL[i] + "</b>" + esc(t) + "</button>";
+      return '<button class="gv-opt" data-a="' + action + '" data-i="' + i + '"><b>' + LBL[i] + "</b> " + esc(t) + "</button>";
     }).join("") + "</div>";
   }
   function optsStatic(st, right) {
-    var q = st.q || {}, o = q.o || [];
+    var q = st.q || {}, o = cleanOpts(q.o);
     return '<div class="gv-opts">' + o.map(function (t, i) {
-      return '<button class="gv-opt' + (right === i ? " right" : "") + '" data-a="none"><b>' + LBL[i] + "</b>" + esc(t) + "</button>";
+      return '<button class="gv-opt' + (right === i ? " right" : "") + '" data-a="none"><b>' + LBL[i] + "</b> " + esc(t) + "</button>";
     }).join("") + "</div>";
   }
   function wait(t) { return '<p class="gv-wait">' + esc(t) + "</p>"; }
@@ -6004,6 +6008,12 @@ function playerPhoto(nm, big) {
   window.__faTrivStart = function (n, cats, md) { if (!BANK) return "NOBANK"; startMatch(n, cats, md); return "OK"; };
   window.__faTrivPicker = function (f) { picker(f); };
   window.__faTrivState = function () { return TQ; };
+  /* الرجوع لغرفة فيها ماتش شغال: ننسى الحالة المحلية عشان الدورة تقرا tq2 من السيرفر وترسم من جديد */
+  window.__faTrivResume = function () {
+    TKEY = ""; TQ = null; SEENQ = ""; CURQ = -1;
+    try { closeOv(); } catch (e) {}
+    return true;
+  };
 
   function overlay(html) {
     if (!OV) {
@@ -6012,6 +6022,9 @@ function playerPhoto(nm, big) {
       OV.style.cssText = "position:fixed;inset:0;z-index:2147483550;background:#050a12;color:#e8eef7;padding:18px 14px;overflow:auto";
       document.body.appendChild(OV);
     }
+    /* الأوفرلاي لازم يفضل ثابت ومالي الشاشة كل مرة بنرسم — كان بيفضل 0×0 بعد الرجوع للماتش */
+    OV.style.cssText = "position:fixed;inset:0;z-index:2147483550;background:#050a12;color:#e8eef7;padding:18px 14px;overflow:auto";
+    if (!OV.parentNode) document.body.appendChild(OV);
     OV.innerHTML = '<div style="max-width:420px;margin:0 auto">' + html + '</div>';
     return OV;
   }
@@ -8250,11 +8263,13 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     ".fa-counts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}",
     ".fa-counts span{white-space:nowrap}",
     ".fa-stage{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:#cfe9df;opacity:.9}",
+    ".fa-edge3{display:flex;align-items:center;gap:6px;font-size:11px;color:#cfe9df;margin:2px 0 0;flex-wrap:wrap}",
     ".fa-stage .dom-t{pointer-events:none!important}",
     "#faChatFab{position:fixed;inset-inline-start:10px;top:86px;z-index:9997;width:38px;height:38px;border-radius:50%;border:1px solid rgba(124,240,197,.5);background:rgba(12,34,28,.92);color:#eafff6;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}",
+    "#roomView .rv-top>#faChatFab{position:relative!important;inset:auto!important;inset-inline-start:auto!important;top:auto!important;flex:0 0 auto;width:34px;height:34px;font-size:15px;margin:0}",
     "#faDomBar .dom-bar{font-size:11px!important;padding:4px 8px!important;margin:0 0 4px!important;background:transparent!important;border:0!important}",
     "#faDomBar .dom-mini{font-size:11px!important;padding:2px 6px!important}",
-    "#faDomEdge .fa-tgt{margin-inline-start:10px;font-size:11px;color:#cfe9df;opacity:.95;white-space:nowrap}",
+    "#faDomTgt .fa-tgt{margin:0;font-size:11px;color:#cfe9df;opacity:.95;white-space:nowrap}",
     "#faDomEdge .fa-tgt .dom-mini{font-size:11px!important;padding:1px 6px!important;margin:0 2px!important}",
     ".fa-dom-board-ph{min-height:38vh;border-radius:16px;background:radial-gradient(circle at 50% 0,#0f3b2e,#06201a);border:1px solid rgba(255,255,255,.12);margin:2px 0}",
     "#faDomSlot{display:block}"
@@ -8289,7 +8304,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     if (!on) {
       stage.classList.remove("fa-dom");
       var a = $("faDomEdge"), b = $("faDomStage"), f = $("faChatFab"), sl = $("faDomSlot");
-      if (a) a.remove(); if (b) b.remove(); if (f) f.remove(); if (sl) sl.remove(); var p2 = $("faDomBoard"); if (p2) p2.remove();
+      if (a) a.remove(); if (b) b.remove(); if (f) f.remove(); if (sl) sl.remove(); var p2 = $("faDomBoard"); if (p2) p2.remove(); var p3 = $("faDomTgt"); if (p3) p3.remove();
       return;
     }
     stage.classList.add("fa-dom");
@@ -8309,11 +8324,18 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       '<div class="fa-edge2"><span>الخزن <b>' + num(s.bny) + '</b></span><span class="fa-counts">' + counts + "</span></div>";
     if (edge.getAttribute("data-h") !== html) { edge.innerHTML = html; edge.setAttribute("data-h", html); }
 
-    /* الهدف rides on the top edge; the bar keeps the match score and its cup call */
+    /* الهدف في صف لوحده تحت الحواف — كان فوق «دورك» بالظبط */
     var tgtEl = document.querySelector("#faDomBar .fa-tgt");
     if (tgtEl) {
-      var turnSlot = edge.querySelector(".fa-turn");
-      if (turnSlot && tgtEl.parentNode !== turnSlot) turnSlot.appendChild(tgtEl);
+      var tgtRow = $("faDomTgt");
+      if (!tgtRow) {
+        tgtRow = document.createElement("div");
+        tgtRow.id = "faDomTgt";
+        tgtRow.className = "fa-edge3";
+      }
+      if (edge.parentNode && tgtRow.previousSibling !== edge) edge.parentNode.insertBefore(tgtRow, edge.nextSibling);
+      if (tgtEl.parentNode !== tgtRow) tgtRow.appendChild(tgtEl);
+      tgtRow.style.display = tgtEl.parentNode === tgtRow ? "flex" : "none";
     }
 
     /* the match bar keeps its own content (score, target picker, cup call) — it just moves to the bottom edge */
@@ -8372,7 +8394,9 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       fab.id = "faChatFab"; fab.type = "button"; fab.textContent = "\u{1F4AC}";
       fab.setAttribute("aria-label", "الشات");
       fab.onclick = function () { var b = $("faChatOpen"); if (b) b.click(); };
-      document.body.appendChild(fab);
+      /* جوّه هيدر الغرفة: الغرفة نفسها stacking context بـ z-index 60، فأي حاجة على body بتغطيها */
+      var top = document.querySelector("#roomView .rv-top");
+      if (top) top.appendChild(fab); else document.body.appendChild(fab);
     }
   }
 
@@ -10882,7 +10906,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
 /* ===== أزرار «قوائم الشلة» اللي مفيهاش أكشن: تتشال بدل ما تضحك على اللاعب ===== */
 (function () {
   if (window.__faPolish) return; window.__faPolish = 1;
-  var HIDE = { sideTopMore: 1, sideCupMore: 1, sidePlayersMore: 1, sideGearMore: 1 };
+  var HIDE = { sidePlayersMore: 1, sideGearMore: 1 };
   function clean() {
     for (var id in HIDE) {
       var b = document.getElementById(id);
@@ -11981,26 +12005,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
 
   /* 1) الزرار الأصلي بيروح لـ Ga اللي بيحاول يضيف بوت قبل ما الغرفة تجهز.
         هنا بنعمل نفس التتابع بأنفسنا، بمحاولتين. */
-  document.addEventListener("click", function (ev) {
-    var el = ev.target && ev.target.closest ? ev.target.closest("[data-solo]") : null;
-    if (!el) return;
-    var A = window.Arena;
-    if (!A || !A.createRoom) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    var game = el.getAttribute("data-solo");
-    var name = (A.savedName && A.savedName()) || "";
-    if (!name) return;
-    (async function () {
-      try {
-        if (!await A.createRoom({ name: name, game: game })) return;
-        var n = await A.fillWithBots();
-        if (!n) { await sleep(1500); n = await A.fillWithBots(); }
-        if (!n) return;
-        await A.startGame();
-      } catch (e) {}
-    })();
-  }, true);
+  /* الهاندلر المكرر اتشال: زرار «العب لوحدك» بيمسكه __faSolo (اختيار المستوى + النية) */
 
   /* 2) الأرقام زي «1 / 3» كانت بتتقلب في RTL */
   var RE = /^\s*\d+\s*\/\s*\d+\s*$/;
@@ -12103,5 +12108,38 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   #faChat,#faChatOpen,#faChatFab{z-index:2147483000!important}
 }
 </style>
+<script id="faTvResume">
+/* FRIENDS ARENA — الرجوع لماتش تحدي المعلومات شغال: نعيد بناء الأوفرلاي من tq2 */
+(function () {
+  if (window.__faTvResume) return;
+  window.__faTvResume = 1;
+  function vis() {
+    var o = document.getElementById("faTvOv");
+    if (!o) return false;
+    try { var b = o.getBoundingClientRect(); return b.width > 100 && b.height > 100; } catch (e) { return false; }
+  }
+  function kick() {
+    try { if (window.__faTrivResume) window.__faTrivResume(); } catch (e) {}
+  }
+  function maybe() {
+    var A = window.Arena && window.Arena.state, r = A && A.room;
+    if (!r || r.game_key !== "trivia") return;
+    setTimeout(function () { if (!vis()) kick(); }, 1200);
+    setTimeout(function () { if (!vis()) kick(); }, 3600);
+  }
+  window.addEventListener("pageshow", maybe);
+  window.addEventListener("popstate", function () { setTimeout(maybe, 400); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") maybe(); });
+  window.addEventListener("arena:ready", maybe);
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("#faBackPill") : null;
+    if (b) setTimeout(maybe, 600);
+  }, true);
+  var orig = window.__faShowRoom;
+  if (typeof orig === "function") {
+    window.__faShowRoom = function () { var r = orig.apply(this, arguments); setTimeout(maybe, 700); return r; };
+  }
+})();
+</script>
 </body>
 </html>
