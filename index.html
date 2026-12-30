@@ -5965,6 +5965,9 @@ function playerPhoto(nm, big) {
       n: qs.length, qs: qs, pool: pool.slice(take), qi: 0, ph: "ask", sc: {}, ts: Date.now(),
       mode: md || "turn", order: order, ti: 0, owner: null, out: {}, off: {}, lv: lv, qts: Date.now(), limit: 25000
     };
+    /* كارت واحد عشوائي لكل لاعب — مخفي لحد ما يستخدمه */
+    t.card = {}; t.clog = []; t.shield = {}; t.mirror = {}; t.frozen = {}; t.dbl = {};
+    order.forEach(function (p) { t.card[p] = CARDKEYS[Math.floor(Math.random() * CARDKEYS.length)]; });
     TQ = t; put(r.id, "tq2", t);
   }
   window.__faTrivStart = function (n, cats, md) { if (!BANK) return "NOBANK"; startMatch(n, cats, md); return "OK"; };
@@ -6048,7 +6051,7 @@ function playerPhoto(nm, big) {
   function render() {
     var r = room();
     if (!TQ || !r || r.game_key !== "trivia") { closeOv(); return; }
-    var key = TQ.qi + ":" + TQ.ph + ":" + (TQ.owner || "") + ":" + (TQ.ti || 0) + ":" + JSON.stringify(myOff()) + ":" + (myLv().fifty) + (myLv().swap) + (myLv().poll);
+    var key = TQ.qi + ":" + TQ.ph + ":" + (TQ.owner || "") + ":" + (TQ.ti || 0) + ":" + JSON.stringify(myOff()) + ":" + (myLv().fifty) + (myLv().swap) + (myLv().poll) + ":" + (myCard() || "") + ":" + ((TQ.clog || []).length);
     if (key === SEENQ && TQ.ph !== "rev") return;
     SEENQ = key;
     var q = curQ();
@@ -6088,7 +6091,7 @@ function playerPhoto(nm, big) {
       var wait = "";
       if (!canA && TQ.mode === "turn") wait = '<div style="text-align:center;font-size:15px;font-weight:800;opacity:.85;margin:16px 0">دور ' + esc(who) + ' — استنى سؤاله</div>';
       if (!canA && TQ.mode === "bell" && TQ.owner) wait = '<div style="text-align:center;font-size:15px;font-weight:800;opacity:.85;margin:16px 0">' + esc(who) + ' بيفكر…</div>';
-      overlay(head + topRow() + turnLine() + qtext + opts + scLine + bell + wait + lifeBar(canA) + (POLLSHOW.qi === TQ.qi && POLLSHOW.text ? '<div style="margin-top:12px;padding:11px;border-radius:12px;background:rgba(90,190,255,.12);border:1px solid rgba(90,190,255,.35);font-size:13px;line-height:1.8">' + POLLSHOW.text + '</div>' : ""));
+      overlay(head + topRow() + cardLogLine() + turnLine() + qtext + opts + scLine + bell + wait + cardBar(canA) + (POLLSHOW.qi === TQ.qi && POLLSHOW.text ? '<div style="margin-top:12px;padding:11px;border-radius:12px;background:rgba(90,190,255,.12);border:1px solid rgba(90,190,255,.35);font-size:13px;line-height:1.8">' + POLLSHOW.text + '</div>' : ""));
       if (canA) {
         Array.prototype.forEach.call(document.querySelectorAll("[data-o]"), function (b) {
           b.onclick = function () {
@@ -6101,12 +6104,12 @@ function playerPhoto(nm, big) {
       }
       var bb = document.getElementById("faTvBell");
       if (bb) bb.onclick = function () { var t = clone(); t.owner = meId(); t.qts = Date.now(); TQ = t; SEENQ = ""; put(room().id, "tq2", t); render(); };
-      wireLife(canA);
+      wireCard(canA);
       return;
     }
 
     if (TQ.ph === "rev") {
-      overlay(head + topRow() + qtext +
+      overlay(head + topRow() + cardLogLine() + qtext +
         perm.map(function (oi, j) {
           var isC = j === cd, ok = isC, mine = (ansOf(TQ.who) === j) && !isC;
           var bg = ok ? "rgba(55,211,155,.22)" : (mine ? "rgba(255,90,90,.18)" : "rgba(255,255,255,.04)");
@@ -6129,6 +6132,98 @@ function playerPhoto(nm, big) {
       if (cb) cb.onclick = function () { closeOv(); if (isHost()) { var rr = room(); if (rr) put(rr.id, "tq2", ""); } TQ = null; SEENQ = ""; };
       return;
     }
+  }
+
+  /* ===== كروت القوة: كارت واحد عشوائي لكل لاعب، مخفي لحد ما يستخدمه ===== */
+  var CARDKEYS = ["steal","swap","freeze","double","fifty","swapq","poll","shield","mirror"];
+  var CARDNAME = {
+    steal: "سرقة نقطة", swap: "بدل مع المتصدر", freeze: "تجميد", double: "السؤال بنقطتين",
+    fifty: "شيل اختيارين", swapq: "غيّر السؤال", poll: "اسأل الشلة", shield: "درع", mirror: "مرآة"
+  };
+  var CARDTARGET = { steal: 1, freeze: 1 };
+  function myCard() { return (TQ && TQ.card && TQ.card[meId()]) || null; }
+  function cardLogLine() {
+    var c = (TQ && TQ.clog) || [];
+    if (!c.length) return "";
+    var e = c[c.length - 1];
+    var txt = esc(nameOfId(e.by)) + " استخدم كارت: " + esc(CARDNAME[e.key] || e.key) +
+      (e.on ? " على " + esc(nameOfId(e.on)) : "") + (e.note ? " — " + esc(e.note) : "");
+    return '<div style="margin:0 0 10px;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,209,102,.45);background:rgba(255,209,102,.12);font-size:12.5px;font-weight:800;color:#ffd166">🎴 ' + txt + '</div>';
+  }
+  function cardBar(canA) {
+    if (!canA) return "";
+    if (!myCard()) return "";
+    return '<div id="faTvCardWrap" style="margin:14px 0 0">' +
+      '<button id="faTvCard" style="display:block;width:100%;border:1px solid rgba(255,209,102,.6);background:rgba(255,209,102,.16);color:#ffe6a8;border-radius:14px;padding:14px;font:inherit;font-size:15px;font-weight:900">🎴 استخدم الكارت</button>' +
+      '<div id="faTvCardPick" style="margin-top:10px"></div></div>';
+  }
+  function wireCard(canA) {
+    if (!canA) return;
+    var b = document.getElementById("faTvCard");
+    if (!b) return;
+    b.onclick = function () {
+      var key = myCard(); if (!key) return;
+      if (!CARDTARGET[key]) { applyCard(key, null); return; }
+      var wrap = document.getElementById("faTvCardPick");
+      if (!wrap) return;
+      var others = liveOrder().filter(function (id) { return id !== meId(); });
+      wrap.innerHTML = '<div style="font-size:13px;opacity:.85;margin-bottom:8px">اختار لاعب:</div>' +
+        others.map(function (id) {
+          return '<button data-t="' + id + '" style="display:block;width:100%;margin-bottom:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:inherit;border-radius:12px;padding:12px;font:inherit;font-size:14.5px;font-weight:800">' + esc(nameOfId(id)) + '</button>';
+        }).join("");
+      Array.prototype.forEach.call(wrap.querySelectorAll("[data-t]"), function (x) {
+        x.onclick = function () { applyCard(key, x.getAttribute("data-t")); };
+      });
+    };
+  }
+  function applyCard(key, target) {
+    if (!TQ || !canAnswer()) return;
+    var me = meId(), t = clone();
+    if (!t.card || t.card[me] !== key) return;
+    function save(note) {
+      delete t.card[me];
+      t.clog = (t.clog || []).concat([{ by: me, key: key, on: target || null, at: Date.now(), note: note || "" }]).slice(-6);
+      TQ = t; SEENQ = ""; put(room().id, "tq2", t); render();
+    }
+    if (target) {
+      if (t.shield && t.shield[target]) { t.shield[target] = 0; return save("اتصدّ بالدرع"); }
+      if (t.mirror && t.mirror[target]) { t.mirror[target] = 0; return save("ارتد بالمرآة"); }
+    }
+    t.sc = t.sc || {};
+    if (key === "steal") { t.sc[target] = Math.max(0, (Number(t.sc[target]) || 0) - 1); t.sc[me] = (Number(t.sc[me]) || 0) + 1; return save(""); }
+    if (key === "swap") {
+      var rk = Object.keys(t.sc).sort(function (a, b) { return (Number(t.sc[b]) || 0) - (Number(t.sc[a]) || 0); });
+      var lead = rk[0];
+      if (!lead || lead === me) return save("مفيش حد فوقك");
+      var a1 = Number(t.sc[me]) || 0, b1 = Number(t.sc[lead]) || 0;
+      t.sc[me] = b1; t.sc[lead] = a1; return save("مع " + nameOfId(lead));
+    }
+    if (key === "freeze") { t.frozen = t.frozen || {}; t.frozen[target] = 1; return save(""); }
+    if (key === "double") { t.dbl = t.dbl || {}; t.dbl[me] = 1; return save(""); }
+    if (key === "shield") { t.shield = t.shield || {}; t.shield[me] = 1; return save(""); }
+    if (key === "mirror") { t.mirror = t.mirror || {}; t.mirror[me] = 1; return save(""); }
+    if (key === "fifty") {
+      var cd = correctDisp(), perm = curPerm(), off = myOff().slice(), pool = [], j;
+      for (j = 0; j < perm.length; j++) if (j !== cd && off.indexOf(j) < 0) pool.push(j);
+      shuffle(pool); pool.slice(0, 2).forEach(function (k2) { off.push(k2); });
+      t.off = t.off || {}; t.off[me] = off; return save("");
+    }
+    if (key === "swapq") {
+      if (!t.pool || !t.pool.length) return save("مفيش سؤال بديل");
+      var ref = t.pool.shift(), q2 = qOf(ref);
+      var perm2 = (q2.o || []).map(function (_, i) { return i; }); shuffle(perm2);
+      t.qs[t.qi] = { c: ref.c, i: ref.i, perm: perm2 };
+      t.qts = Date.now(); t.off = {}; MYANS[t.qi] = undefined; return save("");
+    }
+    if (key === "poll") {
+      var rows = ANSROWS.filter(function (r2) { return String(r2.k).indexOf("ta:" + (TQ.ts || 0) + ":" + TQ.qi + ":") === 0; });
+      var cnt = {}; rows.forEach(function (r2) { var i2 = Number(r2.v); cnt[i2] = (cnt[i2] || 0) + 1; });
+      var perm3 = curPerm(), parts = [];
+      perm3.forEach(function (oi, j2) { if (cnt[j2]) parts.push(esc(curQ().o[oi]) + ": " + cnt[j2]); });
+      POLLSHOW = { qi: TQ.qi, text: parts.length ? "الصالة اختارت — " + parts.join(" · ") : "لسه محدش جاوب في السؤال ده" };
+      return save("");
+    }
+    return save("");
   }
 
   setInterval(function () {
@@ -6202,6 +6297,7 @@ function playerPhoto(nm, big) {
       t.sc = t.sc || {};
       var _fast = (Date.now() - (t.qts || Date.now())) < 8000;
       var _add = (window.__faBonusOn && _fast) ? 2 : 1;
+      if (t.dbl && t.dbl[who]) { _add = 2; t.dbl[who] = 0; }
       t.gain = _add;
       t.sc[who] = (t.sc[who] || 0) + _add;
     }
@@ -6245,7 +6341,14 @@ function playerPhoto(nm, big) {
     if (t.qi + 1 >= t.n) { t.ph = "end"; }
     else {
       t.qi = t.qi + 1; t.ph = "ask"; t.owner = null; t.out = {}; t.off = {}; t.qts = Date.now();
-      if (t.mode === "turn") t.ti = (t.ti + 1) % Math.max(1, (t.order || []).length);
+      if (t.mode === "turn") {
+        var len = Math.max(1, (t.order || []).length), guard = 0;
+        do {
+          t.ti = (t.ti + 1) % len;
+          var nxt = (t.order || [])[t.ti];
+          if (t.frozen && nxt && t.frozen[nxt]) { t.frozen[nxt] = 0; } else { break; }
+        } while (++guard < len);
+      }
     }
     TQ = t; SEENQ = ""; put(room().id, "tq2", t);
   }
