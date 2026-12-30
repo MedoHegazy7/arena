@@ -10334,16 +10334,33 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       }
     } catch (e) {}
   }
+  /* الهيدر (.rv-top) جوّه .rv-inner، فاللي بيتخفي هو ولاد .rv-inner — الهيدر بيفضل ظاهر
+     عشان × الخروج يبقى في متناول اللاعب. المخفي بيتعلّم عشان يترجع تاني. */
+  function abaHide(c) {
+    if (!c || !c.style) return;
+    if (c.style.display !== "none") { c.style.display = "none"; c.setAttribute("data-fa-aba-hid", "1"); }
+  }
   function hideWhoami() {
     var host = document.getElementById("roomView");
     if (!host) return;
+    var inner = host.querySelector(".rv-inner");
     Array.prototype.forEach.call(host.children, function (c) {
-      if (c.id === "faAbaBox") return;
-      /* هيدر الغرفة فيه × الخروج — كان بيتخفي فمكانش فيه أي طريقة للخروج */
+      if (c.id === "faAbaBox" || c === inner) return;
+      var keep = /close|rvX|^×$/.test((c.id || "") + (c.textContent || "").slice(0, 2));
+      if (keep) return;
+      abaHide(c);
+    });
+    if (inner) Array.prototype.forEach.call(inner.children, function (c) {
       if (c.classList && c.classList.contains("rv-top")) return;
       var keep = /close|rvX|^×$/.test((c.id || "") + (c.textContent || "").slice(0, 2));
       if (keep) return;
-      c.style.display = "none";
+      abaHide(c);
+    });
+  }
+  function showWhoami() {
+    Array.prototype.forEach.call(document.querySelectorAll("#roomView [data-fa-aba-hid]"), function (c) {
+      c.style.display = "";
+      c.removeAttribute("data-fa-aba-hid");
     });
   }
 
@@ -10352,8 +10369,8 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     if (!r) { var old = document.getElementById("faAbaBox"); if (old) old.remove(); return; }
     var on = st && st.aba && st.aba.on;
     var b = document.getElementById("faAbaBox");
-    if (!on) { if (b) b.remove(); return; }
-    if (r.status === "lobby") { if (b) b.remove(); return; }
+    if (!on) { if (b) b.remove(); showWhoami(); return; }
+    if (r.status === "lobby") { if (b) b.remove(); showWhoami(); return; }
     hideWhoami(); retitle();
     var A = st.aba;
     b = box(); if (!b) return;
@@ -10503,7 +10520,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     if (!r) { var old = document.getElementById("faAbaBox"); if (old) old.remove(); return; }
     readState().then(function (st) {
       ABAON = !!(st && st.aba && st.aba.on);
-      if (!ABAON) { var b0 = document.getElementById("faAbaBox"); if (b0) b0.remove(); return; }
+      if (!ABAON) { var b0 = document.getElementById("faAbaBox"); if (b0) b0.remove(); showWhoami(); return; }
       retitle();
       paint(st);
       try { hostTick(); } catch (e) {}
