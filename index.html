@@ -10375,6 +10375,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
 
   /* ---------- المضيف: تقدّم اللعبة ---------- */
   var LASTN = 0;
+  var VBOT = { n: 0, ok: false };
   function hostTick() {
     if (!isHost()) return;
     var r = room(); if (!r || r.status === "lobby") return;
@@ -10387,6 +10388,28 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       var answers = teamPlayers.map(function (p) { return getAns(st, p.id || p.playerId); }).filter(function (a) { return a && a.q === A.n; });
       var timeUp = Date.now() > (A.end || 0);
       if (!answers.length && !timeUp) {
+        /* الفريق اللي عليه الدور مفيهوش لاعب بشري = البوت الافتراضي (b: "bot") */
+        if (!teamPlayers.length) {
+          var startAt = (A.end || 0) - 30000;
+          if (Date.now() < startAt + 3500 + (A.n % 3) * 900) return;   /* بيقرا السؤال الأول */
+          if (VBOT.n !== A.n) {
+            var accv = [0.45, 0.65, 0.85][Math.max(0, Math.min(2, LEVEL() - 1))];
+            VBOT = { n: A.n, ok: Math.random() < accv };
+          }
+          var tms = A.teams.map(function (t) {
+            if (t.t !== A.turn) return t;
+            var bn = t.jok ? 10 : 0;
+            return { t: t.t, name: t.name, pts: t.pts + (VBOT.ok ? ((A.q.val || 10) + bn) : 0), jok: 0 };
+          });
+          var nv = A.n + 1;
+          if (nv > A.total) {
+            var bs = tms.slice().sort(function (a, b) { return b.pts - a.pts; });
+            putAba(Object.assign({}, A, { teams: tms, stage: "over", win: (bs[0].pts === bs[1].pts) ? null : bs[0].t }));
+          } else {
+            putAba({ on: 1, v: 1, stage: "q", n: nv, total: A.total, turn: A.turn === 1 ? 2 : 1, end: Date.now() + 30000, teams: tms, q: newQuestion({ n: nv }), win: null, log: "" });
+          }
+          return;
+        }
         /* بوتات الفريق اللي عليه الدور */
         if (window.__faBotRooms && window.__faBotRooms(r.id)) {
           var acc = [0.45, 0.65, 0.85][Math.max(0, Math.min(2, LEVEL() - 1))];
