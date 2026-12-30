@@ -10345,9 +10345,9 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
 
     var q = A.q || {};
     var opts = (q.o || []).map(function (t, i) {
-      var chosen = ans && ans.i === i;
+      var chosen = ans && ans.q === A.n && ans.i === i;
       var cls = "background:" + (chosen ? "rgba(55,211,155,.2)" : "rgba(255,255,255,.05)") + ";border:1px solid " + (chosen ? "#37d39b" : "rgba(255,255,255,.14)");
-      return '<button data-aba-opt="' + i + '" ' + (mine && !ans ? "" : "disabled") + ' style="display:block;width:100%;margin-bottom:8px;border-radius:14px;padding:13px;font:inherit;font-size:15px;font-weight:800;color:#e8eef7;text-align:' + "right" + ';' + cls + '">' + esc(t) + '</button>';
+      return '<button data-aba-opt="' + i + '" ' + (mine && !(ans && ans.q === A.n) ? "" : "disabled") + ' style="display:block;width:100%;margin-bottom:8px;border-radius:14px;padding:13px;font:inherit;font-size:15px;font-weight:800;color:#e8eef7;text-align:' + "right" + ';' + cls + '">' + esc(t) + '</button>';
     }).join("");
 
     b.innerHTML = head +
