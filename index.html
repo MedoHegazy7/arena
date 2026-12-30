@@ -10360,7 +10360,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
 
     Array.prototype.forEach.call(b.querySelectorAll("[data-aba-opt]"), function (el) {
       el.onclick = function () {
-        if (!mine || ans) return;
+        if (!mine || (ans && ans.q === A.n)) return;
         var i = Number(el.getAttribute("data-aba-opt"));
         var d = {}; d["ans_" + myPid()] = JSON.stringify({ q: A.n, i: i, ok: i === q.c });
         put(d);
