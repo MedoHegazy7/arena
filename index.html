@@ -6497,7 +6497,7 @@ function playerPhoto(nm, big) {
   }
   function pill() {
     var old = document.getElementById("faBackPill");
-    var show = !!room() && (ROOM_HIDDEN || !shown("roomView"));
+    var show = !!room() && !shown("roomView");
     if (!show) { if (old) old.remove(); document.body.classList.remove("faPillOn"); return; }
     ensureCss(); document.body.classList.add("faPillOn");
     if (old) return;
@@ -11002,7 +11002,8 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       return;
     }
     var body = document.getElementById("gvBody");
-    if (!body || body.querySelector("#faQOpts")) return;
+    if (!body) return;
+    Array.prototype.forEach.call(document.querySelectorAll("#faQOpts"), function (x) { x.remove(); });
     var inp = body.querySelector("[data-in]");
     if (!inp) return;
     var txt = body.textContent || "";
@@ -11829,6 +11830,8 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     var k = sig();
     var hidden = !!rv.hidden || rv.getBoundingClientRect().height < 1;
     if (hidden) { LAST = k; return false; }   /* لازم ترسم أول ما تظهر */
+    var onScr = rv.querySelector(".rv-screen.on");
+    if (!onScr || onScr.getBoundingClientRect().height < 40) { LAST = k; return false; }   /* شاشة فاضية: لازم نرسم */
     if (k === LAST) return true;              /* مفيش جديد: ما تعيدش الرسم */
     LAST = k;
     return false;
@@ -11888,6 +11891,30 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     fn();
     nextAt = Date.now() + 3000 + Math.random() * 3500;     /* يفكر قبل اللي بعده */
   };
+})();
+</script>
+<script id="faGameClean">
+/* FRIENDS ARENA — مفيش حاجة من لعبة تفضل على الشاشة في لعبة تانية */
+(function () {
+  if (window.__faGameClean) return;
+  window.__faGameClean = 1;
+  var lastKey = null;
+  window.__faCleanGame = function () {
+    ["faQOpts", "faAbaBox", "faMatch", "faDomBar", "faBotSheet"].forEach(function (id) {
+      var els = document.querySelectorAll("#" + id), i;
+      for (i = 0; i < els.length; i++) { try { els[i].remove(); } catch (e) {} }
+    });
+  };
+  setInterval(function () {
+    try {
+      var s = window.Arena && window.Arena.state, r = s && s.room;
+      var k = r ? (r.id + "|" + r.game_key + "|" + r.status) : "";
+      if (lastKey !== null && k !== lastKey) window.__faCleanGame();
+      lastKey = k;
+      var rv = document.getElementById("roomView");
+      if (!r || !rv || rv.hidden) window.__faCleanGame();
+    } catch (e) {}
+  }, 700);
 })();
 </script>
 </body>
