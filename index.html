@@ -5742,6 +5742,37 @@ function playerPhoto(nm, big) {
 })();
 </script>
 <script>
+/* بنك الأسئلة: تحميل واحد مشترك — مفيش تحميل على الرئيسية، ويبدأ أول ما حد يفتح تحدي المعلومات */
+(function () {
+  if (window.__faTrivGet) return;
+  var P = null, SUBS = [];
+  function fire(j) {
+    window.__faTrivJSON = j;
+    var s = SUBS.slice(); SUBS.length = 0;
+    s.forEach(function (f) { try { f(j); } catch (e) {} });
+  }
+  window.__faTrivGet = function () {
+    if (P) return P;
+    P = fetch("data/trivia.json", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (j) { fire(j); return j; });
+    return P;
+  };
+  window.__faTrivOn = function (f) {
+    if (typeof f !== "function") return;
+    if (window.__faTrivJSON) { try { f(window.__faTrivJSON); } catch (e) {} return; }
+    SUBS.push(f);
+  };
+  var W = setInterval(function () {
+    try {
+      var r = (window.Arena && window.Arena.state && window.Arena.state.room) || null;
+      if (r && r.game_key === "trivia") { clearInterval(W); window.__faTrivGet(); }
+    } catch (e) {}
+  }, 400);
+})();
+</script>
+<script>
 /* ===== تحدي المعلومات بالفئات — بنك data/trivia.json ===== */
 (function () {
   /* نسخة واحدة بس هي اللي بتشتغل: أي نسخة قديمة بتسكت */
@@ -5779,10 +5810,7 @@ function playerPhoto(nm, big) {
     return n || String(id || "").slice(0, 6);
   }
 
-  fetch("data/trivia.json", { cache: "no-store" })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { if (j && j.cats && j.cats.length) { BANK = j; } })
-    .catch(function () { BANK = null; });
+  window.__faTrivOn(function (j) { if (j && j.cats && j.cats.length) { BANK = j; } });
 
   function rows(id) {
     return fetch(SUPA + "/rest/v1/arena_set?room_id=eq." + id + "&select=k,v", { headers: H() })
@@ -7043,8 +7071,7 @@ function playerPhoto(nm, big) {
   var BANK = null, ORDER = null, ORDERROOM = "";
   function loadBank() {
     if (BANK) return Promise.resolve(BANK);
-    return fetch("data/trivia.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.cats) BANK = j; return BANK; }).catch(function () { return null; });
+    return window.__faTrivGet().then(function (j) { if (j && j.cats) BANK = j; return BANK; });
   }
   function hashStr(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; } return h; }
   function order() {
@@ -7136,7 +7163,7 @@ function playerPhoto(nm, big) {
     document.body.appendChild(el);
   }
 
-  loadBank();
+  window.__faTrivOn(function (j) { if (j && j.cats) BANK = j; });
   var REF = 0;
   function refresh() {
     var r = room();
@@ -9373,7 +9400,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   function rnd(n) { return Math.floor(Math.random() * n); }
   function bank() {
     if (BANK) return Promise.resolve(BANK);
-    return fetch("data/trivia.json").then(function (r) { return r.json(); }).then(function (j) { BANK = j; return j; }).catch(function () { return null; });
+    return window.__faTrivGet().then(function (j) { BANK = j; return j; });
   }
   function correctIdx(b, ref) {
     try {
@@ -10318,10 +10345,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   /* ---------- البنك ---------- */
   function loadBank() {
     if (BANK) return Promise.resolve(BANK);
-    return fetch("https://medohegazy7.github.io/arena/data/trivia.json")
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { BANK = j; return BANK; })
-      .catch(function () { return null; });
+    return window.__faTrivGet().then(function (j) { BANK = j; return BANK; });
   }
   function pool() {
     var out = [];
@@ -10583,7 +10607,6 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   }
 
   function boot() {
-    loadBank();
     loadProg();
     card();
   }
