@@ -1851,6 +1851,7 @@ setInterval(function(){try{
     if (cur) { cur.innerHTML = domBar(r, st); cur.setAttribute("data-sig", sig); return; }
     var anchor = document.querySelector(".dom-board") || document.querySelector(".gv-wait");
     if (!anchor) return;
+    Array.prototype.forEach.call(document.querySelectorAll("#faDomBar"), function (x) { x.remove(); });
     var d = document.createElement("div");
     d.id = "faDomBar"; d.setAttribute("data-sig", sig); d.innerHTML = domBar(r, st);
     anchor.parentNode.insertBefore(d, anchor);
@@ -1872,6 +1873,7 @@ setInterval(function(){try{
     if (cur) { cur.innerHTML = html; cur.setAttribute("data-sig", sig); return; }
     var host = document.querySelector(".dom-board") || document.querySelector(".gv-wait");
     if (!host) return;
+    Array.prototype.forEach.call(document.querySelectorAll("#faDomBar"), function (x) { x.remove(); });
     var d = document.createElement("div");
     d.id = "faDomBar"; d.setAttribute("data-sig", sig); d.innerHTML = html;
     host.parentNode.insertBefore(d, host);
@@ -12094,5 +12096,12 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   setInterval(function () { try { botBtn(); } catch (e) {} }, 900);
 })();
 </script>
+<style id="faShellCss">
+/* الشات ميغطيش زرار الخروج من الغرفة على الشاشات الصغيرة */
+@media (max-width:430px){
+  #rvLeave, #roomView .rv-top, #roomView .rv-icon{position:relative;z-index:2147483400!important}
+  #faChat,#faChatOpen,#faChatFab{z-index:2147483000!important}
+}
+</style>
 </body>
 </html>
