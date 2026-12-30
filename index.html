@@ -3546,9 +3546,19 @@ function playerPhoto(nm, big) {
     if (!el || !el.textContent || el.textContent.indexOf("مبلغ") < 0) return;
     el.textContent = el.textContent.replace(/مبلغ/g, "كلمة");
   }
+  function lobbyHint() {
+    var r = room();
+    if (!r || r.game_key !== "imposter" || r.status !== "lobby") return;
+    var hint = document.getElementById("rvLobbyHint");
+    if (!hint) return;
+    var txt = hint.textContent || "";
+    if (txt.indexOf("محتاجين") < 0) return;
+    var bots = (A().players || []).filter(function (p) { return p.is_bot && !p.left_at; }).length;
+    if (bots) hint.textContent = "يلا نبدأ — البوتات جاهزة";
+  }
   function labels() {
     var r = room();
-    if (!r || r.game_key !== "imposter") return;
+    if (!r || r.game_key !== "imposter") { try { lobbyHint(); } catch (e) {} return; }
     var cfg = CFG[r.id];
     if (!cfg) { sync(r.id, r.round); return; }
     var round = Number(r.round) || 0, rawMe = RAW[r.id + ":" + round + ":me"];
@@ -3591,8 +3601,11 @@ function playerPhoto(nm, big) {
     }
     var h2 = document.querySelector("#rvDiscuss h2");
     if (h2) {
-      var mins = cfg.secs ? Math.round(cfg.secs / 60) : 3;
-      if (cfg.secs && cfg.secs > 0 && cfg.secs < 60) setText(h2, "اتكلموا أقل من دقيقة");
+      /* المدة الفعلية للفاز من حالة الغرفة أولاً، وبعدها الإعداد */
+      var _st = r.state || {};
+      var actual = Number(_st.discuss_seconds || 0) || Number(cfg.secs || 0) || 180;
+      var mins = Math.round(actual / 60);
+      if (actual < 60) setText(h2, "اتكلموا " + actual + " ثانية");
       else setText(h2, "اتكلموا " + mins + (mins === 1 ? " دقيقة" : " دقايق"));
     }
     /* words for a category, amounts for فلوس - always set, so a screen that was
@@ -3657,7 +3670,7 @@ function playerPhoto(nm, big) {
     });
     obs.observe(host, { childList: true, subtree: true, characterData: true });
   }
-  setInterval(function () { watch(); labels(); fixClock(); }, 400);
+  setInterval(function () { watch(); labels(); fixClock(); try { lobbyHint(); } catch (e) {} }, 400);
   document.addEventListener("DOMContentLoaded", function () { labels(); });
 })();
 </script>
