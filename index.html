@@ -3524,7 +3524,31 @@ function playerPhoto(nm, big) {
       if (amtEl && amtEl.textContent !== "—") setText(amtEl, window.__impWord(rawMe, r.id, round, "me"));
     }
     if (r.status === "discussion" && rawMe) {
-      setText(document.getElementById("rvMyAmount"), window.__impLine(rawMe, r.id, round));
+      /* الكلمة مش بتتعرض في شاشة الكلام — ورا زرار صغير، عشان اللي جنبك ما يشوفهاش */
+      var mineEl = document.getElementById("rvMyAmount");
+      if (mineEl) {
+        var full = window.__impLine(rawMe, r.id, round);
+        if (window.__faPeek && window.__faPeekRound === r.id + ":" + round && Date.now() < window.__faPeek) {
+          setText(mineEl, full);
+        } else {
+          mineEl.setAttribute("data-word", full);
+          setText(mineEl, "كلمتك مخفية");
+          var pb = document.getElementById("faPeekBtn");
+          if (!pb) {
+            pb = document.createElement("button");
+            pb.id = "faPeekBtn";
+            pb.type = "button";
+            pb.textContent = "👁 شوف كلمتك (٣ ثواني)";
+            pb.style.cssText = "margin:6px 0 0;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;border-radius:10px;padding:7px 11px;font:inherit;font-size:12.5px;font-weight:800";
+            pb.onclick = function (ev) {
+              ev.preventDefault(); ev.stopPropagation();
+              window.__faPeek = Date.now() + 3000;
+              window.__faPeekRound = r.id + ":" + round;
+            };
+            if (mineEl.parentNode) mineEl.parentNode.insertBefore(pb, mineEl.nextSibling);
+          }
+        }
+      }
     }
     if (r.status === "result") {
       var rn = RAW[r.id + ":" + round + ":n"], ri = RAW[r.id + ":" + round + ":i"];
@@ -3860,7 +3884,7 @@ function playerPhoto(nm, big) {
   /* ============================================================
      5) imposter: ready-up then vote, over the room's realtime channel
      ============================================================ */
-  var V = { key: "", ch: null, ready: {}, votes: {}, accused: null, closed: false, points: {}, sub: false, lastReady: 0 };
+  var V = { key: "", ch: null, ready: {}, votes: {}, accused: null, closed: false, points: {}, sub: false, lastReady: 0, open: false };
   function voteKey(r) { return r.id + ":" + (r.round || 0); }
   function myId() { return me().playerId || me().id || null; }
 
@@ -3868,7 +3892,7 @@ function playerPhoto(nm, big) {
     var key = voteKey(r);
     if (V.key === key && V.ch) return V.ch;
     if (V.ch) { try { V.ch.unsubscribe(); } catch (e) {} }
-    V.key = key; V.ready = {}; V.votes = {}; V.accused = null; V.closed = false; V.sub = false; V.lastReady = 0;
+    V.key = key; V.ready = {}; V.votes = {}; V.accused = null; V.closed = false; V.sub = false; V.lastReady = 0; V.open = false;
     var client = A().client;
     if (!client) return null;
     var ch = client.channel("fa-vote-" + r.id, { config: { broadcast: { self: false } } });
@@ -3887,6 +3911,11 @@ function playerPhoto(nm, big) {
       if (p.round !== r.round) return;
       (p.ids || []).forEach(function (id) { V.ready[id] = 1; });
       paintVote(r);
+    });
+    ch.on("broadcast", { event: "open" }, function (m) {
+      var p = m.payload || {};
+      if (p.round !== r.round) return;
+      V.open = true; paintVote(r);
     });
     ch.on("broadcast", { event: "tally" }, function (m) {
       var p = m.payload || {};
@@ -3930,8 +3959,8 @@ function playerPhoto(nm, big) {
     var box = $("faVote");
     if (r.status !== "discussion") { if (box) box.remove(); return; }
     var left = timerLeft(r);
-    if (left === null || left > 0) {
-      /* clock still running: no vote panel yet */
+    if (!V.open && (left === null || left > 0)) {
+      /* الساعة لسه شغالة وما حدش طلب تصويت */
       if (box && !V.closed) box.remove();
       return;
     }
@@ -3951,7 +3980,7 @@ function playerPhoto(nm, big) {
     var mineReady = V.ready[myId()], mineVote = V.votes[myId()];
     var everyoneReady = readyN >= all.length;
     var html = "";
-    if (!mineReady) {
+    if (!mineReady && !V.open) {
       var canReady = !!V.sub;
       html = '<div class="fa-vote-h">الوقت خلص ⏱</div>' +
         '<p class="fa-vote-sub">' + (canReady ? "كل واحد يعلن إنه جاهز، وبعدها نصوّت." : "بستنى الاتصال… ثانية واحدة.") + '</p>' +
@@ -4024,7 +4053,38 @@ function playerPhoto(nm, big) {
       setTimeout(function () { call("reveal_round", { p_room_id: r.id }); }, 1600);
     }
   }
-  function paintVote(r) { try { votePanel(); } catch (e) {} }
+  function paintVote(r) {
+    try {
+      var all = live(), voteN = Object.keys(V.votes).length;
+      if (isHost() && !V.closed && all.length && voteN >= all.length) {
+        var t0 = tallyVotes();
+        V.accused = t0.accused; V.closed = true;
+        send(r, "tally", { accused: t0.accused });
+      }
+    } catch (e) {}
+    try { votePanel(); } catch (e) {}
+  }
+  /* زرار المضيف في شاشة الكلام: قبل التصويت = «يلا نصوّت»، بعد ما يقفل = «اكشف الإمبوستر» */
+  function fixReveal() {
+    var b = document.getElementById("rvReveal");
+    if (!b) return;
+    var r = room();
+    if (!r || r.game_key !== "imposter") return;
+    var want = V.closed ? "اكشف الإمبوستر" : "يلا نصوّت";
+    if ((b.textContent || "").trim() !== want) b.textContent = want;
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("#rvReveal") : null;
+    if (!b) return;
+    var r = room();
+    if (!r || r.game_key !== "imposter" || r.status !== "discussion") return;
+    if (V.closed) return;                 /* التصويت خلص: الزرار يكشف عادي */
+    ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation();
+    V.open = true;
+    send(r, "open", {});
+    if (isHost()) send(r, "force", { ids: live().map(function (p) { return p.playerId || p.id; }) });
+    paintVote(r);
+  }, true);
 
   /* الجاهز بيتبعت تاني كل ثانيتين لحد ما الكل يبقى جاهز أو التصويت يقفل،
      عشان رسالة ضاعت على قناة لسه بتشترك ما توقفش اللعبة */
@@ -4161,6 +4221,7 @@ function playerPhoto(nm, big) {
     try { votePanel(); } catch (e) {}
     try { pointsCard(); } catch (e) {}
     try { readyBeat(); } catch (e) {}
+    try { fixReveal(); } catch (e) {}
   }
   setInterval(tick, 500);
   /* الرسم فورًا مع أي تغيير في الصفحة — النقط واللوحة تظهر قبل ما اللاعب يشوف أرقام */
@@ -7107,7 +7168,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   }
   function myWord() {
     var el = document.getElementById("rvMyAmount");
-    var t = el ? String(el.textContent || "") : "";
+    var t = el ? String(el.getAttribute("data-word") || el.textContent || "") : "";
     t = t.replace(/^\s*كلمتك\s*:\s*/, "").replace(/^\s*مبلغك\s*:\s*/, "").trim();
     return t;
   }
