@@ -10963,7 +10963,11 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     var r = A && A.room;
     if (!r || r.game_key !== "quick") return;
     var st = r.state || {};
-    if (st.step !== "buzz" || !st.b || !A.me || st.b.p !== A.me.playerId) return;
+    if (st.step !== "buzz" || !st.b || !A.me || st.b.p !== A.me.playerId) {
+      var bo = document.getElementById("gvBody"), so = bo && bo.querySelector("#faQOpts");
+      if (so) { so.remove(); var ip2 = bo.querySelector("[data-in]"); if (ip2 && ip2.parentNode) ip2.parentNode.style.display = ""; }
+      return;
+    }
     var body = document.getElementById("gvBody");
     if (!body || body.querySelector("#faQOpts")) return;
     var inp = body.querySelector("[data-in]");
