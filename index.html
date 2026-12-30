@@ -6202,10 +6202,24 @@ function playerPhoto(nm, big) {
     TQ = t; SEENQ = ""; put(room().id, "tq2", t);
   }
 
+  /* الداخل في نص المباراة لازم ياخد دوره في الترتيب — المضيف بس هو اللي بيعدّل وبيحفظ */
+  function syncOrder() {
+    try {
+      if (!TQ || !TQ.order || !isHost()) return;
+      var r = room(); if (!r) return;
+      var ids = players().map(function (p) { return pid(p); });
+      var add = ids.filter(function (id) { return TQ.order.indexOf(id) < 0; });
+      if (!add.length) return;
+      TQ.order = TQ.order.concat(add);
+      put(r.id, "tq2", TQ);
+    } catch (e) {}
+  }
+
   setInterval(function () {
     try {
       if (window.__faTrivEpoch !== MY_EPOCH) return;
       lobbyBtn();
+      syncOrder();
       var r = room();
       if (!r || r.game_key !== "trivia") { if (TQ) { TQ = null; closeOv(); } return; }
       if (TKEY !== r.id) { TKEY = r.id; TQ = null; SEENQ = ""; closeOv(); }
