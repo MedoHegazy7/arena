@@ -6005,6 +6005,46 @@ function playerPhoto(nm, big) {
 
   /* ===== شاشة السؤال ===== */
   var POLLSHOW = { qi: -1, text: "" };
+  function liveOrder() {
+    var o = (TQ && TQ.order) || [];
+    return o.filter(function (id) { return players().some(function (p) { return pid(p) === id; }); });
+  }
+  /* صف فوق: كل الأسماء وجنب كل واحد نقطته الحالية */
+  function topRow() {
+    var o = liveOrder(), sc = (TQ && TQ.sc) || {};
+    var cur = (TQ && TQ.mode === "turn") ? turnPid() : (TQ && TQ.owner);
+    if (!o.length) return "";
+    return '<div id="faTvTop" style="display:flex;gap:8px;overflow-x:auto;margin:0 0 10px">' + o.map(function (id) {
+      var on = id === cur;
+      return '<div style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:76px;padding:7px 10px;border-radius:14px;border:1px solid ' + (on ? "#7cf0c5" : "rgba(255,255,255,.16)") + ';background:' + (on ? "rgba(124,240,197,.14)" : "rgba(255,255,255,.04)") + '">' +
+        '<span style="font-size:12.5px;font-weight:800;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(nameOfId(id)) + '</span>' +
+        '<span style="font-size:15px;font-weight:900;color:' + (on ? "#7cf0c5" : "#cdeaff") + '">' + (Number(sc[id]) || 0) + '</span></div>';
+    }).join("") + '</div>';
+  }
+  function leftSecs() {
+    try {
+      if (!TQ || TQ.ph !== "ask") return "";
+      var lim = Number(TQ.limit) || 25000;
+      var left = Math.ceil((lim - (Date.now() - (Number(TQ.qts) || Date.now()))) / 1000);
+      return (left > 0 ? left : 0) + " ث";
+    } catch (e) { return ""; }
+  }
+  /* اسم اللي عليه الدور فوق السؤال بخط واضح + عدّاد الـ٢٥ ثانية */
+  function turnLine() {
+    if (!TQ || TQ.mode !== "turn" || TQ.ph !== "ask") return "";
+    var w = nameOfId(turnPid());
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px">' +
+      '<div style="font-size:17px;font-weight:900">دور <span style="color:#7cf0c5">' + esc(w) + '</span></div>' +
+      '<div id="faTvCd" style="font-size:14px;font-weight:900;padding:4px 10px;border-radius:12px;border:1px solid rgba(255,209,102,.5);background:rgba(255,209,102,.12);color:#ffd166">' + leftSecs() + '</div></div>';
+  }
+  function chosenTxt(q) {
+    try {
+      var a = ansOf(TQ.who), perm = curPerm();
+      if (a == null) return "\u2014";
+      var oi = perm[a];
+      return (q && q.o && q.o[oi]) ? q.o[oi] : "\u2014";
+    } catch (e) { return "\u2014"; }
+  }
   function render() {
     var r = room();
     if (!TQ || !r || r.game_key !== "trivia") { closeOv(); return; }
@@ -6048,7 +6088,7 @@ function playerPhoto(nm, big) {
       var wait = "";
       if (!canA && TQ.mode === "turn") wait = '<div style="text-align:center;font-size:15px;font-weight:800;opacity:.85;margin:16px 0">دور ' + esc(who) + ' — استنى سؤاله</div>';
       if (!canA && TQ.mode === "bell" && TQ.owner) wait = '<div style="text-align:center;font-size:15px;font-weight:800;opacity:.85;margin:16px 0">' + esc(who) + ' بيفكر…</div>';
-      overlay(head + qtext + opts + scLine + bell + wait + lifeBar(canA) + (POLLSHOW.qi === TQ.qi && POLLSHOW.text ? '<div style="margin-top:12px;padding:11px;border-radius:12px;background:rgba(90,190,255,.12);border:1px solid rgba(90,190,255,.35);font-size:13px;line-height:1.8">' + POLLSHOW.text + '</div>' : "") + bar);
+      overlay(head + topRow() + turnLine() + qtext + opts + scLine + bell + wait + lifeBar(canA) + (POLLSHOW.qi === TQ.qi && POLLSHOW.text ? '<div style="margin-top:12px;padding:11px;border-radius:12px;background:rgba(90,190,255,.12);border:1px solid rgba(90,190,255,.35);font-size:13px;line-height:1.8">' + POLLSHOW.text + '</div>' : ""));
       if (canA) {
         Array.prototype.forEach.call(document.querySelectorAll("[data-o]"), function (b) {
           b.onclick = function () {
@@ -6066,15 +6106,15 @@ function playerPhoto(nm, big) {
     }
 
     if (TQ.ph === "rev") {
-      overlay(head + qtext +
+      overlay(head + topRow() + qtext +
         perm.map(function (oi, j) {
-          var isC = j === cd, ok = (window.__faRevOn !== false) && isC, mine = (MYANS[TQ.qi] === j) && !isC;
+          var isC = j === cd, ok = isC, mine = (ansOf(TQ.who) === j) && !isC;
           var bg = ok ? "rgba(55,211,155,.22)" : (mine ? "rgba(255,90,90,.18)" : "rgba(255,255,255,.04)");
           var bd = ok ? "#37d39b" : (mine ? "#ff5a5a" : "rgba(255,255,255,.15)");
           return '<div style="margin-bottom:9px;border:1px solid ' + bd + ';background:' + bg + ';border-radius:14px;padding:14px;font-size:15.5px;font-weight:800">' + (ok ? "✅ " : (mine ? "❌ " : "")) + esc(q.o[oi]) + '</div>';
         }).join("") +
         '<div style="margin-top:12px;font-size:13.5px;opacity:.9;text-align:center">' +
-        (TQ.who ? (TQ.ok ? esc(nameOfId(TQ.who)) + " جاوب صح +" + (TQ.gain || 1) : esc(nameOfId(TQ.who)) + " جاوب غلط") : "محدش جاوب صح — مفيش نقاط") + '</div>' +
+        (TQ.who ? (TQ.ok ? esc(nameOfId(TQ.who)) + " جاوب صح +" + (TQ.gain || 1) : esc(nameOfId(TQ.who)) + " اختار \u00ab" + esc(chosenTxt(q)) + "\u00bb \u2014 غلط") : "محدش جاوب — مفيش نقاط") + '</div>' +
         '<div style="margin-top:14px;font-size:13px;line-height:1.9;opacity:.9;text-align:center">' + scoreRows(TQ.sc) + '</div>');
       return;
     }
@@ -6090,6 +6130,14 @@ function playerPhoto(nm, big) {
       return;
     }
   }
+
+  setInterval(function () {
+    try {
+      if (!TQ || TQ.ph !== "ask") return;
+      var el = document.getElementById("faTvCd");
+      if (el) el.textContent = leftSecs();
+    } catch (e) {}
+  }, 500);
 
   /* ===== الوسائل المساعدة ===== */
   function lifeBar(canA) {
