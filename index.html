@@ -3162,7 +3162,7 @@ function playerPhoto(nm, big) {
   function roleGuard() {
     var s = st(), r = s.room;
     var el = document.getElementById("faRole");
-    var need = r && r.status === "play" && (r.game_key === "mafia" || r.game_key === "imposter");
+    var need = r && (r.status === "play" || r.status === "cards") && (r.game_key === "mafia" || r.game_key === "imposter");
     if (!need) { if (el) el.remove(); roleTries = 0; return; }
     var has = s.secret && s.secretRound === r.round;
     if (has) { if (el) el.remove(); return; }
@@ -3174,14 +3174,48 @@ function playerPhoto(nm, big) {
       document.body.appendChild(el);
     }
     if (roleTries++ % 2 === 0) {
-      var t = token();
-      if (t) fetch(SUPA + "/rest/v1/rpc/my_secret", {
-        method: "POST",
-        headers: { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json" },
-        body: JSON.stringify({ p_room_id: r.id })
-      }).then(function (x) { return x.ok ? x.json() : null; }).then(function (v) {
-        if (v && s.secretRound !== r.round) { s.secret = v; s.secretRound = r.round; }
-      }).catch(function () {});
+      (function attempt(retried) {
+        var t = token();
+        if (!t) return;
+        fetch(SUPA + "/rest/v1/rpc/my_secret", {
+          method: "POST",
+          headers: { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json" },
+          body: JSON.stringify({ p_room_id: r.id })
+        }).then(function (x) {
+          /* 401 = الجلسة انتهت: نجددها ونحاول مرة واحدة كمان */
+          if (x.status === 401 && !retried) {
+            var cl = (st() || {}).client;
+            if (cl && cl.auth && typeof cl.auth.refreshSession === "function") {
+              return cl.auth.refreshSession().then(function () { attempt(true); return null; }).catch(function () { return null; });
+            }
+            return null;
+          }
+          return x.ok ? x.json() : null;
+        }).then(function (v) {
+          if (v && s.secretRound !== r.round) { s.secret = v; s.secretRound = r.round; }
+        }).catch(function () {});
+      })(false);
+    }
+    /* المضيف: زرار واضح لو حد لسه ما خدش كلمته */
+    if (el && r.status === "cards" && r.host_id && (s.me || {}).userId && r.host_id === s.me.userId) {
+      var go = document.getElementById("faRoleGo");
+      if (!go) {
+        go = document.createElement("button");
+        go.id = "faRoleGo";
+        go.type = "button";
+        go.textContent = "ابدأ الكلام من غير الباقي";
+        go.style.cssText = "border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit;border-radius:12px;padding:11px 16px;font:inherit;font-size:14px;font-weight:800";
+        go.onclick = function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          var tt = token(); if (!tt) return;
+          fetch(SUPA + "/rest/v1/rpc/start_discussion", {
+            method: "POST",
+            headers: { apikey: ANON, Authorization: "Bearer " + tt, "Content-Type": "application/json" },
+            body: JSON.stringify({ p_room_id: r.id, p_seconds: (window.__impSecs ? window.__impSecs(r.id) : 0) || 180 })
+          }).catch(function () {});
+        };
+        el.appendChild(go);
+      }
     }
   }
   setInterval(roleGuard, 700);
@@ -3696,6 +3730,9 @@ function playerPhoto(nm, big) {
     defDone[r.id] = 1;
     call("arena_set_get", { r: r.id }).then(function (cur) {
       cur = cur || {};
+      /* كاش الإعدادات بيتحط هنا بدري، عشان مدة الكلام تبقى معروفة وقت بدء الفاز */
+      window.__faSet = window.__faSet || {};
+      window.__faSet[r.id] = Object.assign({}, window.__faSet[r.id] || {}, cur);
       var miss = {};
       if (!cur.secs) miss.secs = "300";
       if (!cur.tier) miss.tier = "2";
@@ -3773,9 +3810,10 @@ function playerPhoto(nm, big) {
     var who = (me().playerId || me().id || "x");
     var _cfg = (typeof CFG !== "undefined" && CFG[r.id]) || {};
     var _cat = _cfg.cat && _cfg.cat !== "rand" ? String(_cfg.cat) : "";
-    var _pool = (_cat && QBY[_cat] && QBY[_cat].length) ? QBY[_cat] : QBANK;
+    var _pool = (_cat && QBY[_cat] && QBY[_cat].length) ? QBY[_cat] : [];
     var seed = hash(String(r.id) + "|" + String(r.round || 0) + "|" + who + "|" + _cat);
     var n = _pool.length, picked = [], used = {}, i, k;
+    if (!n) return picked;
     for (i = 0; i < 10; i++) {
       k = (seed + i * 37 + (seed % 11) * (i + 1)) % n;
       var guard = 0;
@@ -7201,12 +7239,22 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     var ol = box.querySelector("ol");
     if (!ol) return;
     var cat = catOfWord(myWord());
-    if (!cat || !CATQ[cat]) return;
+    if (!cat || !CATQ[cat]) {
+      /* الكاتيجوري لسه مش معروف: منسيبش أسئلة الفئة القديمة معلقة على الشاشة */
+      var olx = box.querySelector("ol");
+      if (olx && olx.getAttribute("data-wait") !== "1") {
+        olx.innerHTML = "<li>بنجهز الأسئلة…</li>";
+        olx.setAttribute("data-wait", "1");
+        box.setAttribute("data-cat", "");
+      }
+      return;
+    }
     var tag = String(r.round || 0) + "|" + cat;
     if (box.getAttribute("data-cat") === tag) return;
     var me = (A.me && (A.me.playerId || A.me.id)) || "x";
     var qs = pickTen(CATQ[cat], hash(String(r.id) + "|" + tag + "|" + me));
     ol.innerHTML = qs.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("");
+    ol.removeAttribute("data-wait");
     box.setAttribute("data-cat", tag);
     var h = box.querySelector(".fa-qs-h");
     if (h) h.textContent = "١٠ أسئلة تساعدك على الكلمة — اسأل بيها بكلامك";
