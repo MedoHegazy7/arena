@@ -1017,7 +1017,7 @@ setInterval(function(){try{
     d.online=!1;if(!d.offlineAt)d.offlineAt=Date.now();
     if(!window.__faLastTry||Date.now()-window.__faLastTry>10000){window.__faLastTry=Date.now();try{ae()}catch(e){}K().catch(function(){})}
   }
-}catch(e){}},1500);function en(){let t=T("rvBanner");t&&(t.hidden=d.online||Date.now()-(d.offlineAt||0)<3e3);let e=d.room&&d.room.state&&d.room.state.discuss_ends_at,r=T("rvTimer");if(!r)return;if(!e){r.textContent="3:00";return}let n=Math.max(0,Math.round((new Date(e).getTime()-(Date.now()+d.skew))/1e3));r.textContent=n<=0?"\u062E\u0644\u0635 \u0627\u0644\u0648\u0642\u062A":Math.floor(n/60)+":"+String(n%60).padStart(2,"0")}function fn(){dn(),hn(),on(),d.roomId=null,d.room=d.room?Object.assign({},d.room,{status:"ended"}):null,fe()}async function tn(t){let e=d.roomId;if(d.roomId=null,dn(),hn(),on(),e)try{await Y("leave_room",{p_room_id:e})}catch{}d.room=null,d.players=[],d.secret=null,d.me.playerId=null,d.rejoinTried=0,sn=!1,window.Games&&window.Games.reset();let r=T("roomView");r&&(r.hidden=!0),document.body.classList.remove("modal-open"),t||F("\u062E\u0631\u062C\u062A \u0645\u0646 \u0627\u0644\u063A\u0631\u0641\u0629")}function Mc(){if(!d.roomId||!d.me.token||!d.room||d.room.status!=="lobby")return;let t=String(or).trim().replace(/\/+$/,"")+"/rest/v1/rpc/leave_room";try{fetch(t,{method:"POST",keepalive:!0,headers:{"Content-Type":"application/json",apikey:lr,Authorization:"Bearer "+d.me.token},body:JSON.stringify({p_room_id:d.roomId})}).catch(()=>{})}catch{}}async function pn(){let t=hr();if(!t||!d.ready)return!1;try{return!!await Da({name:t.name,code:t.code})}catch(e){return on(),ot(e)!=="ROOM_NOT_FOUND"&&ot(e)!=="ROOM_ENDED"&&F(Re(e)),!1}}async function rn(){if(!d.roomId||!d.room||!d.client||d.room.status==="ended")return!1;let t=St();if(t&&!t.left_at||d.rejoinTried>=2)return!1;let e=d.room.code,r=d.me.name||ln();if(!e||!r)return!1;d.rejoinTried++;try{let n=await d.client.rpc("join_room",{p_code:e,p_name:r}),s=Array.isArray(n)?n[0]:n;return s?(d.me.playerId=s.player_id,d.me.name=r,Ca(s.code,r),ae(),await K(),!0):!1}catch{return!1}}function Se(t){document.querySelectorAll("#roomView .rv-screen").forEach(e=>{e.classList.toggle("on",e.id===t)})}function fe(){let t=T("roomView");if(!t||!d.client)return;if(!d.room){t.hidden=!0,document.body.classList.remove("modal-open");return}t.hidden=!1,document.body.classList.add("modal-open");let e=d.room,r=cr(),n=Ea(),s=St();if(d.roomId&&d.players.length&&(!s||s.left_at))if(d.rejoinTried<2)rn().catch(()=>{});else{fn(),F("\u0627\u0646\u062A \u0645\u0634 \u0641\u064A \u0627\u0644\u063A\u0631\u0641\u0629 \u062F\u064A \u062E\u0644\u0627\u0635.");return}T("rvCode").textContent=e.code||"------",T("rvCount").textContent=(e.game_key==="whoami"?(n.length+" \u0644\u0627\u0639\u0628\u064A\u0646"):(n.length+" / "+(e.max_players||Aa)));let a=T("rvBanner");a&&(a.hidden=d.online||Date.now()-(d.offlineAt||0)<3e3);let i=T("rvPlayers");i&&(i.innerHTML="",n.forEach(u=>{let h=document.createElement("li");h.className="rv-player";let f=e.status!=="lobby"&&Ve(u.joined_at)>Ve(e.state?.phase_started_at);h.innerHTML='<span class="rv-seat">'+u.seat+'</span><span class="rv-name">'+jc(u.name)+"</span>"+(u.id===d.me.playerId?'<span class="rv-you">\u0623\u0646\u062A</span>':"")+(u.user_id===e.host_id?'<span class="rv-crown" title="\u0627\u0644\u0645\u0636\u064A\u0641">\u0627\u0644\u0645\u0636\u064A\u0641</span>':"")+(f?'<span class="rv-late">\u0645\u0646 \u0627\u0644\u062F\u0648\u0631 \u0627\u0644\u062C\u0627\u064A</span>':"")+(u.is_bot?'<span class="rv-bot">\u0628\u0648\u062A</span>':"")+(r&&!u.is_bot&&u.id!==d.me.playerId?'<button class="rv-kick" data-kick="'+u.id+'" title="\u0637\u0631\u062F">\xD7</button>':""),i.appendChild(h)})),document.querySelectorAll("[data-kick]").forEach(u=>{u.onclick=()=>it("kick_player",{p_player_id:u.dataset.kick})});let l=T("rvClaim");if(l){let u=d.players.find(f=>f.user_id===e.host_id&&!f.left_at),h=!u||Date.now()-Ve(u.last_seen_at)>6e4;l.hidden=r||!h||e.status==="ended"}let c=e.status;if(c==="ended"||!e.host_id&&n.length===0){Se("rvEnded");let u=T("rvEndedText");u&&(u.textContent="\u0627\u0644\u063A\u0631\u0641\u0629 \u0642\u0641\u0644\u062A. \u062A\u0642\u062F\u0631 \u062A\u0639\u0645\u0644 \u063A\u0631\u0641\u0629 \u062C\u062F\u064A\u062F\u0629 \u0645\u0646 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629.");return}if(c==="lobby"){Se("rvLobby");let u=T("rvJoinNote");if(u){let p=d.players.find(m=>m.user_id===e.host_id&&!m.left_at),b=sn&&p&&p.name;u.hidden=!b,b&&(u.textContent="\u0625\u0646\u062A \u062F\u0627\u062E\u0644 \u063A\u0631\u0641\u0629 "+p.name)}let h=window.Games&&e.game_key!=="imposter"?window.Games.minPlayers(e.game_key):3;T("rvStart").hidden=!r,T("rvStart").disabled=n.length<h,T("rvWaitHost").hidden=r;let f=T("rvLobbyHint");f&&(f.textContent=n.length<h?"\u0645\u062D\u062A\u0627\u062C\u064A\u0646 "+h+" \u0644\u0627\u0639\u0628\u064A\u0646 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644 \u0639\u0634\u0627\u0646 \u0646\u0628\u062F\u0623 \u2014 \u0627\u0628\u0639\u062A \u0627\u0644\u0643\u0648\u062F \u0644\u0623\u0635\u062D\u0627\u0628\u0643.":'\u0643\u0644\u0643\u0645 \u0647\u0646\u0627. \u0627\u0644\u0645\u0636\u064A\u0641 \u064A\u0636\u063A\u0637 "\u064A\u0644\u0627 \u0646\u0628\u062F\u0623".');return}if(e.game_key&&e.game_key!=="imposter"&&window.Games){window.Games.paint(e,n,s,r,xc());return}if(c==="cards"){if($r()){Se("rvWait");return}Se("rvCard");let u=ka(),h=u.filter(b=>b.revealed_round===e.round).length;T("rvRoundTag").textContent=e.round,T("rvOpened").textContent=h+" / "+u.length;let f=d.secret&&d.secret.round===e.round?d.secret.amount:null,p=!!(d.cardOpen&&f);T("rvCardHidden").hidden=p,T("rvCardShown").hidden=!p,T("rvAmount").textContent=(window.__impWord?window.__impWord(f,d.roomId,e.round,"me"):f)||"\u2014",T("rvShow").textContent=f?"\u0648\u0631\u064A\u0646\u064A \u0627\u0644\u0645\u0628\u0644\u063A \u062A\u0627\u0646\u064A":"\u0648\u0631\u064A\u0646\u064A \u0627\u0644\u0645\u0628\u0644\u063A",!r&&h===u.length?T("rvCardWait").textContent="\u0643\u0644\u0643\u0645 \u0641\u062A\u062D\u062A\u0648\u0627 \u2014 \u0627\u0644\u0645\u0636\u064A\u0641 \u0647\u064A\u0628\u062F\u0623 \u0627\u0644\u0643\u0644\u0627\u0645\u2026":T("rvCardWait").textContent="\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0628\u0627\u0642\u064A \u0627\u0644\u0644\u0627\u0639\u0628\u064A\u0646 \u064A\u0641\u062A\u062D\u0648\u0627 \u0643\u0631\u0648\u062A\u0647\u0645\u2026",T("rvCardWait").hidden=r,T("rvCardGo").hidden=!r;return}if(c==="discussion"){if($r()){Se("rvWait");return}Se("rvDiscuss");let u=d.secret&&d.secret.round===e.round?d.secret.amount:null;T("rvMyAmount").textContent=u?(window.__impLine?window.__impLine(u,d.roomId,e.round):"\u0645\u0628\u0644\u063A\u0643: "+u):"",T("rvMyAmount").hidden=!u,T("rvReveal").hidden=!r,T("rvDiscussWait").hidden=r,en();return}if(c==="result"){Se("rvResult");let u=e.state&&e.state.reveal||null;T("rvImposterName").textContent=u?u.imposter_name:"\u2014",T("rvNormalAmt").textContent=u?(window.__impWord?window.__impWord(u.normal_amount,d.roomId,e.round,"n"):u.normal_amount):"\u2014",T("rvImpAmt").textContent=u?(window.__impWord?window.__impWord(u.imposter_amount,d.roomId,e.round,"i"):u.imposter_amount):"\u2014",T("rvNext").hidden=!r,T("rvNextWait").hidden=r;return}Se("rvLobby")}function jc(t){return String(t??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e])}function Gc(){if(d.mounted)return;d.mounted=!0;let t=(e,r)=>{let n=T(e);n&&n.addEventListener("click",s=>{s.preventDefault(),r(s)})};t("rvLeave",()=>tn(!1)),t("rvHome",()=>tn(!0)),t("rvCopy",async()=>{let e=d.room&&d.room.code;if(!e)return;let r=await un(e);F(r?"\u0627\u0644\u0643\u0648\u062F \u0627\u062A\u0646\u0633\u062E: "+e:"\u0627\u0644\u0643\u0648\u062F: "+e)}),t("rvShare",()=>{Ra()}),t("rvRename",()=>{Ta()}),t("homeShare",()=>{Ia()}),t("rvStart",()=>{if(d.room&&d.room.game_key==="trivia"){if(window.__faTrivPicker){window.__faTrivPicker();return}Y("arena_triv_act",{r:d.roomId,a:"start",d:{}}).then(()=>K().catch(()=>{})).catch(e=>F(Re(e)));return}if(d.room&&d.room.game_key==="whoami"){Y("arena_guess_act",{r:d.roomId,a:"start",d:{secs:(Number(window.__faGuessMins)||5)*60}}).then(()=>K().catch(()=>{})).catch(e=>F(Re(e)));return}if(d.room&&d.room.game_key&&d.room.game_key!=="imposter"){Y(d.room&&d.room.game_key==="thirty"?"arena_thirty_act":"arena_act",(d.room&&d.room.game_key==="thirty")?{r:d.roomId,a:"start",d:{}}:{p_room_id:d.roomId,p_action:"start",p_data:{}}).then(()=>K().catch(()=>{})).catch(e=>F(Re(e)));return}window.__impBegin(it,d.roomId)}),t("rvCardGo",()=>it("start_discussion",{p_seconds:(window.__impSecs?window.__impSecs(d.roomId):0)||va})),t("rvReveal",()=>it("reveal_round")),t("rvNext",()=>it("next_round")),t("rvClaim",()=>it("claim_host")),t("rvShow",async()=>{(!d.secret||d.secretRound!==d.room.round)&&await Ba(),d.secret?(d.cardOpen=!0,fe()):d.room&&d.room.status==="cards"&&F(an.NO_CARD),fe()}),t("rvHide",()=>{d.cardOpen=!1,fe()}),window.addEventListener("pagehide",e=>{e.persisted||Mc()}),window.addEventListener("pageshow",()=>{if(d.ready){if(!d.roomId){hr()&&pn().catch(()=>{});return}d.online||ae(),K().then(()=>rn()).catch(()=>{})}}),document.addEventListener("visibilitychange",()=>{document.visibilityState!=="visible"||!d.roomId||((!d.online||!d.channel)&&ae(),K().then(()=>rn()).catch(()=>{}))})}async function Fa(t){if(Gc(),t)return d.client=t,d.ready=!0,await ya(),{ready:!0};if(!da())return{ready:!1,reason:"NOT_CONFIGURED"};try{return d.client=await fa(),d.ready=!0,await ya(),{ready:!0}}catch(e){return{ready:!1,reason:"CLIENT_FAILED",error:e}}}var Vc={get ready(){return d.ready},describe:Re,serverVersion:()=>d.ver,createRoom:Jc,joinRoom:Da,savedName:ln,savedRoom:hr,fillWithBots:Fc,startGame:Nc,driveBots:Ja,roomLink:Sa,siteLink:cn,shareLink:Ra,shareSite:Ia,markLinkJoin:Uc,renameSelf:Ta,leaveRoom:tn,resumeRoom:pn,init:Fa,state:d};typeof window<"u"&&!window.__ARENA_TEST__&&(window.Arena=Vc,window.dispatchEvent(new CustomEvent("arena:loaded")),Fa().then(t=>{t.ready&&(window.dispatchEvent(new CustomEvent("arena:ready")),hr()&&pn().catch(()=>{}))}));var Na=document.createElement("style");Na.textContent=mn;document.head.appendChild(Na);})();
+}catch(e){}},1500);function en(){let t=T("rvBanner");t&&(t.hidden=d.online||Date.now()-(d.offlineAt||0)<3e3);let e=d.room&&d.room.state&&d.room.state.discuss_ends_at,r=T("rvTimer");if(!r)return;if(!e){r.textContent="3:00";return}let n=Math.max(0,Math.round((new Date(e).getTime()-(Date.now()+d.skew))/1e3));r.textContent=n<=0?"\u062E\u0644\u0635 \u0627\u0644\u0648\u0642\u062A":Math.floor(n/60)+":"+String(n%60).padStart(2,"0")}function fn(){dn(),hn(),on(),d.roomId=null,d.room=d.room?Object.assign({},d.room,{status:"ended"}):null,fe()}async function tn(t){let e=d.roomId;if(d.roomId=null,dn(),hn(),on(),e)try{await Y("leave_room",{p_room_id:e})}catch{}d.room=null,d.players=[],d.secret=null,d.me.playerId=null,d.rejoinTried=0,sn=!1,window.Games&&window.Games.reset();let r=T("roomView");r&&(r.hidden=!0),document.body.classList.remove("modal-open"),t||F("\u062E\u0631\u062C\u062A \u0645\u0646 \u0627\u0644\u063A\u0631\u0641\u0629")}function Mc(){if(!d.roomId||!d.me.token||!d.room||d.room.status!=="lobby")return;let t=String(or).trim().replace(/\/+$/,"")+"/rest/v1/rpc/leave_room";try{fetch(t,{method:"POST",keepalive:!0,headers:{"Content-Type":"application/json",apikey:lr,Authorization:"Bearer "+d.me.token},body:JSON.stringify({p_room_id:d.roomId})}).catch(()=>{})}catch{}}async function pn(){let t=hr();if(!t||!d.ready)return!1;try{return!!await Da({name:t.name,code:t.code})}catch(e){return on(),ot(e)!=="ROOM_NOT_FOUND"&&ot(e)!=="ROOM_ENDED"&&F(Re(e)),!1}}async function rn(){if(!d.roomId||!d.room||!d.client||d.room.status==="ended")return!1;let t=St();if(t&&!t.left_at||d.rejoinTried>=2)return!1;let e=d.room.code,r=d.me.name||ln();if(!e||!r)return!1;d.rejoinTried++;try{let n=await d.client.rpc("join_room",{p_code:e,p_name:r}),s=Array.isArray(n)?n[0]:n;return s?(d.me.playerId=s.player_id,d.me.name=r,Ca(s.code,r),ae(),await K(),!0):!1}catch{return!1}}function Se(t){document.querySelectorAll("#roomView .rv-screen").forEach(e=>{e.classList.toggle("on",e.id===t)})}function fe(){let t=T("roomView");if(!t||!d.client)return;if(!d.room){t.hidden=!0,document.body.classList.remove("modal-open");return}t.hidden=!1,document.body.classList.add("modal-open");let e=d.room,r=cr(),n=Ea(),s=St();if(d.roomId&&d.players.length&&(!s||s.left_at))if(d.rejoinTried<2)rn().catch(()=>{});else{fn(),F("\u0627\u0646\u062A \u0645\u0634 \u0641\u064A \u0627\u0644\u063A\u0631\u0641\u0629 \u062F\u064A \u062E\u0644\u0627\u0635.");return}T("rvCode").textContent=e.code||"------",T("rvCount").textContent=(e.game_key==="whoami"?(n.length+" \u0644\u0627\u0639\u0628\u064A\u0646"):(n.length+" / "+(e.max_players||Aa)));let a=T("rvBanner");a&&(a.hidden=d.online||Date.now()-(d.offlineAt||0)<3e3);let i=T("rvPlayers");i&&(i.innerHTML="",n.forEach(u=>{let h=document.createElement("li");h.className="rv-player";let f=e.status!=="lobby"&&Ve(u.joined_at)>Ve(e.state?.phase_started_at);h.innerHTML='<span class="rv-seat">'+u.seat+'</span><span class="rv-name">'+jc(u.name)+"</span>"+(u.id===d.me.playerId?'<span class="rv-you">\u0623\u0646\u062A</span>':"")+(u.user_id===e.host_id?'<span class="rv-crown" title="\u0627\u0644\u0645\u0636\u064A\u0641">\u0627\u0644\u0645\u0636\u064A\u0641</span>':"")+(f?'<span class="rv-late">\u0645\u0646 \u0627\u0644\u062F\u0648\u0631 \u0627\u0644\u062C\u0627\u064A</span>':"")+(u.is_bot?'<span class="rv-bot">\u0628\u0648\u062A</span>':"")+(r&&!u.is_bot&&u.id!==d.me.playerId?'<button class="rv-kick" data-kick="'+u.id+'" title="\u0637\u0631\u062F">\xD7</button>':""),i.appendChild(h)})),document.querySelectorAll("[data-kick]").forEach(u=>{u.onclick=()=>it("kick_player",{p_player_id:u.dataset.kick})});let l=T("rvClaim");if(l){let u=d.players.find(f=>f.user_id===e.host_id&&!f.left_at),h=!u||Date.now()-Ve(u.last_seen_at)>6e4;l.hidden=r||!h||e.status==="ended"}let c=e.status;if(c==="ended"||!e.host_id&&n.length===0){Se("rvEnded");let u=T("rvEndedText");u&&(u.textContent="\u0627\u0644\u063A\u0631\u0641\u0629 \u0642\u0641\u0644\u062A. \u062A\u0642\u062F\u0631 \u062A\u0639\u0645\u0644 \u063A\u0631\u0641\u0629 \u062C\u062F\u064A\u062F\u0629 \u0645\u0646 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629.");return}if(c==="lobby"){Se("rvLobby");let u=T("rvJoinNote");if(u){let p=d.players.find(m=>m.user_id===e.host_id&&!m.left_at),b=sn&&p&&p.name;u.hidden=!b,b&&(u.textContent="\u0625\u0646\u062A \u062F\u0627\u062E\u0644 \u063A\u0631\u0641\u0629 "+p.name)}let h=window.Games&&e.game_key!=="imposter"?window.Games.minPlayers(e.game_key):3;T("rvStart").hidden=!r,T("rvStart").disabled=n.length<h,T("rvWaitHost").hidden=r;let f=T("rvLobbyHint");f&&(f.textContent=n.length<h?"\u0645\u062D\u062A\u0627\u062C\u064A\u0646 "+h+" \u0644\u0627\u0639\u0628\u064A\u0646 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644 \u0639\u0634\u0627\u0646 \u0646\u0628\u062F\u0623 \u2014 \u0627\u0628\u0639\u062A \u0627\u0644\u0643\u0648\u062F \u0644\u0623\u0635\u062D\u0627\u0628\u0643.":'\u0643\u0644\u0643\u0645 \u0647\u0646\u0627. \u0627\u0644\u0645\u0636\u064A\u0641 \u064A\u0636\u063A\u0637 "\u064A\u0644\u0627 \u0646\u0628\u062F\u0623".');return}if(e.game_key&&e.game_key!=="imposter"&&window.Games){window.Games.paint(e,n,s,r,xc());return}if(c==="cards"){if($r()){Se("rvWait");return}Se("rvCard");let u=ka(),h=u.filter(b=>b.revealed_round===e.round).length;T("rvRoundTag").textContent=e.round,T("rvOpened").textContent=h+" / "+u.length;let f=d.secret&&d.secret.round===e.round?d.secret.amount:null,p=!!(d.cardOpen&&f);T("rvCardHidden").hidden=p,T("rvCardShown").hidden=!p,T("rvAmount").textContent=(window.__impWord?window.__impWord(f,d.roomId,e.round,"me"):f)||"\u2014",T("rvShow").textContent=f?"\u0648\u0631\u064A\u0646\u064A \u0627\u0644\u0645\u0628\u0644\u063A \u062A\u0627\u0646\u064A":"\u0648\u0631\u064A\u0646\u064A \u0627\u0644\u0645\u0628\u0644\u063A",!r&&h===u.length?T("rvCardWait").textContent="\u0643\u0644\u0643\u0645 \u0641\u062A\u062D\u062A\u0648\u0627 \u2014 \u0627\u0644\u0645\u0636\u064A\u0641 \u0647\u064A\u0628\u062F\u0623 \u0627\u0644\u0643\u0644\u0627\u0645\u2026":T("rvCardWait").textContent="\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0628\u0627\u0642\u064A \u0627\u0644\u0644\u0627\u0639\u0628\u064A\u0646 \u064A\u0641\u062A\u062D\u0648\u0627 \u0643\u0631\u0648\u062A\u0647\u0645\u2026",T("rvCardWait").hidden=r,T("rvCardGo").hidden=!r;return}if(c==="discussion"){if($r()){Se("rvWait");return}Se("rvDiscuss");let u=d.secret&&d.secret.round===e.round?d.secret.amount:null;T("rvMyAmount").textContent=u?(window.__faMaskWord?window.__faMaskWord(u,d.roomId,e.round):(window.__impLine?window.__impLine(u,d.roomId,e.round):"\u0645\u0628\u0644\u063A\u0643: "+u)):"",T("rvMyAmount").hidden=!u,T("rvReveal").hidden=!r,T("rvDiscussWait").hidden=r,en();return}if(c==="result"){Se("rvResult");let u=e.state&&e.state.reveal||null;T("rvImposterName").textContent=u?u.imposter_name:"\u2014",T("rvNormalAmt").textContent=u?(window.__impWord?window.__impWord(u.normal_amount,d.roomId,e.round,"n"):u.normal_amount):"\u2014",T("rvImpAmt").textContent=u?(window.__impWord?window.__impWord(u.imposter_amount,d.roomId,e.round,"i"):u.imposter_amount):"\u2014",T("rvNext").hidden=!r,T("rvNextWait").hidden=r;return}Se("rvLobby")}function jc(t){return String(t??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e])}function Gc(){if(d.mounted)return;d.mounted=!0;let t=(e,r)=>{let n=T(e);n&&n.addEventListener("click",s=>{s.preventDefault(),r(s)})};t("rvLeave",()=>tn(!1)),t("rvHome",()=>tn(!0)),t("rvCopy",async()=>{let e=d.room&&d.room.code;if(!e)return;let r=await un(e);F(r?"\u0627\u0644\u0643\u0648\u062F \u0627\u062A\u0646\u0633\u062E: "+e:"\u0627\u0644\u0643\u0648\u062F: "+e)}),t("rvShare",()=>{Ra()}),t("rvRename",()=>{Ta()}),t("homeShare",()=>{Ia()}),t("rvStart",()=>{if(d.room&&d.room.game_key==="trivia"){if(window.__faTrivPicker){window.__faTrivPicker(true);return}Y("arena_triv_act",{r:d.roomId,a:"start",d:{}}).then(()=>K().catch(()=>{})).catch(e=>F(Re(e)));return}if(d.room&&d.room.game_key==="whoami"){Y("arena_guess_act",{r:d.roomId,a:"start",d:{secs:(Number(window.__faGuessMins)||5)*60}}).then(()=>K().catch(()=>{})).catch(e=>F(Re(e)));return}if(d.room&&d.room.game_key&&d.room.game_key!=="imposter"){Y(d.room&&d.room.game_key==="thirty"?"arena_thirty_act":"arena_act",(d.room&&d.room.game_key==="thirty")?{r:d.roomId,a:"start",d:{}}:{p_room_id:d.roomId,p_action:"start",p_data:{}}).then(()=>K().catch(()=>{})).catch(e=>F(Re(e)));return}window.__impBegin(it,d.roomId)}),t("rvCardGo",()=>it("start_discussion",{p_seconds:(window.__impSecs?window.__impSecs(d.roomId):0)||va})),t("rvReveal",()=>it("reveal_round")),t("rvNext",()=>it("next_round")),t("rvClaim",()=>it("claim_host")),t("rvShow",async()=>{(!d.secret||d.secretRound!==d.room.round)&&await Ba(),d.secret?(d.cardOpen=!0,fe()):d.room&&d.room.status==="cards"&&F(an.NO_CARD),fe()}),t("rvHide",()=>{d.cardOpen=!1,fe()}),window.addEventListener("pagehide",e=>{e.persisted||Mc()}),window.addEventListener("pageshow",()=>{if(d.ready){if(!d.roomId){hr()&&pn().catch(()=>{});return}d.online||ae(),K().then(()=>rn()).catch(()=>{})}}),document.addEventListener("visibilitychange",()=>{document.visibilityState!=="visible"||!d.roomId||((!d.online||!d.channel)&&ae(),K().then(()=>rn()).catch(()=>{}))})}async function Fa(t){if(Gc(),t)return d.client=t,d.ready=!0,await ya(),{ready:!0};if(!da())return{ready:!1,reason:"NOT_CONFIGURED"};try{return d.client=await fa(),d.ready=!0,await ya(),{ready:!0}}catch(e){return{ready:!1,reason:"CLIENT_FAILED",error:e}}}var Vc={get ready(){return d.ready},describe:Re,serverVersion:()=>d.ver,createRoom:Jc,joinRoom:Da,savedName:ln,savedRoom:hr,fillWithBots:Fc,startGame:Nc,driveBots:Ja,roomLink:Sa,siteLink:cn,shareLink:Ra,shareSite:Ia,markLinkJoin:Uc,renameSelf:Ta,leaveRoom:tn,resumeRoom:pn,init:Fa,state:d};typeof window<"u"&&!window.__ARENA_TEST__&&(window.Arena=Vc,window.dispatchEvent(new CustomEvent("arena:loaded")),Fa().then(t=>{t.ready&&(window.dispatchEvent(new CustomEvent("arena:ready")),hr()&&pn().catch(()=>{}))}));var Na=document.createElement("style");Na.textContent=mn;document.head.appendChild(Na);})();
 </script>
 <script>
 /* FRIENDS ARENA — طبقة التصحيح: قواعد اللعبة الحقيقية + نهاية المباراة
@@ -3557,6 +3557,13 @@ function playerPhoto(nm, big) {
     if (!el || !el.textContent || el.textContent.indexOf("مبلغ") < 0) return;
     el.textContent = el.textContent.replace(/مبلغ/g, "كلمة");
   }
+  window.__faMaskWord = function (a, id, round) {
+    var full = window.__impLine ? window.__impLine(a, id, round) : ("\u0645\u0628\u0644\u063a\u0643: " + a);
+    var el = document.getElementById("rvMyAmount");
+    if (el) el.setAttribute("data-word", full);
+    var peekOn = window.__faPeek && window.__faPeekRound === id + ":" + round && Date.now() < window.__faPeek;
+    return peekOn ? full : "\u0643\u0644\u0645\u062a\u0643 \u0645\u062e\u0641\u064a\u0629";
+  };
   function lobbyHint() {
     var r = room();
     if (!r || r.game_key !== "imposter" || r.status !== "lobby") return;
@@ -5162,17 +5169,24 @@ function playerPhoto(nm, big) {
         await sleep(1200);
       }
       if (!filled) { soloMsg('مش قادر أضيف الخصم — جرّب تاني'); try { await A.leaveRoom(true); } catch (e) {} return; }
-      var btn = await waitFor('#rvStart', 40);
-      if (btn && !btn.hidden) btn.click();
+      if (key === 'trivia' && window.__faTrivStart) {
+        try { window.__faTrivStart(10, [], "turn"); } catch (e) {}
+      } else {
+        var btn = await waitFor('#rvStart', 40);
+        if (btn && !btn.hidden) btn.click();
+      }
       for (var tries = 0; tries < 8; tries++) {
         await sleep(1000);
         var R0 = (window.Arena.state || {}).room || {};
         if (R0.status && R0.status !== 'lobby') break;
+        if (key === 'trivia') { try { window.__faTrivStart(10, [], "turn"); } catch (e) {} }
         var b2 = document.querySelector('#rvStart');
-        if (b2 && !b2.hidden && !b2.disabled) b2.click();
+        if (key !== 'trivia' && b2 && !b2.hidden && !b2.disabled) b2.click();
+        if (key === 'trivia' && window.__faTrivState && window.__faTrivState()) break;
       }
       var R1 = (window.Arena.state || {}).room || {};
-      if (R1.status === 'lobby') {
+      var soloOK = (key === 'trivia') ? !!(window.__faTrivState && window.__faTrivState()) : (R1.status !== 'lobby');
+      if (!soloOK) {
         soloMsg('الغرفة مش عايزة تبدأ — جرّب تاني');
         try { await A.leaveRoom(true); } catch (e) {}
         return;
@@ -5866,9 +5880,9 @@ function playerPhoto(nm, big) {
     b.onclick = picker;
     host.parentNode.insertBefore(b, host);
   }
-  function picker() {
+  function picker(force) {
     if (!BANK) return;
-    var old = document.getElementById("faTvPick"); if (old) { old.remove(); return; }
+    var old = document.getElementById("faTvPick"); if (old) { if (force) return; old.remove(); return; }
     if (!picked.length) picked = allCats();          /* كل العشرة مختارين افتراضيًا */
     var box = document.createElement("div");
     box.id = "faTvPick";
@@ -5971,7 +5985,7 @@ function playerPhoto(nm, big) {
     TQ = t; put(r.id, "tq2", t);
   }
   window.__faTrivStart = function (n, cats, md) { if (!BANK) return "NOBANK"; startMatch(n, cats, md); return "OK"; };
-  window.__faTrivPicker = function () { picker(); };
+  window.__faTrivPicker = function (f) { picker(f); };
   window.__faTrivState = function () { return TQ; };
 
   function overlay(html) {
@@ -5993,6 +6007,13 @@ function playerPhoto(nm, big) {
   function curPerm() { var r = curRef(); return (r && r.perm) || [0, 1, 2, 3]; }
   function correctDisp() { var q = curQ(); if (!q) return -1; return curPerm().indexOf(q.c); }
   function turnPid() { if (!TQ || !TQ.order || !TQ.order.length) return null; return TQ.order[TQ.ti % TQ.order.length]; }
+  function stateAns(who) {
+    try {
+      var a = TQ && TQ.ans;
+      if (a && a.qi === TQ.qi && a.who === who) return Number(a.idx);
+    } catch (e) {}
+    return ansOf(who);
+  }
   function ansOf(who) { var k = "ta:" + (TQ.ts || 0) + ":" + TQ.qi + ":" + who; for (var i = 0; i < ANSROWS.length; i++) if (ANSROWS[i].k === k) return Number(ANSROWS[i].v); return null; }
   function allOut(t) {
     t = t || TQ;
@@ -6042,7 +6063,7 @@ function playerPhoto(nm, big) {
   }
   function chosenTxt(q) {
     try {
-      var a = ansOf(TQ.who), perm = curPerm();
+      var a = stateAns(TQ.who), perm = curPerm();
       if (a == null) return "\u2014";
       var oi = perm[a];
       return (q && q.o && q.o[oi]) ? q.o[oi] : "\u2014";
@@ -6091,13 +6112,21 @@ function playerPhoto(nm, big) {
       var wait = "";
       if (!canA && TQ.mode === "turn") wait = '<div style="text-align:center;font-size:15px;font-weight:800;opacity:.85;margin:16px 0">دور ' + esc(who) + ' — استنى سؤاله</div>';
       if (!canA && TQ.mode === "bell" && TQ.owner) wait = '<div style="text-align:center;font-size:15px;font-weight:800;opacity:.85;margin:16px 0">' + esc(who) + ' بيفكر…</div>';
-      overlay(head + topRow() + cardLogLine() + turnLine() + qtext + opts + scLine + bell + wait + cardBar(canA) + (POLLSHOW.qi === TQ.qi && POLLSHOW.text ? '<div style="margin-top:12px;padding:11px;border-radius:12px;background:rgba(90,190,255,.12);border:1px solid rgba(90,190,255,.35);font-size:13px;line-height:1.8">' + POLLSHOW.text + '</div>' : ""));
+      var hideQ = (TQ.mode === "turn" && !canA);
+      overlay(head + topRow() + cardLogLine() + turnLine() + (hideQ ? '<div style="font-size:15px;font-weight:800;opacity:.85;margin:18px 0 6px;text-align:center">استنى دورك — ' + esc(who) + ' هو اللي بيجاوب دلوقتي</div>' : qtext + opts) + (hideQ ? "" : scLine + bell) + wait + cardBar(canA) + (POLLSHOW.qi === TQ.qi && POLLSHOW.text ? '<div style="margin-top:12px;padding:11px;border-radius:12px;background:rgba(90,190,255,.12);border:1px solid rgba(90,190,255,.35);font-size:13px;line-height:1.8">' + POLLSHOW.text + '</div>' : ""));
       if (canA) {
         Array.prototype.forEach.call(document.querySelectorAll("[data-o]"), function (b) {
           b.onclick = function () {
             var i = Number(b.getAttribute("data-o"));
             MYANS[TQ.qi] = i; SEENQ = "";
-            put(room().id, "ta:" + (TQ.ts || 0) + ":" + TQ.qi + ":" + meId(), String(i));
+            var mid = meId();
+            put(room().id, "ta:" + (TQ.ts || 0) + ":" + TQ.qi + ":" + mid, String(i));
+            /* الإجابة بتروح للحالة المشتركة على طول — عشان المضيف ما يستناش الـpoll */
+            try {
+              var tt = clone();
+              tt.ans = { qi: TQ.qi, who: mid, idx: i, at: Date.now() };
+              TQ = tt; put(room().id, "tq2", tt);
+            } catch (e) {}
             render();
           };
         });
@@ -6111,13 +6140,13 @@ function playerPhoto(nm, big) {
     if (TQ.ph === "rev") {
       overlay(head + topRow() + cardLogLine() + qtext +
         perm.map(function (oi, j) {
-          var isC = j === cd, ok = isC, mine = (ansOf(TQ.who) === j) && !isC;
+          var isC = j === cd, ok = isC, mine = (stateAns(TQ.who) === j) && !isC;
           var bg = ok ? "rgba(55,211,155,.22)" : (mine ? "rgba(255,90,90,.18)" : "rgba(255,255,255,.04)");
           var bd = ok ? "#37d39b" : (mine ? "#ff5a5a" : "rgba(255,255,255,.15)");
           return '<div style="margin-bottom:9px;border:1px solid ' + bd + ';background:' + bg + ';border-radius:14px;padding:14px;font-size:15.5px;font-weight:800">' + (ok ? "✅ " : (mine ? "❌ " : "")) + esc(q.o[oi]) + '</div>';
         }).join("") +
         '<div style="margin-top:12px;font-size:13.5px;opacity:.9;text-align:center">' +
-        (TQ.who ? (TQ.ok ? esc(nameOfId(TQ.who)) + " جاوب صح +" + (TQ.gain || 1) : esc(nameOfId(TQ.who)) + " اختار \u00ab" + esc(chosenTxt(q)) + "\u00bb \u2014 غلط") : "محدش جاوب — مفيش نقاط") + '</div>' +
+        (TQ.who ? (TQ.ok ? esc(nameOfId(TQ.who)) + " جاوب صح +" + (TQ.gain || 1) : esc(nameOfId(TQ.who)) + (chosenTxt(q) === "\u2014" ? " جاوب غلط" : " اختار \u00ab" + esc(chosenTxt(q)) + "\u00bb \u2014 غلط")) : "محدش جاوب في الوقت — مفيش نقاط") + '</div>' +
         '<div style="margin-top:14px;font-size:13px;line-height:1.9;opacity:.9;text-align:center">' + scoreRows(TQ.sc) + '</div>');
       return;
     }
@@ -6330,9 +6359,9 @@ function playerPhoto(nm, big) {
       return;
     }
     var owner = turnPid(); if (!owner) return;
-    var mine = ansOf(owner);
+    var mine = stateAns(owner);
     if (mine != null) return doReveal(clone(), owner, mine === correctDisp());
-    if (expired) return doReveal(clone(), owner, false);   /* الوقت خلص = غلط والدور بيعدي */
+    if (expired) return doReveal(clone(), null, false);   /* الوقت خلص ومحدش جاوب — مفيش متهم */
   }
   function hostNext() {
     if (!TQ || TQ.ph !== "rev" || !isHost()) return;
@@ -11577,5 +11606,62 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   setTimeout(tick, 300);
 })();
 </script>
+<script>
+/* جلسة منتهية = 401: بنجدد التوكن ونعيد الطلب مرة واحدة — بدل ما الحفظ يفشل في صمت */
+(function () {
+  if (window.__faRetry401) return;
+  window.__faRetry401 = 1;
+  var of = window.fetch;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var ANON = null;
+  try { ANON = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/)[1]; } catch (e) {}
+  var KEY = "sb-wpxoblesxjfbwlcwkmiy-auth-token";
+  var busy = null;
+  function refreshTok() {
+    if (busy) return busy;
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    var rt = raw && (raw.refresh_token || (raw.currentSession && raw.currentSession.refresh_token));
+    if (!rt || !ANON) return Promise.resolve(null);
+    busy = of.call(window, SUPA + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: { apikey: ANON, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: rt })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j && j.access_token) {
+        var cur = raw || {};
+        cur.access_token = j.access_token;
+        cur.refresh_token = j.refresh_token || rt;
+        if (cur.currentSession) { cur.currentSession.access_token = j.access_token; }
+        try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) {}
+      }
+      busy = null;
+      return (j && j.access_token) || null;
+    }).catch(function () { busy = null; return null; });
+    return busy;
+  }
+  window.fetch = function (u, o) {
+    var url = (typeof u === "string") ? u : ((u && u.url) || "");
+    return of.call(window, u, o).then(function (r) {
+      if (r.status !== 401 || url.indexOf("/auth/v1/") >= 0) return r;
+      return refreshTok().then(function (tk) {
+        if (!tk) return r;
+        var o2 = {}; for (var k in (o || {})) o2[k] = o[k];
+        var h = {}; for (var hk in ((o && o.headers) || {})) h[hk] = o[h][hk];
+        h.Authorization = "Bearer " + tk; o2.headers = h;
+        return of.call(window, u, o2);
+      });
+    });
+  };
+})();
+</script>
+<style>
+/* الشريط السفلي (🏠 الرئيسية) ميغطيش أزرار اللوبي على الموبايل */
+#roomView .rv-screen{padding-bottom:96px}
+@media (max-width:400px){
+  #faHomeOut{bottom:8px;left:8px;padding:7px 12px;font-size:12.5px;opacity:.94;z-index:2147482500}
+  #roomView .rv-screen{padding-bottom:112px}
+}
+</style>
 </body>
 </html>
