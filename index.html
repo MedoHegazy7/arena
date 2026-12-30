@@ -3749,6 +3749,9 @@ function playerPhoto(nm, big) {
           call("arena_set_put", { r: r.id, d: d }).then(function () {
             window.__faDef = window.__faDef || {};
             window.__faDef[r.id] = d;
+            /* الكاش يتحدّث بالقيم اللي اتكتبت فعلاً، مش بالقراءة القديمة */
+            window.__faSet = window.__faSet || {};
+            window.__faSet[r.id] = Object.assign({}, window.__faSet[r.id] || {}, d);
           });
         });
       }, 900);
