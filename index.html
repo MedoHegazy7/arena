@@ -3659,7 +3659,7 @@ function playerPhoto(nm, big) {
     /* الإعدادات ممكن ماتكونش محمّلة بعد → كان بيقول «المبلغ» في جولة كلمة.
        السر نفسه هو الحكم: رقم = مبلغ، غير كده = كلمة. */
     if (!cfg || !cfg.cat) {
-      var _sv = (d.secret && d.secret.amount != null) ? String(d.secret.amount) : "";
+      var _sv = (A().secret && A().secret.amount != null) ? String(A().secret.amount) : "";
       if (_sv) isWord = isNaN(Number(_sv));
     }
     setText(document.querySelector("#rvCardShown .rv-tag"), isWord ? "الكلمة بتاعتك" : "المبلغ بتاعك");
@@ -4240,14 +4240,17 @@ function playerPhoto(nm, big) {
     for (var k in votes) { if (votes[k] === impId) correct++; else wrong++; }
     var accused = V.accused || tallyVotes().accused;
     var caught = accused && accused === impId;
-    var rows = live().map(function (p) {
+    var rows = [], seenId = {};
+    live().forEach(function (p) {
       var id = p.playerId || p.id;
+      if (!id || seenId[id]) return;
+      seenId[id] = 1;
       var pts = 0, why = "";
       if (id === impId) { pts = caught ? 0 : 3; why = caught ? "اتكشف" : "محدش عرفه"; }
       else if (votes[id] === undefined) { pts = 0; why = "مصوّتش"; }
       else if (votes[id] === impId) { pts = 2; why = "صوّت صح"; }
       else { pts = 0; why = "صوّت غلط"; }
-      return { name: p.name, pts: pts, why: why };
+      rows.push({ name: p.name || p.display_name || "لاعب", pts: pts, why: why });
     });
     var box = mk("div", "faPts");
     box.className = "fa-pts";
