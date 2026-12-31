@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d6e6e">
+<link rel="icon" href="data:,">
+<title>Medical Terminology — تدريب</title>
+<style>
+:root{
+  --bg:#f4f7f7; --card:#ffffff; --ink:#0f2221; --muted:#5d6f6e; --line:#dfe8e7;
+  --pri:#0d6e6e; --pri2:#0a5a5a; --priSoft:#e3f2f1;
+  --ok:#137a3c; --okBg:#e6f7ec; --bad:#b3261e; --badBg:#fdecea;
+  --warn:#8a5a00; --warnBg:#fff4dc;
+  --r:14px; --shadow:0 1px 2px rgba(15,34,33,.06),0 6px 18px rgba(15,34,33,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  font-size:16px; line-height:1.5; touch-action:manipulation;
+  padding-bottom:calc(78px + env(safe-area-inset-bottom));
+}
+.en{direction:ltr; unicode-bidi:isolate; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+header.top{
+  position:sticky;top:0;z-index:20;background:rgba(244,247,247,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.top-in{max-width:720px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px;min-height:54px}
+.top h1{font-size:16px;margin:0;font-weight:700;flex:1;line-height:1.25}
+.iconbtn{
+  border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;
+  min-width:40px;height:40px;padding:0 10px;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;
+  align-items:center;justify-content:center;gap:6px;flex:none
+}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--pri);font-size:15px;background:var(--priSoft);
+  border-radius:10px;padding:6px 10px;min-width:64px;text-align:center;direction:ltr}
+main{padding:14px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px}
+.card + .card{margin-top:12px}
+h2{font-size:18px;margin:0 0 6px}
+h3{font-size:15px;margin:0 0 8px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+.tiny{font-size:12px}
+.center{text-align:center}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.spacer{flex:1}
+hr.sep{border:0;border-top:1px solid var(--line);margin:14px 0}
+
+/* home */
+.hero{background:linear-gradient(135deg,#0d6e6e,#12907f);color:#fff;border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.hero h2{font-size:20px;margin:0 0 4px;color:#fff}
+.hero .en{font-size:13px;opacity:.9}
+.hero .stat{display:flex;gap:14px;margin-top:12px;font-size:13px;opacity:.95;flex-wrap:wrap}
+.hero .stat b{font-size:17px;display:block;direction:ltr}
+.tile{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:right;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);
+  margin-top:10px;color:inherit;font:inherit
+}
+.tile:active{transform:scale(.995)}
+.tile .ic{width:44px;height:44px;border-radius:12px;background:var(--priSoft);color:var(--pri);display:flex;
+  align-items:center;justify-content:center;font-size:20px;flex:none}
+.tile .tx{flex:1;min-width:0}
+.tile .tx b{display:block;font-size:16px}
+.tile .tx span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.tile.primary{background:var(--pri);border-color:var(--pri);color:#fff}
+.tile.primary .tx span{color:rgba(255,255,255,.85)}
+.tile.primary .ic{background:rgba(255,255,255,.16);color:#fff}
+
+/* chips + buttons */
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);
+  border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer;font-family:inherit;font-weight:600}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chip.sec{background:#f3f7f7}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:13px 16px;cursor:pointer;min-height:48px
+}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:active{background:var(--pri2)}
+.btn.wide{width:100%}
+.btn.ghost{background:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;gap:10px;margin-top:12px}
+.btnrow .btn{flex:1}
+
+/* question */
+.qhead{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;background:var(--priSoft);color:var(--pri2);border-radius:999px;padding:4px 10px}
+.tag.grey{background:#eef2f2;color:var(--muted)}
+.progress{height:6px;background:#e6eded;border-radius:99px;overflow:hidden;margin:2px 0 12px}
+.progress > i{display:block;height:100%;background:var(--pri);border-radius:99px;transition:width .25s}
+.qcount{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stem-en{direction:ltr;text-align:left;font-size:20px;font-weight:700;line-height:1.35;word-break:break-word}
+.stem-en.sentence{font-size:17px;font-weight:600;line-height:1.6}
+.stem-ar{font-size:15px;color:var(--muted);margin-top:6px}
+.blank{display:inline-block;min-width:64px;border-bottom:2px solid var(--pri);color:var(--pri);text-align:center}
+.opts{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.opt{
+  display:flex;align-items:flex-start;gap:10px;width:100%;text-align:right;background:#fff;border:1.6px solid var(--line);
+  border-radius:12px;padding:13px 14px;font:inherit;font-size:16px;cursor:pointer;color:inherit;min-height:52px
+}
+.opt .k{width:26px;height:26px;border-radius:8px;background:#eef3f3;color:var(--muted);font-size:13px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.opt .v{flex:1;min-width:0}
+.opt .v .ar{display:block}
+.opt .v .en2{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.opt.ok{border-color:var(--ok);background:var(--okBg)}
+.opt.ok .k{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badBg)}
+.opt.bad .k{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.opt:not([disabled]):active{transform:scale(.995)}
+
+/* feedback */
+.fb{border-radius:12px;padding:13px 14px;margin-top:14px;border:1px solid}
+.fb.good{background:var(--okBg);border-color:#bfe6cc}
+.fb.bad{background:var(--badBg);border-color:#f3c9c5}
+.fb h4{margin:0 0 6px;font-size:15px}
+.fb .line{font-size:14.5px;margin:4px 0}
+.fb .lbl{color:var(--muted);font-size:12.5px}
+.bd{background:rgba(255,255,255,.7);border-radius:9px;padding:8px 10px;margin-top:8px;font-size:14px;direction:rtl}
+
+/* matching */
+.matchbox{margin-top:12px}
+.mrow{display:flex;align-items:center;gap:10px;border:1.6px solid var(--line);background:#fff;border-radius:12px;
+  padding:11px 12px;margin-bottom:8px;cursor:pointer;min-height:50px}
+.mrow .n{width:24px;height:24px;border-radius:7px;background:#eef3f3;color:var(--muted);font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.mrow .l{flex:1;min-width:0;direction:ltr;text-align:left;font-weight:600}
+.mrow .pick{font-size:13px;color:var(--pri);max-width:46%;text-align:left;direction:rtl}
+.mrow.sel{border-color:var(--pri);box-shadow:0 0 0 3px var(--priSoft)}
+.mrow.ok{border-color:var(--ok);background:var(--okBg)}
+.mrow.bad{border-color:var(--bad);background:var(--badBg)}
+.mrow.bad .pick{color:var(--bad);text-decoration:line-through}
+.mpool{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mchip{border:1.6px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;
+  cursor:pointer;text-align:right;max-width:100%}
+.mchip .k{font-weight:700;color:var(--muted);margin-left:6px;font-size:12px}
+.mchip.used{opacity:.4;pointer-events:none}
+.mchip.sel{border-color:var(--pri);background:var(--priSoft)}
+
+/* result */
+.score{text-align:center;padding:8px 0 4px}
+.score .big{font-size:52px;font-weight:800;line-height:1;direction:ltr;letter-spacing:-1px}
+.score .of{font-size:17px;color:var(--muted);margin-top:6px;direction:ltr}
+.score .pct{display:inline-block;margin-top:10px;background:var(--priSoft);color:var(--pri2);border-radius:999px;
+  padding:5px 14px;font-weight:700;font-size:15px;direction:ltr}
+table.brk{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+table.brk td{padding:8px 4px;border-bottom:1px solid var(--line)}
+table.brk td:last-child{text-align:left;direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.brk tr:last-child td{border-bottom:0}
+.rv{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#fff}
+.rv .q{font-size:15px;font-weight:600;direction:ltr;text-align:left}
+.rv .a{font-size:14px;margin-top:6px}
+.rv .yours{color:var(--bad)}
+.rv .right{color:var(--ok)}
+
+/* flashcards */
+.fc{perspective:1200px;margin-top:8px}
+.fc-in{position:relative;width:100%;min-height:260px;transition:transform .35s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);
+  border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:20px;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto}
+.fc-back{transform:rotateY(180deg);align-items:stretch;justify-content:flex-start;text-align:right}
+.fc-term{direction:ltr;font-size:26px;font-weight:800;line-height:1.25;word-break:break-word}
+.fc-sub{font-size:13px;color:var(--muted);margin-top:10px}
+.fc-hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12px;color:var(--muted)}
+.bar{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bar-in{max-width:720px;margin:0 auto;display:flex;gap:10px}
+.bar-in .btn{flex:1}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#eef2f2;color:var(--muted)}
+.badge.warn{background:var(--warnBg);color:var(--warn)}
+.note{font-size:13px;background:var(--warnBg);color:#5a4200;border:1px solid #f0dfb8;border-radius:10px;padding:10px 12px;margin-top:12px}
+.hist{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist:last-child{border-bottom:0}
+.hist .s{direction:ltr;font-weight:800;color:var(--pri);min-width:56px}
+.hist .m{flex:1;min-width:0}
+.hist .d{font-size:12px;color:var(--muted);direction:ltr;text-align:left}
+.loading{padding:40px 0;text-align:center;color:var(--muted)}
+@media (max-width:360px){ .stem-en{font-size:18px} .score .big{font-size:44px} }
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in" id="topbar"><h1 id="title">Medical Terminology</h1></div></header>
+<main><div class="wrap" id="app"><div class="loading">جاري التحميل…</div></div></main>
+<div class="bar" id="bar" hidden><div class="bar-in" id="barin"></div></div>
+<script>
+'use strict';
+/* ================= helpers ================= */
+var $ = function(s){ return document.querySelector(s); };
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function escRe(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+function nz(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+function na(s){
+  return String(s||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A')
+    .replace(/\u0624/g,'\u0648').replace(/\u0626/g,'\u064A').replace(/\u0629/g,'\u0647')
+    .replace(/[\u00AB\u00BB"\u201C\u201D'\u2019]/g,'').replace(/\s+/g,' ').trim();
+}
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function sample(a,n){ return shuffle(a.slice()).slice(0,n); }
+function pad2(n){ return n<10?'0'+n:''+n; }
+function fmtTime(sec){ var m=Math.floor(sec/60), s=sec%60; return pad2(m)+':'+pad2(s); }
+function fmtDate(ts){ var d=new Date(ts); return d.getDate()+'/'+(d.getMonth()+1)+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+
+/* ================= data ================= */
+var ITEMS=[], LECTURES=[], PART_BY_KEY=new Map(), WORD_ITEMS=[], PART_ITEMS=[], ALL_BY_KEY=new Map();
+var TYPE_AR={prefix:'بادئة',suffix:'لاحقة',root:'جذر',combining_form:'صيغة ربط',term:'مصطلح',definition:'تعريف'};
+var META_PAREN=/\((definition|The Modifier|The Foundation|The Ending|why the combining vowel exists)\)\s*$/i;
+function dispTerm(it){ return String(it.term_en).replace(META_PAREN,'').trim(); }
+
+function prep(bank){
+  ITEMS = bank.items.map(function(it){ return Object.assign({}, it, {_key:nz(it.term_en), _disp:dispTerm(it)}); });
+  LECTURES = bank.meta.lectures.slice();
+  LECTURES.forEach(function(l){ l.short = 'م' + l.lecture_id.replace('lecture',''); });
+  ITEMS.forEach(function(it){
+    if(!ALL_BY_KEY.has(it._key)) ALL_BY_KEY.set(it._key, it);
+    if(['prefix','suffix','root','combining_form'].indexOf(it.type)>=0 && !PART_BY_KEY.has(it._key)) PART_BY_KEY.set(it._key, it);
+  });
+  WORD_ITEMS = ITEMS.filter(function(i){ return (i.type==='term'||i.type==='definition') && !i.flag; });
+  PART_ITEMS = ITEMS.filter(function(i){ return ['prefix','suffix','root','combining_form'].indexOf(i.type)>=0 && !i.flag; });
+}
+function lectureOf(it){ for(var i=0;i<LECTURES.length;i++){ if(LECTURES[i].lecture_id===it.lecture_id) return LECTURES[i]; } return {lecture_id:it.lecture_id,lecture_title:it.lecture_title,short:'?'}; }
+function itemsOf(opts){
+  opts=opts||{};
+  return ITEMS.filter(function(it){
+    if(!opts.flagged && it.flag) return false;
+    if(opts.lecture && it.lecture_id!==opts.lecture) return false;
+    if(opts.type && it.type!==opts.type) return false;
+    return true;
+  });
+}
+
+/* ================= distractors ================= */
+function sameItem(a,b){ return a===b || nz(a.term_en)===nz(b.term_en) || na(a.meaning_ar)===na(b.meaning_ar); }
+var AR_STOP={};
+('إلى في من أو عن على مع التي الذي هو هي هذا هذه مثل وقد كان ما لا به له بها ذلك ثم أن إن تعني يعني بادئة لاحقة جذر جذور صيغة ربط مقطع جزء منسوب حالة شيء الشيء مجموعة كل في').split(' ').forEach(function(w){ AR_STOP[w]=1; });
+function arTokens(s){
+  return na(s).split(' ').map(function(w){ return w.replace(/^ال/,''); })
+    .filter(function(w){ return w && w.length>1 && !AR_STOP[w]; });
+}
+function meaningOverlap(a,b){
+  var A=arTokens(a), B=arTokens(b);
+  if(A.length<3 || B.length<3) return 0;
+  var set={}; A.forEach(function(w){ set[w]=1; });
+  var inter=0; B.forEach(function(w){ if(set[w]) inter++; });
+  return inter/Math.min(A.length,B.length);
+}
+function tiered(cands, target){
+  var a=[],b=[],c=[],d=[];
+  cands.forEach(function(x){
+    var st = x.type===target.type, sl = x.lecture_id===target.lecture_id;
+    (st&&sl?a:(st?b:(sl?c:d))).push(x);
+  });
+  return shuffle(a).concat(shuffle(b), shuffle(c), shuffle(d));
+}
+function pickDistractors(pool, target, n, labelFn, filterFn){
+  labelFn = labelFn || function(x){ return x.meaning_ar; };
+  var bad = [na(target.meaning_ar), na(target.term_ar), na(labelFn(target))].filter(Boolean);
+  var out=[], seen={};
+  bad.forEach(function(b){ seen[b]=1; });
+  var cands = tiered(pool.filter(function(x){ return !sameItem(x,target); }), target);
+  for(var i=0;i<cands.length && out.length<n;i++){
+    var c=cands[i], k=na(labelFn(c));
+    if(!k || seen[k]) continue;
+    var clash=false;
+    for(var j=0;j<bad.length;j++){ var b=bad[j]; if(b.length>4 && (k.indexOf(b)>=0 || b.indexOf(k)>=0)){ clash=true; break; } }
+    if(clash) continue;
+    if(meaningOverlap(target.meaning_ar, c.meaning_ar) >= 0.6) continue;
+    if(filterFn && !filterFn(c)) continue;
+    seen[k]=1; out.push(c);
+  }
+  return out;
+}
+
+/* ================= breakdown parsing ================= */
+function parseBreakdown(it){
+  if(it._bd!==undefined) return it._bd;
+  it._bd = null;
+  var b = it.breakdown;
+  if(!b || typeof b!=='string') return null;
+  var raw = b.split('+'), toks=[];
+  for(var i=0;i<raw.length;i++){
+    var gm = raw[i].match(/\(([^)]*)\)/);
+    var t = raw[i].replace(/\([^)]*\)/g,'').trim();
+    if(!t) continue;
+    var s = t.replace(/^[-]+|[-]+$/g,'').replace(/\/o/g,'o').replace(/\//g,'');
+    if(!s) continue;
+    toks.push({raw:t, s:s, ar:(gm?gm[1]:'')});
+  }
+  if(toks.length<2) return null;
+  var word='', pos=[];
+  for(var k=0;k<toks.length;k++){ pos.push([word.length, word.length+toks[k].s.length]); word += toks[k].s; }
+  if(nz(word)!==nz(it.term_en)) return null;
+  it._bd = {word:word, toks:toks, pos:pos};
+  return it._bd;
+}
+
+/* ================= cloze ================= */
+function clozeOf(it){
+  if(it._cloze!==undefined) return it._cloze;
+  it._cloze = null;
+  var t = String(it.term_en).trim();
+  if(/^-/.test(t) || /\/o/.test(t)) return null;
+  var ex = String(it.example_en||'').trim();
+  if(ex.split(/\s+/).length < 5) return null;
+  if(ex.indexOf('+')>=0 && ex.indexOf('=')>=0) return null;
+  if((ex.match(/\(/g)||[]).length > 1) return null;
+  if(ex.indexOf(' = ')>=0) return null;
+  var cands=[t], m=t.match(/^(.*?)\s*\((.*?)\)\s*$/);
+  if(m) cands=[m[1], t];
+  for(var i=0;i<cands.length;i++){
+    var c=cands[i];
+    if(c.length<4) continue;
+    var re=new RegExp('(?<![A-Za-z])'+escRe(c)+'(?![A-Za-z])','gi');
+    if(re.test(ex)){ it._cloze = {sentence: ex.replace(re,'______'), answer:c}; return it._cloze; }
+  }
+  return null;
+}
+
+/* ================= question builders ================= */
+function opt(txt, lang, ok){ return {t:txt, l:lang, ok:!!ok}; }
+
+function Q_termMeaning(it){
+  var d = pickDistractors(WORD_ITEMS, it, 3, function(x){ return x.meaning_ar; });
+  if(d.length<3) return null;
+  var opts=[opt(it.meaning_ar,'ar',true)];
+  d.forEach(function(x){ opts.push(opt(x.meaning_ar,'ar',false)); });
+  return {kind:'choice', section:'word', tag:'كلمة ومعناها', marks:1, item:it,
+    head_en:it._disp, head_ar:'يعني إيه المصطلح ده؟', style:'term', options:shuffle(opts)};
+}
+
+function Q_meaningTerm(it){
+  var d = pickDistractors(WORD_ITEMS, it, 3, function(x){ return x._disp; });
+  if(d.length<3) return null;
+  var opts=[opt(it._disp,'en',true)];
+  d.forEach(function(x){ opts.push(opt(x._disp,'en',false)); });
+  return {kind:'choice', section:'word', tag:'كلمة ومعناها', marks:1, item:it,
+    head_en:'Which term has this meaning?', head_ar:it.meaning_ar, style:'plain', options:shuffle(opts), revealAr:true};
+}
+
+var PART_Q={prefix:'يعني إيه البادئة دي؟', suffix:'يعني إيه اللاحقة دي؟', root:'يعني إيه الجذر ده؟', combining_form:'يعني إيه صيغة الربط دي؟'};
+function Q_partMeaning(it){
+  var pool = PART_ITEMS.filter(function(p){ return p.type===it.type; });
+  var d = pickDistractors(pool, it, 3, function(x){ return x.meaning_ar; });
+  if(d.length<3) return null;
+  var opts=[opt(it.meaning_ar,'ar',true)];
+  d.forEach(function(x){ opts.push(opt(x.meaning_ar,'ar',false)); });
+  return {kind:'choice', section:'part', tag:'Prefix / Suffix / Root', marks:1, item:it,
+    head_en:it._disp, head_ar:PART_Q[it.type]||'يعني إيه الجزء ده؟', style:'term', options:shuffle(opts)};
+}
+
+function partSurface(x){
+  return String(x.term_en).replace(/\([^)]*\)/g,'').trim().replace(/^[-]+|[-]+$/g,'').replace(/\/o/g,'o').replace(/\//g,'');
+}
+function Q_partComplete(it){
+  var bd = parseBreakdown(it);
+  if(!bd) return null;
+  var cand=[];
+  for(var i=0;i<bd.toks.length;i++){
+    var t=bd.toks[i];
+    if(t.s.length<2 || /^o$/i.test(t.s)) continue;
+    var cat = /^[-]/.test(t.raw) ? 'suffix' : (/[-]$/.test(t.raw) ? 'prefix' : 'root');
+    var pi = PART_BY_KEY.get(nz(t.s)) || PART_BY_KEY.get(nz(t.s)+'o') || PART_BY_KEY.get(nz(t.s).replace(/o$/,''));
+    cand.push({i:i, pi:pi, t:t, cat:(pi? pi.type : cat)});
+  }
+  if(!cand.length) return null;
+  var ctx = na(String(it.meaning_ar||'')+' '+String(it.term_ar||''));
+  function glossIn(c){ var g=na(c.t.ar||''); return !!g && g.length>2 && ctx.indexOf(g)>=0; }
+  function isRoot(c){ return c.cat==='root' || c.cat==='combining_form'; }
+  var t1 = cand.filter(function(c){ return c.pi && isRoot(c); });
+  var t2 = cand.filter(function(c){ return !c.pi && isRoot(c) && (glossIn(c) || c.s.length<=7); });
+  var t3 = cand.filter(function(c){ return c.pi; });
+  var use = t1.length ? t1 : (t2.length ? t2 : (t3.length ? t3 : cand));
+  var pick = use[Math.floor(Math.random()*use.length)];
+  var target = pick.pi || {term_en:pick.t.s, meaning_ar:pick.t.ar||pick.t.s, term_ar:pick.t.ar||'', type:pick.cat, lecture_id:it.lecture_id, flag:false};
+  var pool = PART_ITEMS.filter(function(p){
+    return isRoot(pick) ? (p.type==='root'||p.type==='combining_form') : p.type===pick.cat;
+  });
+  var d = pickDistractors(pool, target, 3, partSurface);
+  if(d.length<3) return null;
+  var p0=bd.pos[pick.i][0], p1=bd.pos[pick.i][1];
+  var src = (String(it.term_en).length===bd.word.length) ? String(it.term_en) : bd.word;
+  var shown = src.slice(0,p0) + '______' + src.slice(p1);
+  var ansSurf = pick.t.s;
+  var trimO = !/o$/i.test(ansSurf);
+  var opts=[opt(ansSurf,'en',true)], seen={};
+  seen[na(ansSurf)]=1;
+  for(var k=0;k<d.length;k++){
+    var sf = partSurface(d[k]);
+    if(trimO && /o$/i.test(sf)) sf = sf.slice(0,-1);
+    if(seen[na(sf)]) continue;
+    seen[na(sf)]=1;
+    opts.push(opt(sf,'en',false));
+  }
+  if(opts.length<4) return null;
+  return {kind:'choice', section:'complete', tag:'أكمل المصطلح', marks:1, item:it,
+    head_en:shown, head_ar:'أكمل الجزء الناقص — ' + it.term_ar, style:'term', options:shuffle(opts), revealAr:true};
+}
+
+function Q_cloze(it){
+  var c = clozeOf(it);
+  if(!c) return null;
+  var answerRe = new RegExp('(?<![A-Za-z])'+escRe(c.answer)+'(?![A-Za-z])','i');
+  var d = pickDistractors(WORD_ITEMS, it, 3, function(x){ return x._disp; }, function(x){
+    return !new RegExp('(?<![A-Za-z])'+escRe(x._disp)+'(?![A-Za-z])','i').test(c.sentence) && !answerRe.test(x._disp);
+  });
+  if(d.length<3) return null;
+  var opts=[opt(c.answer,'en',true)];
+  d.forEach(function(x){ opts.push(opt(x._disp,'en',false)); });
+  var L = lectureOf(it);
+  return {kind:'choice', section:'complete', tag:'جملة ناقصة', marks:1, item:it,
+    head_en:c.sentence, head_ar:'أكمل الجملة بالمصطلح الصح — ' + lecAr(L), style:'sentence',
+    options:shuffle(opts), revealAr:true};
+}
+
+/* ================= matching ================= */
+function Q_match(items, labelMode){
+  if(items.length<4) return null;
+  var pairs = items.map(function(it){ return {it:it, left:it._disp, right:(labelMode==='meaning'? it.meaning_ar : it.term_ar)}; });
+  return {kind:'match', section:'match', tag:'Matching — وصّل', marks:pairs.length, pairs:pairs,
+    head_en:'Match each item with its meaning', head_ar:'وصّل كل عنصر بمعناه', rightLabel:(labelMode==='meaning'?'المعنى':'المعنى العربي')};
+}
+
+/* ================= exam assembly ================= */
+var LECTURE_AR = {
+  lecture01:'بنية الكلمة الطبية والتخصصات',
+  lecture02:'الجهاز الدوري',
+  lecture03:'الجهاز التنفسي',
+  lecture04:'الجهاز الهضمي',
+  lecture05:'الجهاز البولي',
+  lecture06:'الجهاز العصبي',
+  lecture08:'الجهاز التناسلي الأنثوي'
+};
+function lecAr(l){ return LECTURE_AR[l.lecture_id] || l.lecture_title; }
+
+function Builder(){
+  this.used = {};
+  this.qs = [];
+}
+Builder.prototype.free = function(it){ return !this.used[it._key]; };
+Builder.prototype.take = function(pool, fn, count){
+  var cands = shuffle(pool.slice()), added=0;
+  for(var i=0;i<cands.length && added<count;i++){
+    var it=cands[i];
+    if(!this.free(it)) continue;
+    var q=null;
+    try{ q = fn(it); }catch(e){ q=null; }
+    if(!q) continue;
+    this.used[it._key]=1; this.qs.push(q); added++;
+  }
+  return added;
+};
+function pickMatchItems(pool, count, labelMode, isFree){
+  var cands = shuffle(pool.slice()), picked=[], seenR={}, seenL={};
+  for(var i=0;i<cands.length && picked.length<count;i++){
+    var it=cands[i];
+    if(!it || (isFree && !isFree(it))) continue;
+    var rk = na(labelMode==='meaning' ? it.meaning_ar : it.term_ar);
+    var lk = nz(it._disp);
+    if(!rk || !lk || seenR[rk] || seenL[lk]) continue;
+    seenR[rk]=1; seenL[lk]=1; picked.push(it);
+  }
+  return picked.length===count ? picked : [];
+}
+Builder.prototype.takeMatch = function(pool, count, labelMode){
+  var self=this;
+  var picked = pickMatchItems(pool, count, labelMode, function(it){ return self.free(it); });
+  if(!picked.length) return 0;
+  picked.forEach(function(it){ self.used[it._key]=1; });
+  var q = Q_match(picked, labelMode);
+  if(!q) return 0;
+  this.qs.push(q);
+  return 1;
+};
+
+function buildExam(instant){
+  var B = new Builder();
+  var clozePool = WORD_ITEMS.filter(function(i){ return !!clozeOf(i); });
+  var partPool  = WORD_ITEMS.filter(function(i){ return !!parseBreakdown(i); });
+
+  // 1) Complete — 15 (sentence cloze + complete-the-term)
+  var c1 = B.take(clozePool, Q_cloze, 8);
+  var c2 = B.take(partPool, Q_partComplete, 15-c1);
+  if(c1+c2 < 15) B.take(clozePool, Q_cloze, 15-c1-c2);
+  var complete = B.qs.splice(0, B.qs.length);
+  shuffle(complete);
+
+  // 2) Prefix / Suffix / Root — 10
+  var parts=[];
+  ['prefix','suffix','root'].forEach(function(tp){
+    var want = tp==='prefix'?4 : tp==='suffix'?3 : 3;
+    var pool = PART_ITEMS.filter(function(p){ return p.type===tp; });
+    B.take(pool, Q_partMeaning, want);
+  });
+  while(B.qs.length<10) B.take(PART_ITEMS, Q_partMeaning, 10-B.qs.length);
+  var partSec = B.qs.splice(0, B.qs.length);
+  shuffle(partSec);
+
+  // 3) Word and its meaning — 10
+  B.take(WORD_ITEMS, Q_termMeaning, 10);
+  var wordSec = B.qs.splice(0, B.qs.length);
+  shuffle(wordSec);
+
+  // 4) MCQ — 25 (mixed)
+  B.take(WORD_ITEMS, Q_meaningTerm, 7);
+  B.take(WORD_ITEMS, Q_termMeaning, 6);
+  B.take(PART_ITEMS, Q_partMeaning, 6);
+  B.take(clozePool, Q_cloze, 6);
+  while(B.qs.length<25){
+    var before=B.qs.length;
+    B.take(WORD_ITEMS, Q_meaningTerm, 3);
+    if(B.qs.length===before) B.take(WORD_ITEMS, Q_termMeaning, 3);
+    if(B.qs.length===before) break;
+  }
+  var mcqSec = B.qs.splice(0, B.qs.length);
+  mcqSec.forEach(function(q){ q.section='mcq'; });
+  shuffle(mcqSec);
+
+  // 5) Matching — 2 blocks x 5
+  B.takeMatch(WORD_ITEMS, 5, 'meaning');
+  B.takeMatch(PART_ITEMS, 5, 'meaning');
+  var matchSec = B.qs.splice(0, B.qs.length);
+
+  var qs = complete.concat(partSec, wordSec, mcqSec, matchSec);
+  qs.forEach(function(q){ q.section = q.section || 'mcq'; });
+  return finishQuiz({
+    mode:'exam', title:'امتحان كامل ٧٠ سؤال', questions:qs, instant:instant!==false
+  });
+}
+
+function practiceCandidates(pool){
+  var byKey={}, list=[];
+  pool.forEach(function(it){ if(!byKey[it._key]){ byKey[it._key]=1; list.push(it); } });
+  shuffle(list);
+  var B = new Builder(), gi=0;
+  list.forEach(function(it){
+    var order = (it.type==='term'||it.type==='definition')
+      ? [Q_termMeaning, Q_meaningTerm, Q_cloze, Q_partComplete]
+      : [Q_partMeaning];
+    var st = gi % order.length, q=null;
+    for(var k=0;k<order.length && !q;k++){
+      try{ q = order[(st+k)%order.length](it); }catch(e){ q=null; }
+    }
+    if(q){ B.used[it._key]=1; B.qs.push(q); gi++; }
+  });
+  var spare = list.filter(function(it){ return !B.used[it._key]; });
+  return {cands: B.qs.splice(0, B.qs.length), spare: spare};
+}
+
+var CAP_CACHE={};
+function capacity(cfg){
+  var k=(cfg.lecture||'')+'|'+(cfg.type||'');
+  if(CAP_CACHE[k]!==undefined) return CAP_CACHE[k];
+  var n = practiceCandidates(itemsOf({lecture:cfg.lecture, type:cfg.type})).cands.length;
+  CAP_CACHE[k]=n;
+  return n;
+}
+
+function buildPractice(cfg){
+  var pool = itemsOf({lecture:cfg.lecture, type:cfg.type});
+  var want = Math.min(cfg.marks, capacity(cfg));
+  var built = practiceCandidates(pool);
+  var tries=0;
+  while(built.cands.length < want && tries++ < 3){
+    var again = practiceCandidates(pool);
+    if(again.cands.length > built.cands.length) built = again;
+  }
+  var cands = shuffle(built.cands);
+  var withMatch = (cfg.mode==='lecture' && want>=20 && pool.length>=10);
+  var choiceWant = withMatch ? want-5 : want;
+  var qs = cands.slice(0, choiceWant);
+  if(withMatch){
+    var pool2 = shuffle(cands.slice(choiceWant).map(function(q){ return q.item; }).concat(built.spare));
+    var picked = pickMatchItems(pool2, 5, 'meaning', null);
+    if(picked.length===5){
+      var mq = Q_match(picked, 'meaning');
+      if(mq) qs = qs.concat([mq]);
+    }
+  }
+  return finishQuiz({ mode: cfg.mode, title: cfg.title, questions: qs, instant: cfg.instant!==false });
+}
+
+function finishQuiz(cfg){
+  var qs = cfg.questions.filter(Boolean);
+  var no=1;
+  qs.forEach(function(q){ q.no = no; no += q.marks; });
+  return {
+    title: cfg.title, mode: cfg.mode, questions: qs, i: 0,
+    answers: new Array(qs.length), started: Date.now(), elapsed: 0,
+    instant: cfg.instant !== false, done:false, total: no-1
+  };
+}
+
+/* ================= ui state ================= */
+var UI = { screen:'home', quiz:null, cards:null, timer:null, setup:null, last:null };
+var LS_HIST='mt_history_v1', LS_PREF='mt_prefs_v1';
+function getHist(){ try{ return JSON.parse(localStorage.getItem(LS_HIST)||'[]'); }catch(e){ return []; } }
+function saveHist(r){ try{ var h=getHist(); h.unshift(r); localStorage.setItem(LS_HIST, JSON.stringify(h.slice(0,30))); }catch(e){} }
+function getPref(){ try{ return JSON.parse(localStorage.getItem(LS_PREF)||'{}'); }catch(e){ return {}; } }
+function setPref(o){ try{ var p=getPref(); Object.assign(p,o); localStorage.setItem(LS_PREF, JSON.stringify(p)); }catch(e){} }
+
+var SEC_NAME={complete:'Complete — أكمل', part:'Prefix / Suffix / Root', word:'كلمة ومعناها', mcq:'MCQ', match:'Matching — وصّل'};
+var SEC_ORDER=['complete','part','word','mcq','match'];
+
+function setTitle(t){ document.getElementById('title').textContent = t; }
+function app(html){ document.getElementById('app').innerHTML = html; }
+function bar(html){
+  var b=document.getElementById('bar'), bi=document.getElementById('barin');
+  if(!html){ b.hidden=true; bi.innerHTML=''; return; }
+  b.hidden=false; bi.innerHTML=html;
+}
+function stopTimer(){ if(UI.timer){ clearInterval(UI.timer); UI.timer=null; } }
+function tick(){
+  if(!UI.quiz || UI.quiz.done) return;
+  UI.quiz.elapsed = Math.floor((Date.now()-UI.quiz.started)/1000);
+  var t=document.getElementById('timer'); if(t) t.textContent = fmtTime(UI.quiz.elapsed);
+}
+
+/* ================= home ================= */
+var ICON={
+  pen:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.6 3.4a2 2 0 0 1 2.8 2.8L7 18.6 3 19.6l1-4z"/></svg>',
+  book:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
+  layers:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>'
+};
+function renderHome(){
+  UI.screen='home'; stopTimer(); setTitle('Medical Terminology'); bar('');
+  var h=getHist();
+  var best = h.filter(function(x){ return x.mode==='exam'; }).sort(function(a,b){ return b.score-a.score; })[0];
+  var html='';
+  html += '<div class="hero">';
+  html += '<h2>Medical Terminology</h2>';
+  html += '<div class="en">Nur201-Con02 · تدريب على المصطلحات الطبية</div>';
+  html += '<div class="stat">';
+  html += '<div><b>635</b>مصطلح</div><div><b>7</b>محاضرات</div><div><b>70</b>سؤال امتحان</div>';
+  if(best) html += '<div><b>'+best.score+'/'+best.total+'</b>أحسن نتيجة</div>';
+  html += '</div></div>';
+
+  html += '<button class="tile primary" data-act="examsetup"><span class="ic">'+ICON.pen+'</span><span class="tx"><b>امتحان كامل — ٧٠ سؤال</b><span>أكمل، أجزاء الكلمة، كلمة ومعناها، اختياري، وصّل</span></span></button>';
+  html += '<button class="tile" data-act="setup" data-kind="lecture"><span class="ic">'+ICON.book+'</span><span class="tx"><b>تدريب حسب المحاضرة</b><span>محاضرة واحدة في كل مرة، تصحيح على طول</span></span></button>';
+  html += '<button class="tile" data-act="setup" data-kind="type"><span class="ic">'+ICON.grid+'</span><span class="tx"><b>تدريب حسب النوع</b><span>بادئات، لواحق، جذور، صيغ ربط، مصطلحات، تعريفات</span></span></button>';
+  html += '<button class="tile" data-act="cards"><span class="ic">'+ICON.layers+'</span><span class="tx"><b>بطاقات مراجعة</b><span>المصطلح قدام والمعنى ورا — ٦٣٥ بطاقة</span></span></button>';
+  html += '<button class="tile" data-act="history"><span class="ic">'+ICON.chart+'</span><span class="tx"><b>آخر النتائج</b><span>'+(h.length? h.length+' نتيجة محفوظة على الجهاز':'مفيش نتائج محفوظة لسه')+'</span></span></button>';
+  html += '<div class="note">الامتحان السبت ٢ يناير: ٧٠ سؤال / ٧٠ درجة. العناصر المعلّمة (١٠٩) مش بتتسأل كسؤال، بتظهر كخيارات غلط بس — زي ما طلبت.</div>';
+  app(html);
+}
+
+/* ================= exam setup ================= */
+function renderExamSetup(){
+  UI.screen='examsetup'; setTitle('امتحان كامل'); bar('');
+  var pref=getPref();
+  var instant = pref.instant!==false;
+  var html='';
+  html += '<div class="card">';
+  html += '<h2>امتحان كامل — ٧٠ سؤال / ٧٠ درجة</h2>';
+  html += '<p class="small muted">عشوائي كل مرة من الـ٦٣٥ عنصر، بنفس نسب ورقة السبت.</p>';
+  html += '<table class="brk"><tr><td>Complete — أكمل (جملة أو مصطلح)</td><td>15</td></tr>';
+  html += '<tr><td>Prefix / Suffix / Root</td><td>10</td></tr>';
+  html += '<tr><td>كلمة ومعناها</td><td>10</td></tr>';
+  html += '<tr><td>MCQ</td><td>25</td></tr>';
+  html += '<tr><td>Matching — وصّل</td><td>10</td></tr></table>';
+  html += '</div>';
+  html += '<div class="card">';
+  html += '<h3>طريقة التصحيح</h3>';
+  html += '<div class="row wrap" style="gap:8px">';
+  html += '<button class="chip '+(instant?'on':'')+'" data-act="pref" data-v="1">صحح كل إجابة على طول</button>';
+  html += '<button class="chip '+(!instant?'on':'')+'" data-act="pref" data-v="0">سيب التصحيح للآخر</button>';
+  html += '</div>';
+  html += '<p class="small muted" style="margin-top:10px">في الحالتين النتيجة والمراجعة بتظهر في الآخر.</p>';
+  html += '</div>';
+  bar('<button class="btn pri" data-act="startexam">ابدأ الامتحان</button>');
+  app(html);
+}
+
+/* ================= practice setup ================= */
+var TYPE_LIST=[
+  {k:'prefix', ar:'بادئات', en:'prefixes'},
+  {k:'suffix', ar:'لواحق', en:'suffixes'},
+  {k:'root', ar:'جذور', en:'roots'},
+  {k:'combining_form', ar:'صيغ ربط', en:'combining forms'},
+  {k:'term', ar:'مصطلحات', en:'terms'},
+  {k:'definition', ar:'تعريفات', en:'definitions'}
+];
+function renderSetup(kind){
+  UI.screen='setup';
+  if(!UI.setup || UI.setup.kind!==kind){
+    UI.setup = kind==='lecture' ? {kind:'lecture', sel:LECTURES[0].lecture_id, len:20} : {kind:'type', sel:'prefix', len:20};
+  }
+  var s=UI.setup;
+  setTitle(kind==='lecture'?'تدريب حسب المحاضرة':'تدريب حسب النوع'); bar('');
+  var html='<div class="card">';
+  html += '<h3>'+(kind==='lecture'?'اختار المحاضرة':'اختار النوع')+'</h3>';
+  html += '<div class="row wrap" style="gap:8px">';
+  if(kind==='lecture'){
+    LECTURES.forEach(function(l){
+      html += '<button class="chip '+(s.sel===l.lecture_id?'on':'')+'" data-act="selsetup" data-v="'+l.lecture_id+'">'+esc(l.short)+' — '+esc(lecAr(l))+'</button>';
+    });
+  } else {
+    TYPE_LIST.forEach(function(t){
+      var n=capacity({type:t.k});
+      html += '<button class="chip '+(s.sel===t.k?'on':'')+'" data-act="selsetup" data-v="'+t.k+'">'+esc(t.ar)+' <span class="tiny">('+n+')</span></button>';
+    });
+  }
+  html += '</div></div>';
+
+  var cap = capacity(kind==='lecture'?{lecture:s.sel}:{type:s.sel});
+  var lens=[10,20,30,cap].filter(function(v,i,a){ return v<=cap && a.indexOf(v)===i; });
+  if(!lens.length) lens=[cap];
+  if(lens.indexOf(s.len)<0) s.len = lens[lens.length-1];
+  html += '<div class="card"><h3>عدد الأسئلة</h3><div class="row wrap" style="gap:8px">';
+  lens.forEach(function(n){
+    html += '<button class="chip '+(s.len===n?'on':'')+'" data-act="setlen" data-v="'+n+'">'+(n>=cap?'الكل ('+cap+')':n)+'</button>';
+  });
+  html += '</div><p class="small muted" style="margin-top:10px">المتاح في الاختيار ده: '+cap+' سؤال (بعد استبعاد العناصر المعلّمة).</p></div>';
+  bar('<button class="btn pri" data-act="startpractice">ابدأ التدريب</button>');
+  app(html);
+}
+
+/* ================= quiz ================= */
+function startExam(){ UI.quiz = buildExam(getPref().instant!==false); UI.screen='quiz'; UI.quiz.started=Date.now(); renderQuiz(); startTimer(); }
+function startPractice(){
+  var s=UI.setup;
+  var cfg = s.kind==='lecture'
+    ? {mode:'lecture', lecture:s.sel, marks:s.len, title:'تدريب — '+lecAr(lectureById(s.sel))}
+    : {mode:'type', type:s.sel, marks:s.len, title:'تدريب — '+typeAr(s.sel)};
+  UI.quiz = buildPractice(cfg);
+  UI.screen='quiz'; UI.quiz.started=Date.now(); renderQuiz(); startTimer();
+}
+function lectureById(id){ for(var i=0;i<LECTURES.length;i++) if(LECTURES[i].lecture_id===id) return LECTURES[i]; return {lecture_id:id,lecture_title:id}; }
+function typeAr(k){ for(var i=0;i<TYPE_LIST.length;i++) if(TYPE_LIST[i].k===k) return TYPE_LIST[i].ar; return k; }
+function startTimer(){ stopTimer(); UI.timer=setInterval(tick, 1000); tick(); }
+
+function answeredMarks(q){
+  var n=0;
+  for(var i=0;i<q.questions.length;i++){
+    var a=q.answers[i];
+    if(a==null) continue;
+    n += q.questions[i].marks;
+  }
+  return n;
+}
+function renderQuiz(){
+  var q=UI.quiz, cur=q.questions[q.i];
+  if(!cur){ return renderResult(); }
+  var done = answeredMarks(q);
+  var html='';
+  html += '<div class="qhead"><span class="tag">'+esc(cur.tag)+'</span>';
+  html += '<span class="qcount">'+(cur.marks>1? ('سؤال '+cur.no+'–'+(cur.no+cur.marks-1)) : ('سؤال '+cur.no))+' من '+q.total+'</span>';
+  html += '<span class="spacer"></span><span class="timer" id="timer">'+fmtTime(q.elapsed)+'</span></div>';
+  html += '<div class="progress"><i style="width:'+Math.round(done/q.total*100)+'%"></i></div>';
+
+  if(cur.kind==='match'){ html += matchHTML(cur, q.answers[q.i]); }
+  else { html += choiceHTML(cur, q.answers[q.i]); }
+  app(html);
+  updateQuizBar();
+}
+
+function choiceHTML(cur, ans){
+  var html='<div class="card">';
+  if(cur.style==='sentence'){
+    html += '<div class="stem-en sentence">'+esc(cur.head_en).replace('______','<span class="blank">______</span>')+'</div>';
+    html += '<div class="stem-ar">'+esc(cur.head_ar)+'</div>';
+  } else {
+    html += '<div class="stem-en">'+esc(cur.head_en).replace('______','<span class="blank">______</span>')+'</div>';
+    html += '<div class="stem-ar">'+esc(cur.head_ar)+'</div>';
+  }
+  html += '<div class="opts">';
+  var letters=['A','B','C','D'];
+  cur.options.forEach(function(o,i){
+    var cls='opt';
+    if(ans!=null){
+      if(o.ok) cls+=' ok';
+      else if(i===ans) cls+=' bad';
+    }
+    html += '<button class="'+cls+'" '+(ans!=null?'disabled':'')+' data-act="pick" data-i="'+i+'">';
+    html += '<span class="k">'+(o.ok&&ans!=null?'✓':(i===ans&&ans!=null?'✗':letters[i]))+'</span>';
+    html += '<span class="v">';
+    if(o.l==='en') html += '<span class="en">'+esc(o.t)+'</span>';
+    else html += '<span class="ar">'+esc(o.t)+'</span>';
+    html += '</span></button>';
+  });
+  html += '</div>';
+  if(ans!=null && UI.quiz.instant) html += feedbackHTML(cur, ans);
+  html += '</div>';
+  return html;
+}
+
+function feedbackHTML(cur, ans){
+  var correct = cur.options[ans] && cur.options[ans].ok;
+  var right = cur.options.filter(function(o){ return o.ok; })[0];
+  var it = cur.item;
+  var html='<div class="fb '+(correct?'good':'bad')+'">';
+  html += '<h4>'+(correct?'✓ صح':'✗ غلط')+'</h4>';
+  if(!correct && right) html += '<div class="line"><span class="lbl">الإجابة الصح: </span><b class="en">'+esc(right.t)+'</b></div>';
+  if(cur.revealAr && !correct){
+    html += '<div class="bd"><div class="lbl">معاني الخيارات:</div>';
+    cur.options.forEach(function(o){
+      var x=ALL_BY_KEY.get(nz(o.t));
+      html += '<div class="tiny" style="margin-top:3px"><b class="en">'+esc(o.t)+'</b>'+(x?(' — '+esc(x.meaning_ar)):'')+'</div>';
+    });
+    html += '</div>';
+  }
+  if(it){
+    html += '<div class="bd">';
+    html += '<div><b class="en">'+esc(it._disp)+'</b> — '+esc(it.term_ar)+'</div>';
+    html += '<div style="margin-top:4px">'+esc(it.meaning_ar)+'</div>';
+    if(it.breakdown) html += '<div style="margin-top:6px"><span class="lbl">التفكيك: </span>'+esc(it.breakdown)+'</div>';
+    var L=lectureOf(it);
+    html += '<div class="tiny muted" style="margin-top:6px">'+esc(lecAr(L))+' · صفحة '+esc(it.source_page)+'</div>';
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function initMatch(cur){
+  if(cur._order) return;
+  cur._order = shuffle(cur.pairs.map(function(_,i){ return i; }));
+  cur._assign = cur.pairs.map(function(){ return -1; });
+  cur._checked=false; cur._res=null; cur._sel=-1;
+}
+function matchChecked(cur){ return cur._assign.every(function(v){ return v>=0; }); }
+function checkMatch(cur){
+  cur._checked=true;
+  cur._res = cur.pairs.map(function(p,i){ return cur._order[cur._assign[i]]===i; });
+}
+function matchHTML(cur, ans){
+  initMatch(cur);
+  var L=['A','B','C','D','E','F'];
+  var html='<div class="card">';
+  html += '<div class="stem-en" style="font-size:16px">'+esc(cur.head_en)+'</div>';
+  html += '<div class="stem-ar">'+esc(cur.head_ar)+' — اضغط على العنصر بعدين على معناه</div>';
+  html += '<div class="matchbox">';
+  cur.pairs.forEach(function(p,i){
+    var cls='mrow';
+    var assigned = cur._assign[i]>=0 ? cur._order[cur._assign[i]] : -1;
+    if(cur._checked){ cls += cur._res[i]?' ok':' bad'; }
+    else if(cur._sel===i){ cls += ' sel'; }
+    html += '<div class="'+cls+'" data-act="mrow" data-i="'+i+'">';
+    html += '<span class="n">'+(i+1)+'</span>';
+    html += '<span class="l">'+esc(p.left)+'</span>';
+    html += '<span class="pick">'+(assigned>=0 ? esc(cur.pairs[assigned].right) : '—')+'</span>';
+    html += '</div>';
+    if(cur._checked && !cur._res[i]){
+      html += '<div class="tiny" style="color:var(--ok);margin:-4px 0 8px 12px">الصح: '+esc(cur.pairs[i].right)+'</div>';
+    }
+  });
+  html += '</div>';
+  if(!cur._checked){
+    html += '<div class="mpool">';
+    cur._order.forEach(function(pi,j){
+      var used = cur._assign.indexOf(j)>=0;
+      html += '<button class="mchip '+(used?'used':'')+'" data-act="mchip" data-j="'+j+'"><span class="k">'+L[j]+'</span>'+esc(cur.pairs[pi].right)+'</button>';
+    });
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function updateQuizBar(){
+  var q=UI.quiz, cur=q.questions[q.i];
+  if(!cur){ bar(''); return; }
+  var ans=q.answers[q.i];
+  var ready = cur.kind==='match' ? cur._checked : (ans!=null);
+  var last = q.i>=q.questions.length-1;
+  var label = last ? 'خلص — شوف النتيجة' : 'السؤال اللي بعده';
+  bar('<button class="btn pri" data-act="next" '+(ready?'':'disabled')+'>'+label+'</button>');
+}
+
+function pickOption(i){
+  var q=UI.quiz, cur=q.questions[q.i];
+  if(q.answers[q.i]!=null) return;
+  q.answers[q.i]=i;
+  renderQuiz();
+  if(q.instant) window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function nextQ(){
+  var q=UI.quiz;
+  if(q.i>=q.questions.length-1){ return renderResult(); }
+  q.i++; renderQuiz(); window.scrollTo({top:0});
+}
+
+/* ================= result ================= */
+function scoreQuiz(q){
+  var per={}, total=0, got=0;
+  q.questions.forEach(function(cur,i){
+    var a=q.answers[i], m=0;
+    if(cur.kind==='match'){
+      if(cur._res) cur._res.forEach(function(ok){ if(ok) m++; });
+    } else if(a!=null && cur.options[a] && cur.options[a].ok) m=1;
+    var s=cur.section||'mcq';
+    if(!per[s]) per[s]={got:0,total:0};
+    per[s].got+=m; per[s].total+=cur.marks;
+    got+=m; total+=cur.marks;
+  });
+  return {got:got,total:total,per:per};
+}
+function renderResult(){
+  stopTimer();
+  var q=UI.quiz;
+  if(!q){ return renderHome(); }
+  q.done=true;
+  var r=scoreQuiz(q);
+  var pct=Math.round(r.got/r.total*100);
+  UI.last={q:q, r:r};
+  if(!q.saved){
+    q.saved=true;
+    saveHist({ts:Date.now(), mode:q.mode, title:q.title, score:r.got, total:r.total, secs:q.elapsed});
+  }
+  UI.screen='result'; head('النتيجة','home'); bar('');
+  var html='';
+  html += '<div class="card"><div class="score">';
+  html += '<div class="big">'+r.got+'<span class="of"> / '+r.total+'</span></div>';
+  html += '<div class="pct">'+pct+'%</div>';
+  html += '<div class="muted small" style="margin-top:10px">الوقت: '+fmtTime(q.elapsed)+' · '+q.title+'</div>';
+  html += '</div></div>';
+  html += '<div class="card"><h3>التفصيل</h3><table class="brk">';
+  SEC_ORDER.forEach(function(s){
+    if(!r.per[s]) return;
+    html += '<tr><td>'+esc(SEC_NAME[s])+'</td><td>'+r.per[s].got+' / '+r.per[s].total+'</td></tr>';
+  });
+  html += '</table></div>';
+  var wrong = r.total-r.got;
+  html += '<div class="card"><p class="small">'+(wrong? ('عندك '+wrong+' غلط — راجعهم بالتفكيك والمعنى.') : 'كل الإجابات صح. تمام.')+'</p>';
+  html += '<div class="btnrow"><button class="btn" data-act="review">راجع الغلط</button><button class="btn pri" data-act="retry">امتحان جديد</button></div>';
+  html += '<div class="btnrow"><button class="btn ghost" data-act="home">الرئيسية</button></div>';
+  html += '</div>';
+  app(html);
+}
+
+/* ================= review ================= */
+function renderReview(){
+  var q=UI.quiz; if(!q) return renderHome();
+  UI.screen='review'; setTitle('مراجعة الغلط'); bar('');
+  var html='', n=0;
+  q.questions.forEach(function(cur,i){
+    var a=q.answers[i], ok=false, your='';
+    if(cur.kind==='match'){
+      var c=cur._res? cur._res.filter(Boolean).length : 0;
+      ok = cur._res && cur._res.every(Boolean);
+      your = c+' / '+cur.marks+' صح';
+      if(!ok){
+        n++;
+        html += '<div class="rv"><div class="q">Matching — '+esc(cur.head_ar)+'</div>';
+        cur.pairs.forEach(function(p,j){
+          html += '<div class="a"><span class="en">'+esc(p.left)+'</span> — <b>'+esc(p.right)+'</b> '+(cur._res&&cur._res[j]?'<span class="right">✓</span>':'<span class="yours">✗</span>')+'</div>';
+        });
+        html += '</div>';
+      }
+      return;
+    }
+    ok = a!=null && cur.options[a] && cur.options[a].ok;
+    if(ok) return;
+    n++;
+    html += '<div class="rv">';
+    html += '<div class="q">'+esc(cur.head_en)+'</div>';
+    html += '<div class="tiny muted" style="margin-top:4px">'+esc(cur.head_ar)+'</div>';
+    var right=cur.options.filter(function(o){return o.ok;})[0];
+    html += '<div class="a yours">إجابتك: '+esc(a!=null?cur.options[a].t:'ماسبتش إجابة')+'</div>';
+    html += '<div class="a right">الصح: '+esc(right?right.t:'')+'</div>';
+    if(cur.item && cur.item.meaning_ar && !cur.revealAr){
+      html += '<div class="a">'+esc(cur.item.meaning_ar)+'</div>';
+    }
+    if(cur.item && cur.item.breakdown) html += '<div class="bd">التفكيك: '+esc(cur.item.breakdown)+'</div>';
+    html += '</div>';
+  });
+  if(!n) html='<div class="card center"><h2>مفيش غلط 🎉</h2><p class="muted">كل حاجة صح.</p></div>';
+  else html = '<div class="card"><h3>'+n+' سؤال غلط</h3><p class="small muted">مع كل غلطة: الإجابة الصح + التفكيك.</p></div>' + html;
+  app(html);
+  bar('<button class="btn pri" data-act="backres">رجوع للنتيجة</button>');
+}
+
+/* ================= flashcards ================= */
+function cardsPool(){
+  var c=UI.cards;
+  return ITEMS.filter(function(it){
+    if(c.lecture!=='all' && it.lecture_id!==c.lecture) return false;
+    if(c.type!=='all' && it.type!==c.type) return false;
+    if(c.noFlag && it.flag) return false;
+    return true;
+  });
+}
+function rebuildCards(){
+  var c=UI.cards;
+  c.list = shuffle(cardsPool());
+  c.i = 0; c.flip = false;
+}
+function renderCards(){
+  UI.screen='cards'; setTitle('بطاقات مراجعة'); bar('');
+  if(!UI.cards) UI.cards={lecture:'all', type:'all', noFlag:false};
+  var c=UI.cards;
+  if(!c.list) rebuildCards();
+  var html='<div class="card"><div class="row wrap" style="gap:8px">';
+  html += '<button class="chip '+(c.lecture==='all'?'on':'')+'" data-act="cfilter" data-k="lecture" data-v="all">كل المحاضرات</button>';
+  LECTURES.forEach(function(l){
+    html += '<button class="chip '+(c.lecture===l.lecture_id?'on':'')+'" data-act="cfilter" data-k="lecture" data-v="'+l.lecture_id+'">'+esc(l.short)+'</button>';
+  });
+  html += '</div><div class="row wrap" style="gap:8px;margin-top:8px">';
+  html += '<button class="chip '+(c.type==='all'?'on':'')+'" data-act="cfilter" data-k="type" data-v="all">كل الأنواع</button>';
+  TYPE_LIST.forEach(function(t){
+    html += '<button class="chip '+(c.type===t.k?'on':'')+'" data-act="cfilter" data-k="type" data-v="'+t.k+'">'+esc(t.ar)+'</button>';
+  });
+  html += '</div><div class="row wrap" style="gap:8px;margin-top:8px">';
+  html += '<button class="chip '+(c.noFlag?'on':'')+'" data-act="cfilter" data-k="noFlag" data-v="'+(c.noFlag?'0':'1')+'">بدون العناصر المعلّمة</button>';
+  html += '</div></div>';
+
+  if(!c.list.length){ html+='<div class="card center muted">مفيش بطاقات بالفلتر ده.</div>'; app(html); return; }
+  var it=c.list[c.i];
+  var L=lectureOf(it);
+  html += '<div class="fc '+(c.flip?'flip':'')+'" data-act="flip"><div class="fc-in">';
+  html += '<div class="fc-face"><div class="badge">'+esc(TYPE_AR[it.type]||it.type)+'</div>';
+  html += '<div class="fc-term">'+esc(it._disp)+'</div>';
+  html += '<div class="fc-sub">'+esc(lecAr(L))+'</div>';
+  html += '<div class="fc-hint">اضغط على البطاقة تشوف المعنى</div></div>';
+  html += '<div class="fc-face fc-back">';
+  html += '<div><b class="en" style="font-size:18px">'+esc(it._disp)+'</b> — '+esc(it.term_ar)+'</div>';
+  html += '<div style="margin-top:10px;font-size:15px">'+esc(it.meaning_ar)+'</div>';
+  if(it.example_en) html += '<div style="margin-top:10px;font-size:13.5px;color:var(--muted)" class="en">'+esc(it.example_en)+'</div>';
+  if(it.breakdown) html += '<div class="bd" style="margin-top:10px">التفكيك: '+esc(it.breakdown)+'</div>';
+  html += '<div class="fc-hint">'+esc(lecAr(L))+' · صفحة '+esc(it.source_page)+'</div>';
+  html += '</div></div></div>';
+  html += '<div class="row" style="margin-top:12px"><button class="btn" data-act="cprev" style="flex:1">السابق</button>';
+  html += '<button class="btn" data-act="cshuffle" style="flex:1">خلط</button>';
+  html += '<button class="btn pri" data-act="cnext" style="flex:1">التالي</button></div>';
+  html += '<p class="center small muted" style="margin-top:10px">'+(c.i+1)+' / '+c.list.length+'</p>';
+  app(html);
+}
+
+/* ================= history ================= */
+function renderHistory(){
+  UI.screen='history'; setTitle('آخر النتائج'); bar('');
+  var h=getHist();
+  var html='<div class="card"><h3>النتائج المحفوظة على الجهاز</h3>';
+  if(!h.length){ html+='<p class="muted small">لسه مفيش نتائج. ابدأ امتحان والنتيجة هتتحفظ هنا.</p>'; }
+  else{
+    h.forEach(function(x){
+      var pct=Math.round(x.score/x.total*100);
+      html += '<div class="hist"><span class="s">'+x.score+'/'+x.total+'</span><span class="m">'+esc(x.title)+'<span class="d"> '+pct+'% · '+fmtTime(x.secs)+'</span></span><span class="d">'+fmtDate(x.ts)+'</span></div>';
+    });
+  }
+  html += '</div>';
+  app(html);
+  bar('<button class="btn" data-act="clearhist">امسح النتائج</button>');
+}
+
+/* ================= header + events ================= */
+function head(title, back){
+  var t=document.getElementById('topbar');
+  t.innerHTML = (back?'<button class="iconbtn" data-act="'+back+'" aria-label="رجوع">→</button>':'') +
+    '<h1 id="title">'+esc(title)+'</h1>';
+}
+function goHome(){ stopTimer(); UI.quiz=null; renderHome(); head('Medical Terminology'); }
+
+document.addEventListener('click', function(e){
+  var el = e.target.closest('[data-act]');
+  if(!el) return;
+  var act = el.getAttribute('data-act');
+  switch(act){
+    case 'home': goHome(); break;
+    case 'examsetup': renderExamSetup(); head('امتحان كامل','home'); break;
+    case 'setup': renderSetup(el.getAttribute('data-kind')); head(UI.setup.kind==='lecture'?'تدريب حسب المحاضرة':'تدريب حسب النوع','home'); break;
+    case 'cards': UI.cards=null; renderCards(); head('بطاقات مراجعة','home'); break;
+    case 'history': renderHistory(); head('آخر النتائج','home'); break;
+    case 'pref': setPref({instant: el.getAttribute('data-v')==='1'}); renderExamSetup(); head('امتحان كامل','home'); break;
+    case 'selsetup': UI.setup.sel = el.getAttribute('data-v'); renderSetup(UI.setup.kind); head(UI.setup.kind==='lecture'?'تدريب حسب المحاضرة':'تدريب حسب النوع','home'); break;
+    case 'setlen': UI.setup.len = parseInt(el.getAttribute('data-v'),10); renderSetup(UI.setup.kind); head(UI.setup.kind==='lecture'?'تدريب حسب المحاضرة':'تدريب حسب النوع','home'); break;
+    case 'startexam': head('امتحان كامل','backquiz'); startExam(); break;
+    case 'startpractice': head(UI.setup.kind==='lecture'?'تدريب — '+lecAr(lectureById(UI.setup.sel)):'تدريب — '+typeAr(UI.setup.sel),'backquiz'); startPractice(); break;
+    case 'pick': pickOption(parseInt(el.getAttribute('data-i'),10)); break;
+    case 'next': nextQ(); break;
+    case 'mrow': {
+      var q=UI.quiz, cur=q.questions[q.i]; initMatch(cur);
+      if(cur._checked) break;
+      var i=parseInt(el.getAttribute('data-i'),10);
+      if(cur._assign[i]>=0){ cur._assign[i]=-1; }
+      cur._sel = (cur._sel===i? -1 : i);
+      renderQuiz(); break;
+    }
+    case 'mchip': {
+      var q2=UI.quiz, c2=q2.questions[q2.i]; initMatch(c2);
+      if(c2._checked || c2._sel<0) break;
+      var j=parseInt(el.getAttribute('data-j'),10);
+      if(c2._assign.indexOf(j)>=0) break;
+      c2._assign[c2._sel]=j;
+      c2._sel=-1;
+      if(matchChecked(c2)){ checkMatch(c2); q2.answers[q2.i]=true; }
+      renderQuiz(); break;
+    }
+    case 'review': renderReview(); head('مراجعة الغلط','backres'); break;
+    case 'backres': renderResult(); head('النتيجة','home'); break;
+    case 'retry': if(UI.quiz && UI.quiz.mode==='exam'){ head('امتحان كامل','backquiz'); startExam(); } else { head('تدريب','backquiz'); startPractice(); } break;
+    case 'backquiz':
+      if(UI.quiz && !UI.quiz.done && !confirm('تخرج من الامتحان وتسيب إجاباتك؟')) break;
+      goHome(); break;
+    case 'flip': UI.cards.flip=!UI.cards.flip; renderCards(); break;
+    case 'cnext': UI.cards.i=(UI.cards.i+1)%UI.cards.list.length; UI.cards.flip=false; renderCards(); break;
+    case 'cprev': UI.cards.i=(UI.cards.i-1+UI.cards.list.length)%UI.cards.list.length; UI.cards.flip=false; renderCards(); break;
+    case 'cshuffle': rebuildCards(); renderCards(); break;
+    case 'cfilter': {
+      var k=el.getAttribute('data-k'), v=el.getAttribute('data-v');
+      if(k==='noFlag') UI.cards.noFlag = v==='1';
+      else UI.cards[k]=v;
+      rebuildCards(); renderCards(); break;
+    }
+    case 'clearhist': localStorage.removeItem(LS_HIST); renderHistory(); break;
+  }
+});
+
+/* ================= boot ================= */
+function bootError(msg){
+  app('<div class="card"><h2>الملف مش راضي يحمّل</h2><p class="small">'+esc(msg)+'</p>'+
+      '<p class="small muted">التطبيق محتاج ملف <b class="en">bank.json</b> جنب <b class="en">index.html</b> في نفس الفولدر، ولازم يتفتح من لينك (زي GitHub Pages) مش من الملف نفسه على الموبايل.</p></div>');
+}
+function boot(){
+  if(!window.fetch){ return bootError('المتصفح قديم.'); }
+  fetch('bank.json', {cache:'force-cache'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(bank){
+    if(!bank || !bank.items || !bank.items.length) throw new Error('الملف فاضي أو شكله غلط');
+    prep(bank);
+    head('Medical Terminology');
+    renderHome();
+  }).catch(function(err){
+    bootError(err && err.message ? err.message : 'خطأ غير معروف');
+  });
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+</script>
+</body>
+</html>
