@@ -846,7 +846,7 @@ window.ThirtyUI=(t,e)=>{let st=e||{},q=st.q||{},opts=q.o||[],me=(g.me&&g.me.id);
 let arr=(v)=>{if(typeof v==="string"){try{return JSON.parse(v)}catch(x){return []}}return v||[]};
 let found=arr(st.found),scores=st.scores||{};
 let nm=(Ue().filter(p=>p.id===st.turn)[0]||{}).name||"\u062D\u062F";
-let tag="\u0633\u0624\u0627\u0644 "+(st.qi||1)+(st.pts?" \u00B7 "+st.pts+" \u0646\u0642\u0637\u0629":"");
+let tag=({know:"\u0645\u0627\u0630\u0627 \u062A\u0639\u0631\u0641\u061F",auction:"\u0627\u0644\u0645\u0632\u0627\u062F",bell:"\u0627\u0644\u062C\u0631\u0633",comp:"\u0627\u0644\u062A\u0639\u0648\u064A\u0636",tiebreak:"\u0633\u0624\u0627\u0644 \u0641\u0627\u0635\u0644"}[st.seg]||"")+" \u00B7 \u0633\u0624\u0627\u0644 "+(st.qi||1)+"/"+({know:3,auction:2,bell:3,comp:3,tiebreak:1}[st.seg]||1)+(st.pts?" \u00B7 "+st.pts+" \u0646\u0642\u0637\u0629":"");
 if(t.status==="over"){let m=Ue().slice().sort((a,b)=>b.score-a.score);return{tag:"\u062E\u0644\u0635\u062A",body:L('<span class="gv-tag">\u0627\u0644\u0643\u0633\u0628\u0627\u0646</span><div class="gv-big">'+I(m[0]?m[0].name:"\u2014")+'</div>')+G(),foot:g.host?J("\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629","next"):B("\u0627\u0644\u0645\u0636\u064A\u0641 \u0645\u0645\u0643\u0646 \u064A\u0628\u062F\u0623 \u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629.")}}
 if(found.length){let idx=Number(found[0]);return{tag:tag,body:L(oe(q.p||"\u2014")+lt(opts,"none",null,idx)+B("\u0627\u0644\u0625\u062C\u0627\u0628\u0629: "+(opts[idx]||"\u2014")))+G(scores),foot:g.host?J("\u0627\u0644\u0633\u0624\u0627\u0644 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647","next"):B("\u0627\u0644\u0645\u0636\u064A\u0641 \u0647\u064A\u062C\u064A\u0628 \u0627\u0644\u0633\u0624\u0627\u0644 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647.")}}
 if(st.step==="answer"){if(st.turn===me)return{tag:tag,body:L(oe(q.p||"\u2014")+lt(opts,"answer",null,null))+G(scores),foot:B("\u062F\u0642\u0651\u064A\u062A \u0627\u0644\u0623\u0648\u0644 \u2014 \u0627\u062E\u062A\u0627\u0631 \u0625\u062C\u0627\u0628\u062A\u0643 \u0628\u0633\u0631\u0639\u0629")};return{tag:tag,body:L(oe(q.p||"\u2014")+lt(opts,"none",null,null)+B(nm+" \u062F\u0642\u0651 \u0627\u0644\u0623\u0648\u0644 \u0648\u0628\u064A\u062C\u0627\u0648\u0628 \u062F\u0644\u0648\u0642\u062A\u064A"))+G(scores),foot:""}}
@@ -1458,7 +1458,8 @@ setInterval(function(){try{
   }
 
   var SEGNAME = { know: "ماذا تعرف؟", auction: "المزاد", bell: "الجرس", comp: "التعويض", tiebreak: "سؤال فاصل" };
-  var SEGMAX = { know: 5, auction: 3, bell: 5, comp: 4, tiebreak: 1 };
+  /* أرقام السيرفر نفسها (arena_thirty_act): كل فقرة بتبدأ من سؤال 1 */
+  var SEGMAX = { know: 3, auction: 2, bell: 3, comp: 3, tiebreak: 1 };
 
   window.__oldThirtyUI = function (room, st) {
     st = st || {};
@@ -3248,7 +3249,7 @@ function playerPhoto(nm, big) {
           fetch(SUPA + "/rest/v1/rpc/start_discussion", {
             method: "POST",
             headers: { apikey: ANON, Authorization: "Bearer " + tt, "Content-Type": "application/json" },
-            body: JSON.stringify({ p_room_id: r.id, p_seconds: (window.__impSecs ? window.__impSecs(r.id) : 0) || 180 })
+            body: JSON.stringify({ p_room_id: r.id, p_seconds: (window.__impSecs ? window.__impSecs(r.id) : 0) || 300 })
           }).catch(function () {});
         };
         el.appendChild(go);
@@ -3647,7 +3648,7 @@ function playerPhoto(nm, big) {
     if (h2) {
       /* المدة الفعلية للفاز من حالة الغرفة أولاً، وبعدها الإعداد */
       var _st = r.state || {};
-      var actual = Number(_st.discuss_seconds || 0) || Number(cfg.secs || 0) || 180;
+      var actual = Number(_st.discuss_seconds || 0) || Number(cfg.secs || 0) || 300;
       var mins = Math.round(actual / 60);
       if (actual < 60) setText(h2, "اتكلموا " + actual + " ثانية");
       else setText(h2, "اتكلموا " + mins + (mins === 1 ? " دقيقة" : " دقايق"));
@@ -3655,6 +3656,12 @@ function playerPhoto(nm, big) {
     /* words for a category, amounts for فلوس - always set, so a screen that was
        drawn for the other mode is put right on the next pass */
     var isWord = !!(cfg.cat && cfg.cat !== "money");
+    /* الإعدادات ممكن ماتكونش محمّلة بعد → كان بيقول «المبلغ» في جولة كلمة.
+       السر نفسه هو الحكم: رقم = مبلغ، غير كده = كلمة. */
+    if (!cfg || !cfg.cat) {
+      var _sv = (d.secret && d.secret.amount != null) ? String(d.secret.amount) : "";
+      if (_sv) isWord = isNaN(Number(_sv));
+    }
     setText(document.querySelector("#rvCardShown .rv-tag"), isWord ? "الكلمة بتاعتك" : "المبلغ بتاعك");
     setText(document.querySelector("#rvCardShown .rv-sub"), isWord
       ? "افتكر الكلمة، ومتقولش لحد. اتكلم عنها بشكل طبيعي."
@@ -9833,19 +9840,8 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     try { whoamiBot(); } catch (e) {}
     try { clearStale(); } catch (e) {}
   }, 1500);
-  // solo: short discussion so the vote is reachable
-  setInterval(function () {
-    try {
-      var r = window.Arena && window.Arena.state && window.Arena.state.room;
-      if (!r || r.game_key !== 'imposter') return;
-      if (window.__faBotRooms && window.__faBotRooms(r.id)) {
-        if (!window.__impSecsReal) window.__impSecsReal = window.__impSecs;
-        window.__impSecs = function () { return 25; };
-      } else if (window.__impSecsReal) {
-        window.__impSecs = window.__impSecsReal;
-      }
-    } catch (e) {}
-  }, 1200);
+  /* مدة الكلام = اللي المضيف اختاره في الإعدادات. كان فيه استثناء بيسخّنها لـ25 ثانية
+     في غرف البوتات، فالكارت/الشاشة كانوا بيقولوا 30 ثانية والإعدادات بتقول 5 دقايق. */
 })();
 </script>
 <script>
@@ -12254,6 +12250,56 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   if (typeof orig === "function") {
     window.__faShowRoom = function () { var r = orig.apply(this, arguments); setTimeout(maybe, 700); return r; };
   }
+})();
+</script>
+<script id="faFriendsClock">
+/* FRIENDS ARENA — مين يعرف صحابه: لما الوقت يخلص السؤال مايفضلش واقف
+   الخطوة (ask/guess) ليها وقت من السيرفر، ولما يخلص مفيش حاجة بتقفل السؤال،
+   فالشاشة بتفضل على «خلص الوقت» للأبد. المضيف بيبعت «reveal» بدل ما يستنى. */
+(function () {
+  if (window.__faFriendsClock) return;
+  window.__faFriendsClock = 1;
+  var SENT = "";
+
+  function anon() {
+    try { return document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/)[1]; } catch (e) { return null; }
+  }
+  function tok() {
+    try {
+      var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token"));
+      return o && (o.access_token || (o.currentSession && o.currentSession.access_token));
+    } catch (e) { return null; }
+  }
+  function st() {
+    var A = window.Arena && window.Arena.state;
+    return (A && A.room) || null;
+  }
+  function isHost(r) {
+    var A = window.Arena && window.Arena.state, me = (A && A.me) || {};
+    return !!(r && r.host_id && me && r.host_id === me.userId);
+  }
+
+  setInterval(function () {
+    try {
+      var r = st();
+      if (!r || r.game_key !== "friends") return;
+      if (r.status !== "ask" && r.status !== "play") return;
+      var s = r.state || {};
+      if (!s.end) return;
+      if (new Date(s.end).getTime() + 1500 > Date.now()) return;
+      if (!isHost(r)) return;
+      var key = (r.round || 0) + ":" + (s.step || "");
+      if (SENT === key) return;
+      SENT = key;
+      var t = tok(), a = anon();
+      if (!t || !a) return;
+      fetch("https://wpxoblesxjfbwlcwkmiy.supabase.co/rest/v1/rpc/arena_act", {
+        method: "POST",
+        headers: { apikey: a, Authorization: "Bearer " + t, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_room_id: r.id, p_action: "reveal", p_data: {} })
+      }).catch(function () { SENT = ""; });
+    } catch (e) {}
+  }, 1500);
 })();
 </script>
 </body>
