@@ -9764,7 +9764,10 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     var r = room(); if (!r || r.game_key !== "whoami") return;
     if (Date.now() - WROTE < 2500 || BUSY) return;
     var list = players();
-    var bots = list.filter(function (p) { return p.is_bot; });
+    /* بوتات الكلاينت مش is_bot في قاعدة البيانات — بنعرفهم من سجل البوتات */
+    var bots = list.filter(function (p) {
+      return p.is_bot || (window.__faBotIsBot && window.__faBotIsBot(r.id, p.id));
+    });
     if (!bots.length) return;
     var seats = seatsOf(list);
     if (!seats) return;
@@ -10153,6 +10156,14 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   }
 
   /* الواجهة اللي solo_sec بيستخدمها */
+  window.__faBotIds = function (id) {
+    return (BOTS[id] || []).map(function (b) { return b.playerId; });
+  };
+  window.__faBotIsBot = function (id, pid) {
+    var l = window.__faBotIds(id), i;
+    for (i = 0; i < l.length; i++) if (l[i] === pid) return true;
+    return false;
+  };
   window.__faBotRooms = function (id) { return !!(BOTS[id] && BOTS[id].length); };
   window.__faAddBots = function (count) {
     var r = room();
