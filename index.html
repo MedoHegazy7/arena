@@ -12313,5 +12313,79 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   }, 1500);
 })();
 </script>
+<script>
+/* FRIENDS ARENA — إصلاح «👁 شوف كلمتك» في الإمبوستر
+   المشكلة: الزرار كان بيعلّم علم بس (__faPeek) ومستني رسمة الغرفة تيجي بعده
+   في أقل من ٣ ثواني. الرسمة مش بتيجي مع الضغط، فلو اتأخرت أو ماجتش الكلمة
+   ما بتظهرش خالص. الحل: الضغط نفسه بيرسم الكلمة فورًا ويثبتها ٣ ثواني. */
+(function () {
+  if (window.__faPeekFix) return;
+  window.__faPeekFix = 1;
+  var HIDDEN = "كلمتك مخفية";
+  var IDLE = "👁 شوف كلمتك (٣ ثواني)";
+  var AR = { 1: "١", 2: "٢", 3: "٣" };
+  var iv = null, endT = 0, shown = "";
+
+  function roundKey() {
+    var s = window.Arena && window.Arena.state;
+    var r = s && s.room;
+    return r ? (r.id + ":" + r.round) : null;
+  }
+  function wordFor(el) {
+    var s = window.Arena && window.Arena.state;
+    var sec = s && s.secret, r = s && s.room;
+    if (sec && r && String(sec.round) === String(r.round) && window.__impLine) {
+      var live = window.__impLine(sec.amount, r.id, r.round) || "";
+      if (live) { el.setAttribute("data-word", live); return live; }
+    }
+    return el.getAttribute("data-word") || "";
+  }
+  function stop() {
+    if (iv) { clearInterval(iv); iv = null; }
+    var el = document.getElementById("rvMyAmount");
+    var b = document.getElementById("faPeekBtn");
+    if (el && shown && el.textContent !== HIDDEN) el.textContent = HIDDEN;
+    if (b) b.textContent = IDLE;
+    shown = "";
+  }
+  function show(btn) {
+    var el = document.getElementById("rvMyAmount");
+    if (!el) return;
+    var full = wordFor(el);
+    if (!full) {
+      btn.textContent = "الكلمة لسه بتوصل — جرّب تاني";
+      setTimeout(function () {
+        if (btn.textContent.indexOf("لسه") >= 0) btn.textContent = IDLE;
+      }, 2500);
+      return;
+    }
+    shown = full;
+    endT = Date.now() + 3000;
+    window.__faPeek = endT;
+    window.__faPeekRound = roundKey();
+    el.hidden = false;
+    el.textContent = full;
+    if (iv) clearInterval(iv);
+    var tick = function () {
+      var e2 = document.getElementById("rvMyAmount");
+      if (!e2 || Date.now() >= endT) { stop(); return; }
+      if (e2.hidden) e2.hidden = false;
+      if (e2.textContent !== full) e2.textContent = full;
+      var left = Math.max(1, Math.ceil((endT - Date.now()) / 1000));
+      btn.textContent = "👁 ظاهر — هيختفي بعد " + (AR[left] || left) + " ثواني";
+    };
+    tick();
+    iv = setInterval(tick, 250);
+  }
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    var b = t && t.closest ? t.closest("#faPeekBtn") : null;
+    if (!b) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    show(b);
+  }, true);
+})();
+</script>
 </body>
 </html>
