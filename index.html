@@ -12390,5 +12390,73 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
   }, true);
 })();
 </script>
+<script id="faImpNamesLayer">
+/* FRIENDS ARENA — الإمبوستر: أسماء اللاعبين في شاشة الكلام
+   شاشة الكلام مكانتش بتوري أي أسماء خالص (لا اللاعبين ولا اسمك).
+   الطبقة دي بتحط شريط أسماء تحت التايمر، وفيه علامة «أنت» و«بوت». */
+(function () {
+  if (window.__faImpNames) return;
+  window.__faImpNames = 1;
+  function A() { return (window.Arena && window.Arena.state) || window.__arena || {}; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function list() {
+    var st = A(), r = st.room || {}, me = st.me || {};
+    var meId = me.playerId || me.id || null;
+    var out = [], seen = {};
+    (st.players || []).forEach(function (p) {
+      var id = p.playerId || p.id;
+      if (!id || p.left_at || seen[id]) return;
+      seen[id] = 1;
+      var bot = false;
+      try { bot = !!p.is_bot || !!(window.__faBotIsBot && window.__faBotIsBot(r.id, id)); } catch (e) {}
+      out.push({ nm: p.name || p.display_name || "لاعب", me: id === meId, bot: bot });
+    });
+    return out;
+  }
+  function paint() {
+    try {
+      var r = A().room || {};
+      var host = document.getElementById("rvDiscuss");
+      var old = document.getElementById("faImpNames");
+      if (!host || r.game_key !== "imposter" || r.status !== "discussion") { if (old) old.remove(); return; }
+      var ps = list();
+      if (ps.length < 2) { if (old) old.remove(); return; }
+      var sig = ps.map(function (x) { return x.nm + (x.me ? "|me" : "") + (x.bot ? "|b" : ""); }).join(",");
+      if (!old) {
+        old = document.createElement("ul");
+        old.id = "faImpNames";
+        var t = document.getElementById("rvTimer");
+        if (t && t.parentNode) t.parentNode.insertBefore(old, t.nextSibling);
+        else host.insertBefore(old, host.firstChild);
+      }
+      if (old.getAttribute("data-sig") !== sig) {
+        old.setAttribute("data-sig", sig);
+        old.innerHTML = '<li class="fa-nm-h">مين معاك</li>' + ps.map(function (x) {
+          return '<li class="fa-nm' + (x.me ? " me" : "") + '">' + esc(x.nm) +
+            (x.me ? '<i>أنت</i>' : '') + (x.bot ? '<s>بوت</s>' : '') + '</li>';
+        }).join("");
+      }
+    } catch (e) {}
+  }
+  var st = document.createElement("style");
+  st.id = "faImpNamesCss";
+  st.textContent = [
+    "#faImpNames{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}",
+    "#faImpNames .fa-nm-h{width:100%;text-align:center;font-size:11.5px;color:#8ea3ba;font-weight:800;margin-bottom:2px}",
+    "#faImpNames .fa-nm{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:#ffffff0c;border:1px solid #ffffff1a;font-size:12.5px;font-weight:800;color:#dbe9f6;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    "#faImpNames .fa-nm.me{background:rgba(124,240,197,.14);border-color:rgba(124,240,197,.5);color:#eafff6}",
+    "#faImpNames .fa-nm i{font-style:normal;font-size:10.5px;opacity:.8}",
+    "#faImpNames .fa-nm s{text-decoration:none;font-size:10px;opacity:.65;border:1px solid rgba(255,255,255,.22);border-radius:6px;padding:0 4px;font-weight:700}"
+  ].join("");
+  document.head.appendChild(st);
+  setInterval(paint, 900);
+  document.addEventListener("arena:ready", function () { setTimeout(paint, 300); });
+  setTimeout(paint, 1200);
+})();
+</script>
 </body>
 </html>
