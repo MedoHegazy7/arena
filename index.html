@@ -9804,7 +9804,7 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
           s.ph = "guess";
           changed = true;
         } else {
-          s.q = ASK[rnd(ASK.length)];
+          s.q = (window.__faWhoBestQ && window.__faWhoBestQ(s, botSeat)) || ASK[rnd(ASK.length)];
           s.by = botSeat;
           s.ph = "ans";
           s.y = null;
@@ -12605,12 +12605,39 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     }
     return out;
   }
+
+  var ASK2 = ["هل يلعب في الدوري الإنجليزي؟","هل يلعب في الدوري الإسباني؟","هل يلعب في الدوري الإيطالي؟","هل يلعب في الدوري الألماني؟","هل يلعب في الدوري الفرنسي؟","هل يلعب في الدوري السعودي؟",
+    "هل مركزه حارس مرمى؟","هل مركزه مدافع؟","هل مركزه ظهير؟","هل مركزه وسط ملعب؟","هل مركزه جناح أيمن؟","هل مركزه مهاجم؟",
+    "هل هو مصري؟","هل هو برازيلي؟","هل هو أرجنتيني؟","هل هو فرنسي؟","هل هو إنجليزي؟","هل هو إسباني؟","هل هو ألماني؟","هل هو إيطالي؟","هل هو برتغالي؟","هل هو مغربي؟","هل هو سعودي؟",
+    "هل يلعب في ريال مدريد؟","هل يلعب في برشلونة؟","هل يلعب في مانشستر سيتي؟","هل يلعب في ليفربول؟","هل يلعب في أرسنال؟","هل يلعب في تشيلسي؟","هل يلعب في بايرن ميونخ؟","هل يلعب في باريس سان جيرمان؟","هل يلعب في الهلال؟","هل يلعب في النصر؟","هل يلعب في إنتر؟","هل يلعب في ميلان؟",
+    "هل عمره تحت 23 سنة؟","هل عمره فوق 31 سنة؟","هل فاز بالكرة الذهبية؟","هل هذا اللاعب حقق كأس العالم؟"];
+  /* البوت يسأل السؤال اللي بيقسّم المرشحين نصين، مش سؤال عشوائي */
+  window.__faWhoBestQ = function (s, botSeat) {
+    var base = cands(s, botSeat);
+    var asked = {};
+    (s.log || []).forEach(function (e) { if (e.by === botSeat && e.q) asked[norm(e.q)] = 1; });
+    if (base.length <= 2) return null;
+    var best = null, bestScore = 1e9;
+    for (var i = 0; i < ASK2.length; i++) {
+      if (asked[norm(ASK2[i])]) continue;
+      var yes = 0;
+      for (var j = 0; j < base.length; j++) if (truth(ASK2[i], base[j])) yes++;
+      var no = base.length - yes;
+      if (!yes || !no) continue;
+      var sc = Math.abs(yes - no);
+      if (sc < bestScore) { bestScore = sc; best = ASK2[i]; }
+    }
+    if (best) return best;
+    for (var k = 0; k < ASK2.length; k++) if (!asked[norm(ASK2[k])]) return ASK2[k];
+    return null;
+  };
+
   window.__faWhoTruth = function (q, card) { return card && card.nm ? truth(q, card.nm) : (Math.random() < 0.5); };
   window.__faWhoReady = function (s, botSeat, lv) {
     var log = (s.log || []).filter(function (e) { return e.by === botSeat && e.q; });
     if (!log.length) return false;
     var c = cands(s, botSeat).length;
-    return c > 0 && c <= [0, 5, 8, 12][lv || 1];
+    return c > 0 && c <= [0, 3, 6, 10][lv || 1];
   };
   window.__faWhoGuess = function (s, botSeat) {
     var c = cands(s, botSeat);
