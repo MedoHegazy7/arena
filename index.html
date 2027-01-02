@@ -5549,7 +5549,7 @@ function playerPhoto(nm, big) {
       if (t >= d0.getTime()) o.day += Number(e.p) || 0;
       if (t >= Date.now() - 7 * 864e5) o.week += Number(e.p) || 0;
     });
-    return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.p - a.p; });
+    return Object.keys(by).map(function (k) { var o = by[k]; if (o.u && window.__faNames && window.__faNames[o.u]) o.n = window.__faNames[o.u]; return o; }).sort(function (a, b) { return b.p - a.p; });
   }
 
   function panel() {
@@ -12644,6 +12644,53 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
     if (!c.length) c = D.map(function (x) { return x[0]; });
     return c[Math.floor(Math.random() * c.length)];
   };
+})();
+</script>
+<script id="faLBnames">
+/* FRIENDS ARENA — الترتيب: الاسم الحالي مش الاسم اللي اتسجل وقت الماتش
+   الصفوف القديمة كانت بتخزّن الاسم وقت اللعب، فلو حد غيّر اسمه فضل القديم.
+   الطبقة دي بتحفظ خريطة «حساب → آخر اسم» في arena_set (names:<uid>)،
+   والترتيب بيقرا منها بدل الاسم المخزّن. */
+(function () {
+  if (window.__faLBn) return;
+  window.__faLBn = 1;
+  var SUPA = "https://wpxoblesxjfbwlcwkmiy.supabase.co";
+  var ANON = null;
+  try { var m = document.documentElement.innerHTML.match(/var ANON = "([^"]+)"/); ANON = m && m[1]; } catch (e) {}
+  var GID = "00000000-0000-0000-0000-000000000000";
+  window.__faNames = window.__faNames || {};
+  function tok() {
+    try { var o = JSON.parse(localStorage.getItem("sb-wpxoblesxjfbwlcwkmiy-auth-token")); return o && (o.access_token || (o.currentSession && o.currentSession.access_token)); } catch (e) { return null; }
+  }
+  function players() { var A = (window.Arena && window.Arena.state) || {}; return (A.players || []).filter(function (p) { return !p.left_at; }); }
+  function load() {
+    var t = tok(); if (!t) return;
+    fetch(SUPA + "/rest/v1/arena_set?room_id=eq." + GID + "&k=like.names:*&select=k,v", { headers: { apikey: ANON, Authorization: "Bearer " + t } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) { (rows || []).forEach(function (x) { var u = String(x.k || "").slice(6); if (u && x.v) window.__faNames[u] = String(x.v); }); })
+      .catch(function () {});
+  }
+  var WROTE = {};
+  function push() {
+    var t = tok(); if (!t) return;
+    var rows = [];
+    players().forEach(function (p) {
+      var u = p.user_id, n = p.name;
+      if (!u || !n) return;
+      if (window.__faNames[u] === n || WROTE[u] === n) return;
+      WROTE[u] = n; window.__faNames[u] = n;
+      rows.push({ room_id: GID, k: "names:" + u, v: n });
+    });
+    if (!rows.length) return;
+    fetch(SUPA + "/rest/v1/arena_set?on_conflict=room_id,k", {
+      method: "POST",
+      headers: { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify(rows)
+    }).catch(function () {});
+  }
+  setInterval(function () { try { push(); } catch (e) {} }, 4000);
+  setTimeout(function () { try { load(); push(); } catch (e) {} }, 1500);
+  document.addEventListener("arena:ready", function () { setTimeout(function () { try { load(); push(); } catch (e) {} }, 900); });
 })();
 </script>
 </body>
