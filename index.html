@@ -9993,10 +9993,10 @@ window.FATEST = function (n) { return /تست|بوت|تجري|تجرب/.test(Str
       if (ss.length) opts.push({ i: i, s: ss[0], both: ss.length === 2, v: Number(String(tiles[i][0])) + Number(String(tiles[i][1])) });
     }
     var lv = level();
-    if (!opts.length) return { fn: "arena_act", body: { p_room_id: rm.id, p_action: "draw", p_data: {} }, key: key };
+    if (!opts.length) return { fn: "arena_act", body: { p_room_id: rm.id, p_action: (Number(st.bny || 0) > 0 ? "draw" : "pass"), p_data: {} }, key: key };
     if (lv <= 1) {
       /* سهل: بيلعب عشوائي وساعات ينسى إن معاه ورق */
-      if (Math.random() < 0.25) return { fn: "arena_act", body: { p_room_id: rm.id, p_action: "draw", p_data: {} }, key: key };
+      if (Math.random() < 0.25 && Number(st.bny || 0) > 0) return { fn: "arena_act", body: { p_room_id: rm.id, p_action: "draw", p_data: {} }, key: key };
       var r1 = opts[rnd(opts.length)];
       return { fn: "arena_act", body: { p_room_id: rm.id, p_action: "play", p_data: { i: r1.i, s: r1.s } }, key: key };
     }
